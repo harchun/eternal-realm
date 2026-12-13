@@ -976,17 +976,62 @@ function updateTownBuildingDoors(dt){
 }
 function updateVillagePedestrians(dt){
   if(activeInterior||!talkingIslandVillage.group.visible)return;
-  for(const civilian of villagePedestrians){
-    const p=civilian.userData.patrol;if(!p)continue;
+  const crowd=villagePedestrians.map(npc=>({npc,pos:npc.position}));
+  const townNpcPositions=(talkingIslandVillage.npcs||[]).map(npc=>npc.getWorldPosition(new THREE.Vector3()));
+  for(let i=0;i<villagePedestrians.length;i++){
+    const civilian=villagePedestrians[i],p=civilian.userData.patrol;if(!p)continue;
     p.phase+=dt;
-    if(p.wait>0){p.wait=Math.max(0,p.wait-dt);continue}
+    const playerDistance=Math.hypot(player.position.x-civilian.position.x,player.position.z-civilian.position.z);
+    if(playerDistance<4.2){
+      const face=Math.atan2(player.position.x-civilian.position.x,player.position.z-civilian.position.z);
+      let angleDelta=((face-civilian.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+      civilian.rotation.y+=angleDelta*Math.min(1,dt*3.5);
+      p.lookTimer=Math.max(p.lookTimer||0,.7);
+    }else if(p.lookTimer>0)p.lookTimer=Math.max(0,p.lookTimer-dt);
+    if(p.wait>0){
+      p.wait=Math.max(0,p.wait-dt);
+      p.leftArm.rotation.x=Math.sin(p.phase*2)*.06;p.rightArm.rotation.x=-p.leftArm.rotation.x;
+      continue;
+    }
     const waypoint=p.route[p.index],dx=waypoint.x-civilian.position.x,dz=waypoint.z-civilian.position.z;
     const distance=Math.hypot(dx,dz);
-    if(distance<.16){p.index=(p.index+1)%p.route.length;p.wait=.25+((p.index*37)%5)*.12;continue}
-    const step=Math.min(distance,p.speed*dt),nx=dx/distance,nz=dz/distance;
-    civilian.position.x+=nx*step;civilian.position.z+=nz*step;
-    civilian.rotation.y=Math.atan2(nx,nz);
-    const gait=Math.sin(p.phase*7);
+    if(distance<.18){
+      p.index=(p.index+1)%p.route.length;
+      p.wait=.35+((p.index*37+i*19)%6)*.14;
+      if((p.index+i)%4===0)p.pauseTimer=1.1;
+      continue;
+    }
+    if(p.pauseTimer>0){p.pauseTimer=Math.max(0,p.pauseTimer-dt);continue}
+    let vx=dx/Math.max(distance,.001),vz=dz/Math.max(distance,.001);
+    let avoidX=0,avoidZ=0;
+    // Give other pedestrians room to pass instead of walking through one another.
+    for(let j=0;j<crowd.length;j++){
+      if(i===j)continue;
+      const other=crowd[j].pos,ox=civilian.position.x-other.x,oz=civilian.position.z-other.z;
+      const separation=Math.hypot(ox,oz);
+      if(separation>0.001&&separation<1.25){
+        const strength=(1.25-separation)/1.25;
+        avoidX+=(ox/separation)*strength;avoidZ+=(oz/separation)*strength;
+      }
+    }
+    // Yield around the player and the fixed service NPCs.
+    const px=civilian.position.x-player.position.x,pz=civilian.position.z-player.position.z;
+    const pd=Math.hypot(px,pz);
+    if(pd>0.001&&pd<1.65){const strength=(1.65-pd)/1.65;avoidX+=(px/pd)*strength*1.6;avoidZ+=(pz/pd)*strength*1.6}
+    for(const pos of townNpcPositions){
+      const ox=civilian.position.x-pos.x,oz=civilian.position.z-pos.z,nd=Math.hypot(ox,oz);
+      if(nd>0.001&&nd<.95){const strength=(.95-nd)/.95;avoidX+=(ox/nd)*strength;avoidZ+=(oz/nd)*strength}
+    }
+    let steerX=vx+avoidX*1.8,steerZ=vz+avoidZ*1.8;
+    const steerLength=Math.hypot(steerX,steerZ)||1;steerX/=steerLength;steerZ/=steerLength;
+    const crowding=Math.min(1,Math.hypot(avoidX,avoidZ));
+    const speed=p.speed*(crowding>.5?.55:1);
+    const step=Math.min(distance,speed*dt);
+    civilian.position.x+=steerX*step;civilian.position.z+=steerZ*step;
+    const targetYaw=Math.atan2(steerX,steerZ);
+    let yawDelta=((targetYaw-civilian.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+    if(p.lookTimer<=0)civilian.rotation.y+=yawDelta*Math.min(1,dt*7);
+    const gait=Math.sin(p.phase*7*(crowding>.5?.65:1));
     p.torso.rotation.z=Math.sin(p.phase*2)*.018;p.head.rotation.y=Math.sin(p.phase*1.3)*.045;
     p.leftArm.rotation.x=gait*.42;p.rightArm.rotation.x=-gait*.42;
   }
