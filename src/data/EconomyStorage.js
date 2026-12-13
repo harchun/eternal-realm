@@ -42,7 +42,8 @@ export function transferItem(source, destination, index, quantity, definitions, 
   const maxStack = Math.max(1, safeInt(options.maxStack, 99));
   const from = Array.isArray(source) ? source.map((item) => ({ id: item.id, quantity: safeInt(item.quantity) })) : [];
   const to = normalizeWarehouse(destination, definitions, maxSlots, maxStack);
-  const at = safeInt(index, -1);
+  const numericIndex = Number(index);
+  const at = Number.isFinite(numericIndex) ? Math.floor(numericIndex) : -1;
   const amount = Math.max(1, safeInt(quantity, 1));
   const stack = from[at];
   if (!stack || !validItem(definitions, stack.id) || stack.quantity < amount) {
