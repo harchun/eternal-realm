@@ -176,7 +176,7 @@ export function createApp({
     try {
       const username = typeof req.body?.username === "string" ? req.body.username.trim().toLowerCase() : "";
       const password = typeof req.body?.password === "string" ? req.body.password : "";
-      if (!normalizeUsername(username) || Buffer.byteLength(password) > PASSWORD_MAX_BYTES) {
+      if (!normalizeUsername(username) || !validatePassword(password)) {
         return res.status(401).json({ error: "invalid_credentials" });
       }
       const user = db.prepare("SELECT id, username, display_name, password_hash, password_salt, token_version, created_at FROM users WHERE username = ?").get(username);
