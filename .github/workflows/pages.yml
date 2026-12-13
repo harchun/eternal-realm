@@ -104,6 +104,9 @@ jobs:
               "refreshDerived();hp=maxHp;mp=maxMp;buildPlayer()",
               "specialAnimationLock>0?'special'",
               "characterAnimations.play('special',specialAnimationLock)",
+              "if(playerDead){paused=true;",
+              "function tick(dt){if(paused||playerDead)return;",
+              "animationState=playerDead?'death':'idle';if(playerDead)characterAnimations.play('death')",
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
           if missing_wiring:
