@@ -12,10 +12,18 @@ export class AccountApiError extends Error {
 export function createAccountApi({
   baseUrl = globalThis.ETERNAL_REALM_API_BASE_URL || "",
   fetchImpl = globalThis.fetch,
-  storage = globalThis.sessionStorage,
+  storage,
   tokenKey = DEFAULT_TOKEN_KEY
 } = {}) {
-  const origin = String(baseUrl || "").trim().replace(/\/+$/, "");
+  const origin = String(baseUrl || "").trim().replace(/\\/+$/, "");
+  let tokenStorage = storage;
+  if (tokenStorage === undefined) {
+    try {
+      tokenStorage = globalThis.sessionStorage;
+    } catch {
+      tokenStorage = null;
+    }
+  }
   let memoryToken = "";
 
   function readToken() {
