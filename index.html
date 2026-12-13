@@ -469,6 +469,7 @@ const clock=new THREE.Clock();function updateProjectiles(dt){for(let i=projectil
 function tick(dt){if(paused)return;autoSaveTimer+=dt;if(autoSaveTimer>=5){autoSaveTimer=0;saveGame()}reviveShield=Math.max(0,reviveShield-dt);autoAcquireTimer-=dt;autoPotionTimer=Math.max(0,autoPotionTimer-dt);autoSkillTimer=Math.max(0,autoSkillTimer-dt);attackAnimationLock=Math.max(0,attackAnimationLock-dt);hitAnimationLock=Math.max(0,hitAnimationLock-dt);attackCd=Math.max(0,attackCd-dt);skillCd=Math.max(0,skillCd-dt);buffTime=Math.max(0,buffTime-dt);guardTime=Math.max(0,guardTime-dt);mp=Math.min(maxMp,mp+dt*(job==='mage'?2.2:1.2));
  let ix=stickX+(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0),iz=stickZ+(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0),move=new THREE.Vector3(ix,0,iz);
  const manualMove=move.lengthSq()>.01;
+ if(manualMove)destination=null;
  if(autoHunt&&!manualMove){
    if((!target||!target.alive)&&autoAcquireTimer<=0){
      const candidates=mobs.filter(m=>m.alive&&(m.type!=='boss'||questDone));
