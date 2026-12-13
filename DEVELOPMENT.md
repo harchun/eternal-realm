@@ -745,7 +745,9 @@
 - 角色功能：每帳號最多 4 個有效角色；支援建立、列表、單筆查詢、改名與軟刪除；所有讀寫都以登入帳號作為 owner 條件，其他帳號無法讀取或修改。
 - 基本防護：JSON request body 16 KB 限制、註冊／登入 IP 速率限制、CORS allowlist、Helmet 安全標頭、SQL 參數化查詢、SQLite foreign key 與 WAL。
 - 新增 Dockerfile、Compose、環境變數範例與 API 文件；資料庫放在持久化 volume，不把密鑰或資料庫檔提交進 repository。
+- 新增 `src/network/AccountApi.js` 瀏覽器端 API adapter，涵蓋註冊、登入、目前帳號、登出、角色列表／建立／改名／封存；Token 僅存於 sessionStorage（不可用時退回記憶體），請求不攜帶 cookies，角色 ID 路徑會 URL encode。
+- `tests/AccountApi.test.mjs` 驗證 Token 注入與清除、未設定 API、網路失敗、伺服器回應格式及角色 ID 路徑編碼；Pages workflow 已加入 client adapter 測試。
 - 新增獨立 `.github/workflows/server.yml`，測試註冊、重複帳號、密碼規則、登入／登出撤銷、角色 CRUD、角色數量上限與跨帳號存取隔離。
 - **安全邊界：**目前 API 只保存帳號與角色識別資料，不接受客戶端提交等級、經驗、金幣、背包、裝備、HP／MP 或戰鬥結果。這些必須等伺服器權威遊戲邏輯完成後再開放，避免把可竄改的 localStorage 直接升級成可信雲端存檔。
 - **尚未部署：**需要一台可運行 Docker／Node.js 的主機、正式 HTTPS 網域、私密 JWT_SECRET、允許的遊戲來源及持久化磁碟。未部署前，瀏覽器遊戲仍使用本機 localStorage，註冊／雲端角色尚未接入。
-- 狀態：API 原始碼與測試已提交；等待 server CI 結果。CI 通過不代表 API 已部署或前端已接入。
+- 狀態：API 原始碼、Docker 部署設定、瀏覽器 adapter 及測試已提交；Account service CI `49165312059` 已成功。仍未有實際 API 主機，因此沒有登入 UI 或遊戲存檔同步接線；CI 通過不代表 API 已部署或前端已接入。
