@@ -179,12 +179,12 @@ export class AudioSystem {
       filter.frequency.value = nextMode === "rain" ? 1050 : 520;
       const gain = this.context.createGain();
       gain.gain.value = nextMode === "rain" ? .20 : nextMode === "night" ? .035 : .018;
-      noise.connect(filter); filter.connect(gain); gain.connect(this.music); noise.start();
+      noise.connect(filter); filter.connect(gain); gain.connect(this.sfx); noise.start();
       this.ambientNodes.push(noise, filter, gain);
       if (nextMode === "night") {
         const insect = this.context.createOscillator(), insectGain = this.context.createGain();
         insect.type = "sine"; insect.frequency.value = 470; insectGain.gain.value = .012;
-        insect.connect(insectGain); insectGain.connect(this.music); insect.start();
+        insect.connect(insectGain); insectGain.connect(this.sfx); insect.start();
         this.ambientNodes.push(insect, insectGain);
       }
       if (nextMode === "day") {
@@ -197,7 +197,7 @@ export class AudioSystem {
             osc.frequency.exponentialRampToValueAtTime(2300 + Math.random() * 700, now + .09);
             env.gain.setValueAtTime(.0001, now); env.gain.linearRampToValueAtTime(.025, now + .025);
             env.gain.exponentialRampToValueAtTime(.0001, now + .16);
-            osc.connect(env); env.connect(this.music); osc.start(now); osc.stop(now + .18);
+            osc.connect(env); env.connect(this.sfx); osc.start(now); osc.stop(now + .18);
             osc.onended = () => { try { osc.disconnect(); env.disconnect(); } catch (error) {} };
           } catch (error) {}
           this.ambientTimer = setTimeout(chirp, 3200 + Math.random() * 4200);
