@@ -436,9 +436,9 @@ import { loadMonsterModel } from './src/characters/MonsterAssetLoader.js';
 import { getCampDialogue } from './src/data/CampNPCDialogue.js';
 import { SHOP_STOCK, CRAFT_RECIPES, buyShopItem, sellInventoryItem, craftInventoryItem } from './src/data/ShopCrafting.js';
 import { SIDE_QUESTS, DAILY_QUEST, createQuestProgress, recordMonsterKill, getNewlyCompletedQuests, claimQuestReward, cycleTrackedQuest, getTrackedQuest } from './src/data/QuestSystem.js';
+import { DEFAULT_GAME_SETTINGS, normalizeGameSettings } from './src/data/GameSettings.js';
 const $=s=>document.querySelector(s),say=t=>$('#log').textContent=t;
-const DEFAULT_GAME_SETTINGS={joystickSensitivity:1,cameraZoom:1,tapToMove:true};
-function readGameSettings(){try{const saved=JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}');return{joystickSensitivity:Math.max(.7,Math.min(1.5,Number(saved.joystickSensitivity)||1)),cameraZoom:Math.max(.8,Math.min(1.2,Number(saved.cameraZoom)||1)),tapToMove:saved.tapToMove!==false}}catch(e){return{...DEFAULT_GAME_SETTINGS}}}
+function readGameSettings(){try{return normalizeGameSettings(JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}'))}catch(e){return normalizeGameSettings()}}
 let gameSettings=readGameSettings();
 function saveGameSettings(){try{localStorage.setItem('eternal_realm_settings',JSON.stringify(gameSettings))}catch(e){}}
 function syncSettingsForm(){if(!$('#joystickSensitivitySetting'))return;$('#joystickSensitivitySetting').value=gameSettings.joystickSensitivity;$('#joystickSensitivityValue').textContent=gameSettings.joystickSensitivity.toFixed(1)+'×';$('#cameraZoomSetting').value=gameSettings.cameraZoom;$('#cameraZoomValue').textContent=Math.round(gameSettings.cameraZoom*100)+'%';$('#tapToMoveSetting').checked=gameSettings.tapToMove;}
