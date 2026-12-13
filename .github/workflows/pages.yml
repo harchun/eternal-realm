@@ -217,7 +217,8 @@ jobs:
           assert.equal(tooFast.reason, "movement_too_fast");
           const staleMove = movePvPCombatant(match, "player_1", { x: 2, z: 0 }, 1200);
           assert.equal(staleMove.reason, "stale_timestamp");
-          const outOfRange = resolvePvPAction(match, { actorId: "player_2", targetId: "player_1", kind: "basic", sequence: 1, now: 1500 });
+          const farMatch = { ...match, players: match.players.map(p => p.id === "player_2" ? { ...p, position: { x: 10, z: 0 } } : p) };
+          const outOfRange = resolvePvPAction(farMatch, { actorId: "player_2", targetId: "player_1", kind: "basic", sequence: 1, now: 1500 });
           assert.equal(outOfRange.reason, "out_of_range");
           const basic = resolvePvPAction(match, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 1, now: 1500 });
           assert.equal(basic.ok, true);
@@ -237,7 +238,8 @@ jobs:
           const lethal = resolvePvPAction(lethalMatch, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 3, now: 13000 });
           assert.equal(lethal.match.status, "finished");
           assert.equal(lethal.match.winnerId, "player_1");
-          const timed = createPvPMatch({ matchId: "timed_001", players: [first, second], now: 1000, durationMs: 10000 }).match;
+          const timedBase = createPvPMatch({ matchId: "timed_001", players: [first, second], now: 1000, durationMs: 10000 }).match;
+          const timed = { ...timedBase, players: timedBase.players.map(p => p.id === "player_2" ? { ...p, hp: 80 } : p) };
           const timeout = resolvePvPAction(timed, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 1, now: 11000 });
           assert.equal(timeout.reason, "time_expired");
           assert.equal(timeout.match.winnerId, "player_1");
