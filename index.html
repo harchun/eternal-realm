@@ -522,7 +522,7 @@ const campBoundary=new THREE.Mesh(new THREE.TorusGeometry(7,.075,6,80),new THREE
 const road=new THREE.Mesh(new THREE.PlaneGeometry(5,76),mat(0x9a805a));road.rotation.x=-Math.PI/2;road.position.set(0,.012,2);scene.add(road);
 const pathEdge=mat(0x756144);for(let z=-32;z<38;z+=4){for(let x of [-2.8,2.8]){let stone=new THREE.Mesh(new THREE.BoxGeometry(.25,.08,1.2),pathEdge);stone.position.set(x,.02,z);scene.add(stone)}}
 function tree(x,z,s){let g=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.23*s,1.5*s,7),mat(0x59432e));tr.position.y=.75*s;g.add(tr);for(let i=0;i<3;i++){let c=new THREE.Mesh(new THREE.ConeGeometry((1-i*.16)*s,1.75*s,7),mat(i===0?0x244a32:0x315b3a));c.position.y=(1.65+i*.48)*s;c.castShadow=true;g.add(c)}g.position.set(x,0,z);scene.add(g)}
-for(let i=0;i<75;i++){let x=(Math.random()-.5)*52,z=(Math.random()-.5)*66;if(Math.abs(x)>3.8)tree(x,z,.65+Math.random()*.65)}
+for(let i=0;i<75;i++){let x=(Math.random()-.5)*52,z=(Math.random()-.5)*66;if(Math.abs(x)>3.8&&!(Math.abs(x)<15&&Math.abs(z)<14))tree(x,z,.65+Math.random()*.65)}
 // Calibrated village props: 1 world unit = 1 metre; character target height ≈ 1.8 m.
 const talkingIslandVillage=buildTalkingIslandVillage(THREE,scene);
 const campNPC=new THREE.Group();campNPC.position.set(2.6,0,3.2);scene.add(campNPC);
