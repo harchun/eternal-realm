@@ -62,6 +62,6 @@ test("character save JSON sanitizer rejects oversized, unsafe, and non-JSON valu
   }
   assert.equal(normalizeCharacterSave(deep).reason, "invalid_save_data");
 
-  const huge = { text: "a".repeat(64000) };
+  const huge = { text: Array(20).fill("a".repeat(4000)) };
   assert.equal(normalizeCharacterSave(huge).reason, "save_too_large");
 });
