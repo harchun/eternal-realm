@@ -702,7 +702,7 @@ jobs:
               "function moveWarehouseItem(direction,index)",
               "function moveWarehouseGold(direction)",
               "const result=tryAddInventoryItem(inventory,d.itemId,d.quantity,ITEMS,{maxSlots:MAX_INVENTORY_SLOTS})",
-              "if(!result.ok)"
+              "if(!result.ok)",
               "getCampDialogue(topic,{questDone,kills})",
               "function renderCampNPCDialogue(topic='main')",
               "id=\"npcChoices\"",
