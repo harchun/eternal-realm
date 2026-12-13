@@ -35,5 +35,7 @@ src/characters/CharacterAssetLoader.js 會嘗試載入對應 GLB。檔案不存�
 - 概念圖來源：`https://api.meshy.ai/misc/cdn-images/ea24d95e-cb5b-4f77-924c-8150f4c662ee/uploads/image_01a27018-94b5-72e1-b1b7-80488115a895_0.png`
 - 3D 任務：Meshy `meshy-t2.5`，目標 15,000 faces，T-Pose，使用 `meshy-n1` 貼圖。
 - 任務 ID：`01a27018-f9a8-771a-bdea-1d86bc282573`
-- 目前狀態：IN_PROGRESS（最近兩次輪詢均回報 5%）；尚未取得模型檔，不能視為完成或匯入遊戲。
-- 模型成功後：檢查網格、材質、方向、比例與可綁骨架性，再下載 GLB 放入 `assets/characters/knight/knight.glb`。
+- 目前狀態：SUCCEEDED（100%）；模型已生成，回報尺寸約 0.884 × 0.951 × 0.323。嘗試下載 GLB 時 Meshy 回覆需升級方案才能下載，因此尚未取得檔案，不能匯入遊戲。
+- 取得可下載模型後：檢查網格、材質、方向、比例與可綁骨架性，再下載 GLB 放入 `assets/characters/knight/knight.glb`。
+
+- 下載限制紀錄：2026-12-13 呼叫 GLB 匯出時，Meshy 回覆「Please upgrade plan to download models」。目前保留任務供後續處理，不額外消耗生成額度。
