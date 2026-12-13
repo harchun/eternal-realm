@@ -109,7 +109,8 @@ jobs:
           import { pathToFileURL } from "node:url";
           const {
             SIDE_QUESTS, DAILY_QUEST, createQuestProgress, recordMonsterKill,
-            getNewlyCompletedQuests, claimQuestReward, localQuestDay
+            getNewlyCompletedQuests, claimQuestReward, localQuestDay,
+            cycleTrackedQuest, getTrackedQuest
           } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/QuestSystem.mjs"));
           const day = "2026-12-14";
           let progress = createQuestProgress({}, day);
@@ -129,6 +130,15 @@ jobs:
           assert.equal(createQuestProgress(progress, "2026-12-15").side.slime_hunt, 3);
           assert.equal(SIDE_QUESTS.length, 3);
           assert.equal(localQuestDay(new Date(2026, 11, 14)), "2026-12-14");
+          const tracked = getTrackedQuest(progress, day);
+          assert.equal(tracked.id, "slime_hunt");
+          assert.equal(tracked.complete, true);
+          assert.equal(tracked.claimed, true);
+          const nextTracked = cycleTrackedQuest(progress, 1, day);
+          assert.equal(getTrackedQuest(nextTracked, day).id, "wolf_hunt");
+          assert.equal(getTrackedQuest(cycleTrackedQuest(progress, -1, day), day).id, "daily_hunt");
+          assert.equal(createQuestProgress(nextTracked, day).trackedQuestId, "wolf_hunt", "selected tracker must persist");
+
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
