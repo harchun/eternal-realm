@@ -121,6 +121,34 @@
  #log{bottom:52px}
 }
 
+
+/* HUD collision and button wrapping fixes from iPhone landscape screenshot */
+@media (orientation:landscape){
+ #topActions{top:8px;right:clamp(170px,18vw,245px);gap:5px}
+ #topActions button{width:clamp(30px,4.2vh,38px);height:clamp(30px,4.2vh,38px);flex:0 0 auto;font-size:clamp(12px,1.6vh,15px)}
+ #quest{top:clamp(54px,9vh,70px);right:max(8px,env(safe-area-inset-right));width:clamp(160px,18vw,205px)}
+ #miniMap{top:clamp(158px,27vh,190px);right:max(8px,env(safe-area-inset-right));width:clamp(82px,10vw,112px);height:clamp(64px,14vh,84px)}
+ #sideInfo{top:clamp(178px,30vh,210px);left:max(8px,env(safe-area-inset-left));width:clamp(132px,16vw,170px)}
+ #stats{width:clamp(190px,21vw,235px);z-index:4}
+ #sideInfo{z-index:1}
+ #bottom{right:max(12px,env(safe-area-inset-right));left:auto;transform:none;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:clamp(5px,.7vw,9px);max-width:calc(100vw - 170px)}
+ #bottom button{flex:0 0 auto;min-width:clamp(54px,5.5vw,68px);width:clamp(54px,5.5vw,68px);height:clamp(48px,9vh,62px);padding:4px 5px;white-space:nowrap;word-break:keep-all;overflow:hidden;font-size:clamp(11px,1.25vw,14px);line-height:1.15}
+ #bottom #attack,#bottom #skill{width:clamp(58px,6vw,74px);min-width:clamp(58px,6vw,74px);height:clamp(50px,9.5vh,66px)}
+ #bottom #attack{font-size:clamp(17px,1.8vw,22px)}
+ #bottom #skill{font-size:clamp(16px,1.7vw,20px)}
+ #bottom #skill small{white-space:nowrap}
+ #log{left:50%;bottom:clamp(66px,12vh,84px);max-width:30vw}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #topActions{right:clamp(155px,17vw,210px)}
+ #quest{top:50px}
+ #miniMap{top:142px}
+ #sideInfo{top:158px}
+ #bottom button{height:44px;min-width:48px;width:48px}
+ #bottom #attack,#bottom #skill{height:46px;min-width:52px;width:52px}
+ #log{bottom:55px}
+}
+
 </style>
 </head>
 <body>
