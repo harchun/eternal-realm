@@ -271,6 +271,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.m
 import { loadCharacterModel } from './src/characters/CharacterAssetLoader.js';
 import { AnimationController } from './src/characters/AnimationController.js';
 import { deriveJobProgression, applyExperience } from './src/data/JobProgression.js';
+import { normalizePlanarInput, stepPlanarPosition } from './src/data/PlayerMovement.js';
 import { loadMonsterModel } from './src/characters/MonsterAssetLoader.js';
 const $=s=>document.querySelector(s),say=t=>$('#log').textContent=t;
 const JOBS={
@@ -490,10 +491,10 @@ function tick(dt){if(paused)return;autoSaveTimer+=dt;if(autoSaveTimer>=5){autoSa
    }
  }
  if(destination&&move.lengthSq()<.01){move.copy(destination).sub(player.position);move.y=0;if(move.length()<.35){destination=null;move.set(0,0,0)}}
- if(move.lengthSq()>.01){move.normalize();player.position.addScaledVector(move,dt*stats.speed);player.rotation.y=Math.atan2(move.x,move.z)}
+ const movement=normalizePlanarInput(move.x,move.z);if(movement.moving){const nextPosition=stepPlanarPosition(player.position,movement,dt,stats.speed);player.position.x=nextPosition.x;player.position.z=nextPosition.z;player.rotation.y=Math.atan2(movement.x,movement.z)}
  const nextAnimation=hitAnimationLock>0?'hit':attackAnimationLock>0?'attack':move.lengthSq()>.01?'walk':'idle';if(nextAnimation!==animationState){animationState=nextAnimation;characterAnimations.play(animationState)}
  if(autoHunt&&hp<=maxHp*.38&&potions>0&&autoPotionTimer<=0){usePotion();autoPotionTimer=1.25}
- player.position.x=THREE.MathUtils.clamp(player.position.x,-23,23);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34);
+ 
  for(let m of mobs){
    m.animation?.update(dt);
    m.hitAnimationLock=Math.max(0,m.hitAnimationLock-dt);
