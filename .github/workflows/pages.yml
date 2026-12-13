@@ -228,6 +228,10 @@ jobs:
               "inventory=normalizeInventory(saved.inventory,ITEMS)",
               "inventory=addInventoryItem(inventory,loot,1,ITEMS)",
               "consumeInventoryItem(inventory,i,1)",
+              "function unequipItem(slot)",
+              "data-unequip",
+              "inventory=addInventoryItem(inventory,id,1,ITEMS);equipment[slot]=null",
+              "if(old)inventory=addInventoryItem(inventory,old,1,ITEMS)",
 
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
