@@ -12,6 +12,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
   const root=new THREE.Group();root.name="talking-island-village";
   const colliders=[];
   const buildingEntrances=[];
+  const buildingDoors=[];
   const addBox=(parent,w,h,d,material,x,y,z,shadow=true)=>{
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);
     m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m;
@@ -24,8 +25,12 @@ export function buildTalkingIslandVillage(THREE, scene) {
     addBox(g,.18,wallH,d,plaster,w/2-.09,.22+wallH/2,0);
     addBox(g,(w-1.15)/2,wallH,.18,plaster,-(w+1.15)/4,.22+wallH/2,d/2-.09);
     addBox(g,(w-1.15)/2,wallH,.18,plaster,(w+1.15)/4,.22+wallH/2,d/2-.09);
-    // Front door and lintel; facade is decorative in this blockout.
-    addBox(g,1.05,2.12,.14,darkWood,0,1.28,d/2-.23);
+    // Hinged front door: the pivot stays at the left jamb so the leaf can swing open.
+    const doorPivot=new THREE.Group();doorPivot.name=name+"-door-pivot";
+    doorPivot.position.set(-.525,1.28,d/2-.23);g.add(doorPivot);
+    const doorLeaf=addBox(doorPivot,1.05,2.12,.14,darkWood,.525,0,0);
+    doorLeaf.castShadow=true;
+    buildingDoors.push({id:name,pivot:doorPivot,openAngle:-Math.PI*.43});
     addBox(g,1.34,.18,.22,timber,0,2.42,d/2+.02);
     for(const wx of [-w*.29,w*.29]){
       addBox(g,1.05,.9,.13,timber,wx,1.85,d/2+.08);
@@ -199,7 +204,28 @@ export function buildTalkingIslandVillage(THREE, scene) {
     root.add(g);npcs.push(g);
   }
   scene.add(root);
-  return {group:root,npcs,colliders,buildingEntrances,interiorRooms,interiorNpcs,interiorColliders};
+  
+  // Small civilian population follows short loops along the safe central streets.
+  const pedestrians=[];
+  const pedestrianRoutes=[
+    [{x:-4.2,z:-3.1},{x:-1.2,z:-3.1},{x:2.2,z:-3.1},{x:4.1,z:-.8},{x:2.2,z:2.8},{x:-2.2,z:2.8},{x:-4.2,z:.2}],
+    [{x:4.1,z:3.1},{x:1.2,z:3.1},{x:-2.2,z:3.1},{x:-4.1,z:.8},{x:-2.1,z:-2.8},{x:2.1,z:-2.8}],
+    [{x:-1.5,z:-5.1},{x:-1.5,z:-1.5},{x:-1.5,z:2.0},{x:1.5,z:5.1},{x:1.5,z:1.5},{x:1.5,z:-2.0}],
+    [{x:5.1,z:-1.2},{x:2.0,z:-1.2},{x:-2.0,z:-1.2},{x:-5.1,z:1.2},{x:-2.0,z:1.2},{x:2.0,z:1.2}]
+  ];
+  const pedestrianColors=[0x788c9b,0x9a765d,0x6e8870,0x927d9b];
+  pedestrianRoutes.forEach((route,index)=>{
+    const civilian=new THREE.Group();civilian.name="village-pedestrian-"+(index+1);
+    const cloth=mat(pedestrianColors[index]),skin=mat(0xd8ad88);
+    const torso=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,.76,8),cloth);torso.position.y=.58;torso.castShadow=true;civilian.add(torso);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),skin);head.position.y=1.12;head.castShadow=true;civilian.add(head);
+    const leftArm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.32,3,6),cloth);leftArm.position.set(-.27,.62,0);leftArm.rotation.z=-.1;civilian.add(leftArm);
+    const rightArm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.32,3,6),cloth);rightArm.position.set(.27,.62,0);rightArm.rotation.z=.1;civilian.add(rightArm);
+    civilian.position.set(route[0].x,0,route[0].z);
+    civilian.userData.patrol={route,index:1,speed:.72+index*.06,phase:index*1.7,wait:0,torso,head,leftArm,rightArm};
+    root.add(civilian);pedestrians.push(civilian);
+  });
+  return {group:root,npcs,colliders,buildingEntrances,buildingDoors,pedestrians,interiorRooms,interiorNpcs,interiorColliders};
 }
 
 /** Returns true when the candidate point overlaps a building footprint. */
