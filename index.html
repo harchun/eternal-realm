@@ -372,7 +372,7 @@ function makeMob(type,x,z){
  if(type!=='slime'){
   loadMonsterModel(type,g,placeholder,(controller)=>{
    mob.animation=controller;mob.bodyMesh=null;mob.animationState='idle';
-   if(!mob.alive&&mob.dying)controller.play('death');
+   if(!mob.alive&&mob.dying){mob.deathTimer=controller.duration('death')||mob.deathTimer;controller.play('death');mob.animationState='death'}
   });
  }
  return mob;
