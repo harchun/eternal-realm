@@ -77,29 +77,35 @@ jobs:
                   return response.read()
 
           manifest = json.loads(get_bytes("https://gobkit.com/api/free"))
+          common_clips = ["Idle", "Walk", "Run", "Attack", "Hit", "Death", "Special"]
           wanted = {
-              "KnightCaptain": "assets/characters/knight/knight.glb",
-              "Archer": "assets/characters/archer/archer.glb",
-              "Priestess": "assets/characters/mage/mage.glb",
-              "King": "assets/characters/prince/prince.glb",
+              "KnightCaptain": {"pack": "gobkit-human003-pack", "path": "assets/characters/knight/knight.glb", "clips": common_clips},
+              "Archer": {"pack": "gobkit-human003-pack", "path": "assets/characters/archer/archer.glb", "clips": common_clips},
+              "Priestess": {"pack": "gobkit-human003-pack", "path": "assets/characters/mage/mage.glb", "clips": common_clips},
+              "King": {"pack": "gobkit-human003-pack", "path": "assets/characters/prince/prince.glb", "clips": common_clips},
+              "Fox": {"pack": "gobkit-animal006-pack", "path": "assets/monsters/wolf.glb", "clips": ["idle", "walk", "attack", "dead"]},
+              "OrcWarbandChampion": {"pack": "gobkit-human006-pack", "path": "assets/monsters/orc.glb", "clips": common_clips},
+              "WerewolfCaptain": {"pack": "gobkit-human011-pack", "path": "assets/monsters/boss.glb", "clips": common_clips},
           }
           resolved = {}
           for pack in manifest.get("packs", []):
               for model in pack.get("models", []):
                   name = model.get("name")
-                  if name in wanted:
-                      if "CC0 1.0" not in pack.get("license", ""):
-                          raise SystemExit(f"CC0 license check failed: {name}")
-                      if model.get("format") != "glb" or not model.get("rigged"):
-                          raise SystemExit(f"Rigged GLB check failed: {name}")
-                      resolved[name] = model["url"]
+                  if name not in wanted or pack.get("id") != wanted[name]["pack"]:
+                      continue
+                  if "CC0 1.0" not in pack.get("license", ""):
+                      raise SystemExit(f"CC0 license check failed: {name}")
+                  if model.get("format") != "glb" or not model.get("rigged"):
+                      raise SystemExit(f"Rigged GLB check failed: {name}")
+                  resolved[name] = model["url"]
 
           missing = set(wanted) - set(resolved)
           if missing:
               raise SystemExit("Official manifest missing: " + ", ".join(sorted(missing)))
 
-          for name, relative_path in wanted.items():
+          for name, metadata in wanted.items():
               url = resolved[name]
+              relative_path = metadata["path"]
               raw = get_bytes(url)
               path = Path(relative_path)
               path.parent.mkdir(parents=True, exist_ok=True)
@@ -113,10 +119,9 @@ jobs:
                   raise SystemExit(f"Missing glTF JSON chunk: {name}")
               document = json.loads(raw[20:20 + json_length].decode("utf-8").rstrip(" \\x00"))
               if len(document.get("skins", [])) != 1:
-                  raise SystemExit(f"Expected one shared humanoid skin: {name}")
+                  raise SystemExit(f"Expected one rigged skin: {name}")
               clip_names = {clip.get("name", "").lower() for clip in document.get("animations", [])}
-              required_clips = {"idle", "walk", "run", "attack", "hit", "death", "special"}
-              missing_clips = required_clips - clip_names
+              missing_clips = {clip.lower() for clip in metadata["clips"]} - clip_names
               if missing_clips:
                   raise SystemExit(f"Missing animation clips for {name}: " + ", ".join(sorted(missing_clips)))
               if not document.get("meshes"):
