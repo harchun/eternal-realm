@@ -317,6 +317,30 @@
  #miniMap .mapBoss{width:6px;height:6px}
  #sideQuestTrack{height:4px;margin:3px 0 5px}
 }
+/* H02: responsive character, skill, quest and world information pages */
+.infoCard{width:min(620px,calc(100vw - 24px));max-height:min(82vh,680px);overflow:auto;padding:16px;background:linear-gradient(145deg,#1b3029,#101b18);border:1px solid #b18b51;border-radius:12px;color:#f2e4c4;box-shadow:0 18px 70px #000d}
+.infoHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.infoHead h2{margin:0;color:#f2d79f;font-size:19px}
+#infoTabs{display:flex;gap:6px;margin:13px 0;border-bottom:1px solid #8c784c;padding-bottom:9px}
+#infoTabs button{flex:1;min-width:0;padding:8px 5px;background:#26372e;border-color:#8f794a;font-size:12px}
+#infoTabs button[aria-selected="true"]{background:linear-gradient(#a07d43,#68502d);border-color:#e0c27e;color:#fff4d2}
+.infoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.infoRow,.infoQuestRow{padding:9px 10px;border:1px solid #5b6147;border-radius:6px;background:#111d18}
+.infoRow small,.infoQuestRow small{display:block;margin-top:4px;color:#c7c0a9;font-size:11px;line-height:1.45}
+.infoRow b,.infoQuestRow b{font-size:13px;color:#f1dcae}
+.infoSectionTitle{margin:15px 0 7px;color:#e4c27e;font-size:13px}
+.infoStack{display:grid;gap:7px}
+.infoAction{width:100%;margin-top:10px;padding:10px;background:linear-gradient(#8f713d,#5e4728);border-color:#dbbd77}
+.worldMapArea{position:relative;height:260px;max-height:38vh;min-height:180px;border:1px solid #8c784c;border-radius:8px;overflow:hidden;background:linear-gradient(to bottom,#263d34 0 28.8%,#31453b 28.8% 41.1%,#554c37 41.1% 58.8%,#324c36 58.8% 100%)}
+.worldMapArea:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#bfa77b66;transform:rotate(2deg)}
+.worldMapBand{position:absolute;left:8px;right:8px;color:#ecdbb7;font-size:10px;text-shadow:0 1px 3px #000;z-index:1}
+.worldMapBand:nth-child(1){top:6%}.worldMapBand:nth-child(2){top:32%}.worldMapBand:nth-child(3){top:49%}.worldMapBand:nth-child(4){top:75%}
+.worldMapMarker{position:absolute;z-index:3;width:7px;height:7px;border-radius:50%;background:#d9896a;box-shadow:0 0 5px #f2a27e}
+.worldMapMarker.player{width:11px;height:11px;background:#8fe6ff;border:1px solid white;box-shadow:0 0 8px #8fe6ff}
+.worldMapMarker.camp{background:#f2d17b;border:1px solid white}
+.worldMapMarker.boss{width:10px;height:10px;background:#f05d66}
+@media(max-width:560px){.infoGrid{grid-template-columns:1fr 1fr}.infoCard{padding:12px}.infoHead h2{font-size:16px}#infoTabs button{font-size:11px;padding:7px 3px}}
+@media (orientation:landscape) and (max-height:520px){.infoCard{max-height:88vh;padding:10px}.infoHead h2{font-size:15px}#infoTabs{margin:8px 0;padding-bottom:6px}.infoRow,.infoQuestRow{padding:6px 8px}.worldMapArea{height:185px;min-height:150px}}
 </style>
 </head>
 <body>
@@ -356,6 +380,7 @@
 <div id="pause"><div class="panelbox"><h2>冒險暫停</h2><p class="muted">進度會保存在這台裝置的瀏覽器。</p><button id="resume">繼續遊戲</button><button id="restart">重新開始</button></div></div>
 <div id="inventoryPanel"><div id="inventoryCard"><div id="inventoryHead"><h2>角色與背包</h2><button id="closeInventory">關閉</button></div><div class="muted" id="characterSummary" style="margin-top:8px"></div><div id="equipmentSlots"></div><div id="attributePanel" style="margin-top:14px;display:grid;gap:6px"></div><h3 style="color:#f2d79f;margin:18px 0 6px">背包物品</h3><div class="muted">裝備會直接影響攻擊、防禦與生命上限。</div><div id="inventoryGrid"></div><h3 style="color:#f2d79f;margin:18px 0 6px">商店交易與製作</h3><div class="muted" id="economyStatus">向營地商人購買裝備、出售背包物品，或消耗素材製作裝備。</div><h4 style="margin:10px 0 6px;color:#d8b66c">商店</h4><div id="shopGrid" style="display:grid;gap:6px"></div><h4 style="margin:14px 0 6px;color:#d8b66c">製作工坊</h4><div id="craftGrid" style="display:grid;gap:6px"></div><h3 style="color:#f2d79f;margin:18px 0 6px">營地倉庫</h3><div class="muted" id="warehouseNotice">請靠近晨曦營地的守衛隊長使用倉庫。</div><div id="warehousePanel" style="display:none;margin-top:10px"><div class="itemCard"><div><b>金幣保管箱</b><small>身上：<span id="walletGold">0</span> G｜倉庫：<span id="bankGold">0</span> G</small></div><span><button id="depositGold">存入全部</button> <button id="withdrawGold">領出全部</button></span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div><b>角色背包</b><div id="warehouseDepositGrid" style="display:grid;gap:6px;margin-top:6px"></div></div><div><b>倉庫物品</b><div id="warehouseWithdrawGrid" style="display:grid;gap:6px;margin-top:6px"></div></div></div><div class="muted" style="margin-top:8px">倉庫容量：60 格，每格最多 99 件。物品存取不收費。</div></div></div></div>
 <div id="npcDialog" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;width:min(390px,calc(100vw - 32px));max-height:min(82vh,620px);overflow:auto;padding:20px;background:linear-gradient(145deg,#1b3029,#101b18);border:1px solid #c3a365;border-radius:12px;box-shadow:0 18px 70px #000c;color:#f2e4c4"><div style="font-size:10px;letter-spacing:3px;color:#d8b66c">晨曦營地 · NPC 對話</div><h2 id="npcTitle" style="margin:9px 0;color:#f2d79f">守衛隊長・洛恩</h2><p id="npcText" style="font-size:13px;line-height:1.8;color:#d4d0c3;white-space:pre-line">冒險者，營地以南是史萊姆出沒的地方。</p><div id="npcChoices" style="display:grid;gap:8px;margin-top:14px"></div><button id="npcClose" style="width:100%;margin-top:12px">離開</button></div>
+<div id="infoPanel" role="dialog" aria-modal="true" aria-label="冒險資訊" style="display:none;position:fixed;inset:0;z-index:24;background:#050a08c9;align-items:center;justify-content:center;padding:12px"><div class="infoCard"><div class="infoHead"><h2 id="infoPanelTitle">冒險資訊</h2><button id="closeInfoPanel" type="button">關閉</button></div><nav id="infoTabs" aria-label="資訊分頁"><button type="button" data-info-tab="character">角色</button><button type="button" data-info-tab="skill">技能</button><button type="button" data-info-tab="quest">任務</button><button type="button" data-info-tab="map">地圖</button></nav><div id="infoPanelContent"></div></div></div>
 <div id="levelUpToast" role="status" aria-live="polite">
  <span class="levelKicker">LEVEL UP</span>
  <strong id="levelUpTitle">Lv. 2</strong>
@@ -363,7 +388,7 @@
 </div>
 <div id="hud">
 <div id="landscapeTop"><div id="characterRibbon">ETERNAL REALM　·　黎明之境</div></div>
-<div id="topActions"><button id="shopOpenBtn" aria-label="商店">♙</button><button aria-label="技能">✧</button><button aria-label="任務">☷</button><button id="menuPause" aria-label="選單">☰</button></div>
+<div id="topActions"><button id="characterOpenBtn" aria-label="角色" title="角色">人</button><button id="shopOpenBtn" aria-label="商店" title="商店">♙</button><button id="skillOpenBtn" aria-label="技能" title="技能">✧</button><button id="questOpenBtn" aria-label="任務" title="任務">☷</button><button id="menuPause" aria-label="選單">☰</button></div>
 <div id="miniMap" aria-label="即時小地圖"><i class="mapDot mapPlayer" id="playerMapDot" style="left:50%;top:50%"></i><i class="mapDot mapCamp" id="campMapDot" style="left:52.9%;top:53.6%" title="晨曦營地"></i><div id="mapMarkers" aria-hidden="true"></div></div>
 <div id="sideInfo"><div class="sideChip" id="buffStatus">狀態：無增益</div><div class="sideChip" id="huntStatus">狩獵：自動</div><div class="sideChip" id="regionLevelStatus">區域：晨曦營地｜建議 Lv.1</div></div>
 
@@ -560,6 +585,41 @@ function useSkill(){if(paused||playerDead||skillCd>0||mp<stats.skillCost)return;
  updateHud()}
 function usePotion(){if(paused||playerDead||potions<=0||hp>=maxHp)return;potions--;let heal=Math.min(55,maxHp-hp);hp+=heal;say('使用生命藥水，恢復 '+heal+' HP。');updateHud()}
 $('#autoHunt').onclick=()=>{autoHunt=!autoHunt;$('#autoHunt').textContent=autoHunt?'自動：ON':'自動：OFF';$('#autoHunt').setAttribute('aria-pressed',String(autoHunt));if(!autoHunt){destination=null;say('已關閉自動尋怪。')}else{target=null;say('自動尋怪已啟動。')}};$('#attack').onclick=attack;$('#skill').onclick=useSkill;$('#potion').onclick=usePotion;
+function infoNode(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=String(text);return node;}
+function renderInfoPanel(page='character'){
+ const root=$('#infoPanelContent'),title=$('#infoPanelTitle');root.replaceChildren();
+ const tabs=$('#infoTabs').querySelectorAll('[data-info-tab]');tabs.forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.infoTab===page)));
+ const headings={character:'角色資訊',skill:'職業技能',quest:'任務紀錄',map:'世界地圖'};title.textContent=headings[page]||headings.character;
+ if(page==='character'){
+  const g=gearStats(),grid=infoNode('div','infoGrid');
+  const rows=[['冒險者',characterName||'未命名'],['職業',stats.name],['等級','Lv. '+lv+'（EXP '+exp+'/'+(lv*100)+'）'],['生命／魔力','HP '+Math.ceil(hp)+'/'+maxHp+' · MP '+Math.ceil(mp)+'/'+maxMp],['攻擊力',(stats.damage+(lv-1)*stats.damageGrowth+g.attack).toFixed(1)],['防禦力',g.defense],['能力點數',availableAttributePoints(lv,attributes)],['能力值','力量 '+attributes.strength+' · 體質 '+attributes.vitality+' · 智力 '+attributes.intelligence+' · 敏捷 '+attributes.agility]];
+  for(const pair of rows){const row=infoNode('div','infoRow');row.append(infoNode('b','',pair[0]),infoNode('small','',pair[1]));grid.append(row)}
+  root.append(grid,infoNode('h3','infoSectionTitle','目前裝備'));
+  const gear=infoNode('div','infoStack');for(const pair of [['weapon','武器'],['armor','防具'],['accessory','飾品']]){const item=ITEMS[equipment[pair[0]]],row=infoNode('div','infoQuestRow');row.append(infoNode('b','',pair[1]+'：'+(item?item.name+' +'+enhancements[pair[0]]:'未裝備')));gear.append(row)}root.append(gear);
+  const bag=infoNode('button','infoAction','開啟背包、能力分配與倉庫');bag.type='button';bag.onclick=()=>{$('#infoPanel').style.display='none';renderInventory();$('#inventoryPanel').style.display='flex'};root.append(bag);
+ }else if(page==='skill'){
+  const grid=infoNode('div','infoGrid'),g=gearStats();
+  const rows=[['職業',stats.name],['技能名稱',stats.skill],['MP 消耗',stats.skillCost],['冷卻狀態',skillCd>0?Math.ceil(skillCd)+' 秒':'已就緒'],['目前 MP',Math.ceil(mp)+' / '+maxMp],['攻擊力',(stats.damage+(lv-1)*stats.damageGrowth+g.attack).toFixed(1)]];
+  for(const pair of rows){const row=infoNode('div','infoRow');row.append(infoNode('b','',pair[0]),infoNode('small','',pair[1]));grid.append(row)}
+  root.append(grid,infoNode('h3','infoSectionTitle','技能說明'),infoNode('p','',stats.skillDesc));
+  const cast=infoNode('button','infoAction',skillCd>0?'冷卻中':mp<stats.skillCost?'魔力不足':'施放 '+stats.skill);cast.type='button';cast.disabled=paused||playerDead||skillCd>0||mp<stats.skillCost;cast.onclick=()=>{useSkill();renderInfoPanel('skill')};root.append(cast);
+ }else if(page==='quest'){
+  const main=infoNode('div','infoQuestRow');main.append(infoNode('b','', '新手試煉｜'+Math.min(kills,5)+'/5'),infoNode('small','',questDone?'已完成，森林巨獸封印已解除':'擊敗森林魔物，完成後可挑戰森林巨獸'));root.append(main);
+  const progress=createQuestProgress(questProgress),rows=SIDE_QUESTS.map(q=>({id:q.id,title:q.title,target:q.target,current:progress.side[q.id],rewardGold:q.rewardGold,rewardExp:q.rewardExp}));rows.push({id:DAILY_QUEST.id,title:DAILY_QUEST.title,target:DAILY_QUEST.target,current:progress.daily.kills,rewardGold:DAILY_QUEST.rewardGold,rewardExp:DAILY_QUEST.rewardExp});
+  root.append(infoNode('h3','infoSectionTitle','支線與每日任務'));
+  const list=infoNode('div','infoStack');for(const q of rows){const claimed=progress.claimed.includes(q.id),complete=q.current>=q.target,row=infoNode('div','infoQuestRow');row.append(infoNode('b','',q.title+'　'+Math.min(q.current,q.target)+'/'+q.target),infoNode('small','',(claimed?'獎勵已發放':complete?'已完成':'進行中')+'｜獎勵 '+q.rewardGold+' G、'+q.rewardExp+' EXP'));list.append(row)}root.append(list);
+  root.append(infoNode('p','', '目前追蹤：'+getTrackedQuest(questProgress).title+'。完成任務時會自動發放獎勵。'));
+ }else if(page==='map'){
+  const current=getWorldRegion(player.position),area=infoNode('div','worldMapArea');
+  for(const region of WORLD_REGIONS)area.append(infoNode('div','worldMapBand',region.name+'｜建議 Lv.'+region.level));
+  const marker=(kind,x,z)=>{const el=infoNode('i','worldMapMarker '+kind);el.style.left=Math.max(1,Math.min(98,(x+45)/90*100))+'%';el.style.top=Math.max(1,Math.min(98,(z+45)/90*100))+'%';area.append(el)};
+  marker('player',player.position.x,player.position.z);marker('camp',campNPC.position.x,campNPC.position.z);
+  for(const mob of mobs){if(mob.alive)marker(mob.type==='boss'?'boss':'',mob.g.position.x,mob.g.position.z)}
+  root.append(infoNode('p','', '目前位置：'+current.name+'｜建議等級 Lv.'+current.level),area);
+  const summary=infoNode('div','infoStack');for(const region of WORLD_REGIONS){const count=mobs.filter(m=>m.alive&&m.g.position.z>=region.minZ&&m.g.position.z<region.maxZ).length,row=infoNode('div','infoQuestRow');row.append(infoNode('b','',region.name),infoNode('small','','建議 Lv.'+region.level+'｜目前存活魔物 '+count+' 隻'+(region.id===current.id?'｜所在區域':'')));summary.append(row)}root.append(summary);
+ }
+}
+function openInfoPanel(page){renderInfoPanel(page);$('#infoPanel').style.display='flex';}
 function renderShopCrafting(){
  const status=$('#economyStatus');if(status)status.textContent='目前金幣：'+gold+' G。裝備可購買或出售；已穿戴裝備不可出售。';
  $('#shopGrid').innerHTML=SHOP_STOCK.map(entry=>{const item=ITEMS[entry.id];return '<div class="itemCard"><div><b>'+item.name+'</b><small>'+item.desc+'｜'+entry.price+' G</small></div><button data-buy="'+entry.id+'">購買</button></div>'}).join('');
@@ -600,7 +660,7 @@ function unequipItem(slot){
 }
 function enhanceEquipment(slot){if(!['weapon','armor','accessory'].includes(slot))return;const id=equipment[slot],item=ITEMS[id];if(!item)return;const result=attemptEnhancement({gold,currentLevel:enhancements[slot],roll:Math.random()});if(result.reason==='max_level'){say('裝備已達最高強化等級。');return;}if(result.reason==='insufficient_gold'){say('金幣不足，需要 '+result.cost+' G。');return;}gold=result.gold;if(result.success){enhancements[slot]=result.level;say(item.name+' 強化成功！目前 +'+result.level);}else{say(item.name+' 強化失敗，裝備保留，金幣不退還。');}refreshDerived();saveGame();renderInventory();updateHud();}
 $('#cycleQuest').onclick=()=>{questProgress=cycleTrackedQuest(questProgress);saveGame();updateHud();};
-$('#inventoryBtn').onclick=()=>{renderInventory();$('#inventoryPanel').style.display='flex';};$('#shopOpenBtn').onclick=()=>{renderInventory();$('#inventoryPanel').style.display='flex';$('#shopGrid').scrollIntoView({block:'center',behavior:'smooth'});};$('#closeInventory').onclick=()=>$('#inventoryPanel').style.display='none';
+$('#inventoryBtn').onclick=()=>{renderInventory();$('#inventoryPanel').style.display='flex';};$('#characterOpenBtn').onclick=()=>openInfoPanel('character');$('#shopOpenBtn').onclick=()=>{renderInventory();$('#inventoryPanel').style.display='flex';$('#shopGrid').scrollIntoView({block:'center',behavior:'smooth'});};$('#skillOpenBtn').onclick=()=>openInfoPanel('skill');$('#questOpenBtn').onclick=()=>openInfoPanel('quest');$('#miniMap').style.pointerEvents='auto';$('#miniMap').style.cursor='pointer';$('#miniMap').onclick=()=>openInfoPanel('map');$('#closeInfoPanel').onclick=()=>$('#infoPanel').style.display='none';$('#infoTabs').querySelectorAll('[data-info-tab]').forEach(button=>button.onclick=()=>renderInfoPanel(button.dataset.infoTab));$('#closeInventory').onclick=()=>$('#inventoryPanel').style.display='none';
 const CLASS_ROLES={knight:'重裝近戰／前線防禦',archer:'遠程物理／高速機動',mage:'元素魔法／範圍輸出',prince:'攻守均衡／自我支援'};
 function renderClassDetails(){const s=JOBS[job];$('#detailName').textContent=s.name;$('#detailRole').textContent=CLASS_ROLES[job];const rows=[['生命',s.hp,150],['魔力',s.mp,100],['攻擊',s.damage,30],['射程',s.range,8],['速度',s.speed,5.5]];$('#detailStats').innerHTML=rows.map(([name,value,max])=>'<div class="statLine"><span>'+name+'</span><div class="statTrack"><div class="statFill" style="width:'+Math.min(100,value/max*100)+'%"></div></div><b>'+value+'</b></div>').join('');$('#detailSkill').innerHTML='<b>職業技能：'+s.skill+'</b><br>'+s.skillDesc+'｜消耗 MP '+s.skillCost+'｜冷卻 12 秒';}
 function selectJob(next){if(!JOBS[next])return;job=next;stats=JOBS[job];document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('selected',b.dataset.job===job));refreshDerived();hp=maxHp;mp=maxMp;buildPlayer();renderClassDetails();updateHud()}
