@@ -36,8 +36,8 @@ export function resolveBossPhase(hp, maxHp) {
   const maximum = Number(maxHp);
   if (!Number.isFinite(health) || !Number.isFinite(maximum) || maximum <= 0 || health <= 0) return "enraged";
   const ratio = Math.max(0, Math.min(1, health / maximum));
-  if (ratio <= BOSS_PHASES.enraged.threshold + 0.35) return "enraged";
-  if (ratio <= BOSS_PHASES.awakened.threshold + 0.35) return "awakened";
+  if (ratio <= BOSS_PHASES.awakened.threshold) return "enraged";
+  if (ratio <= BOSS_PHASES.guardian.threshold) return "awakened";
   return "guardian";
 }
 
