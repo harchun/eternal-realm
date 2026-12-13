@@ -8,7 +8,7 @@ export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => 
   const definition = getCharacterDefinition(job);
   return new Promise((resolve) => {
     loader.load(
-      new URL(`../../${definition.model}`, import.meta.url).href,
+      definition.modelUrl ?? new URL(`../../${definition.model}`, import.meta.url).href,
       (gltf) => {
         const model = gltf.scene;
         model.traverse((node) => {
