@@ -76,6 +76,8 @@
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+import { loadCharacterModel } from './src/characters/CharacterAssetLoader.js';
+import { AnimationController } from './src/characters/AnimationController.js';
 const $=s=>document.querySelector(s),say=t=>$('#log').textContent=t;
 const JOBS={
  knight:{name:'騎士',hp:150,mp:45,damage:24,range:2.35,speed:4,interval:.62,skill:'盾陣',skillCost:12,skillDesc:'恢復生命並短暫減傷',color:0x627d8c},
@@ -109,12 +111,16 @@ const pathEdge=mat(0x756144);for(let z=-32;z<38;z+=4){for(let x of [-2.8,2.8]){l
 function tree(x,z,s){let g=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.23*s,1.5*s,7),mat(0x59432e));tr.position.y=.75*s;g.add(tr);for(let i=0;i<3;i++){let c=new THREE.Mesh(new THREE.ConeGeometry((1-i*.16)*s,1.75*s,7),mat(i===0?0x244a32:0x315b3a));c.position.y=(1.65+i*.48)*s;c.castShadow=true;g.add(c)}g.position.set(x,0,z);scene.add(g)}
 for(let i=0;i<75;i++){let x=(Math.random()-.5)*52,z=(Math.random()-.5)*66;if(Math.abs(x)>3.8)tree(x,z,.65+Math.random()*.65)}
 const player=new THREE.Group();scene.add(player);
+const characterAnimations=new AnimationController();let characterLoadRequest=0;
 function box(p,w,h,d,c,y,x=0,z=0){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
 let weapon=new THREE.Group(),playerParts=[];
-function buildPlayer(){while(player.children.length)player.remove(player.children[0]);box(player,.62,.72,.4,stats.color,1.1);box(player,.5,.46,.4,job==='mage'?0x352e5a:job==='prince'?0x6e4e2b:0x344b5e,.67);box(player,.29,.29,.29,0xd9ae89,1.68);box(player,.38,.1,.36,job==='archer'?0x496b45:0xb89550,1.86);box(player,.2,.58,.22,stats.color,1.1,-.43);box(player,.2,.58,.22,stats.color,1.1,.43);box(player,.22,.6,.24,0x28323a,.28,-.19);box(player,.22,.6,.24,0x28323a,.28,.19);
- if(job==='archer'){box(player,.06,1,.06,0x8b613b,1.05,.65);box(player,.035,1.08,.035,0xd9c9a1,1.05,.67)}
- else if(job==='mage'){box(player,.1,1.1,.1,0x795cba,1.18,.62);let orb=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),mat(0x9bd8ff,.3));orb.position.set(.62,1.82,0);player.add(orb)}
- else{box(player,.09,.9,.07,0xe0e8e8,.47,.62);box(player,.42,.08,.12,0xb89550,.05,.62);if(job==='knight')box(player,.12,.72,.48,0xb5c4c8,1.08,-.55)}
+function buildPlayer(){while(player.children.length)player.remove(player.children[0]);const visual=new THREE.Group();box(visual,.62,.72,.4,stats.color,1.1);box(visual,.5,.46,.4,job==='mage'?0x352e5a:job==='prince'?0x6e4e2b:0x344b5e,.67);box(visual,.29,.29,.29,0xd9ae89,1.68);box(visual,.38,.1,.36,job==='archer'?0x496b45:0xb89550,1.86);box(visual,.2,.58,.22,stats.color,1.1,-.43);box(visual,.2,.58,.22,stats.color,1.1,.43);box(visual,.22,.6,.24,0x28323a,.28,-.19);box(visual,.22,.6,.24,0x28323a,.28,.19);
+ if(job==='archer'){box(visual,.06,1,.06,0x8b613b,1.05,.65);box(visual,.035,1.08,.035,0xd9c9a1,1.05,.67)}
+ else if(job==='mage'){box(visual,.1,1.1,.1,0x795cba,1.18,.62);let orb=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),mat(0x9bd8ff,.3));orb.position.set(.62,1.82,0);visual.add(orb)}
+ else{box(visual,.09,.9,.07,0xe0e8e8,.47,.62);box(visual,.42,.08,.12,0xb89550,.05,.62);if(job==='knight')box(visual,.12,.72,.48,0xb5c4c8,1.08,-.55)}
+ player.add(visual);
+ const request=++characterLoadRequest;
+ loadCharacterModel(job,player,visual,(controller)=>{if(request!==characterLoadRequest){if(controller?.model)player.remove(controller.model);return;}characterAnimations.setCharacter(controller);});
  let ring=new THREE.Mesh(new THREE.RingGeometry(.45,.56,28),new THREE.MeshBasicMaterial({color:0xf2d17b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;player.add(ring);
 }
 document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('selected',b.dataset.job===job));
@@ -194,7 +200,7 @@ function tick(dt){if(paused)return;attackCd=Math.max(0,attackCd-dt);skillCd=Math
  if(target?.alive&&player.position.distanceTo(target.g.position)<=stats.range&&attackCd<=0)attack();
  if(Math.random()<dt*.16){updateHud()}
 }
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);tick(dt);camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+12,player.position.z+14),1-Math.pow(.001,dt));camera.lookAt(player.position.x,0,player.position.z);for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*e.size);e.mesh.material.opacity=Math.max(0,e.life/e.max*.8)}for(let i=effects.length-1;i>=0;i--)if(effects[i].life<=0){scene.remove(effects[i].mesh);effects.splice(i,1)}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);tick(dt);characterAnimations.update(dt);camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+12,player.position.z+14),1-Math.pow(.001,dt));camera.lookAt(player.position.x,0,player.position.z);for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*e.size);e.mesh.material.opacity=Math.max(0,e.life/e.max*.8)}for(let i=effects.length-1;i>=0;i--)if(effects[i].life<=0){scene.remove(effects[i].mesh);effects.splice(i,1)}renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 refreshDerived();updateHud();animate();
 </script></body></html>
