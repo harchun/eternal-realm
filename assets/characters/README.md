@@ -39,3 +39,30 @@ src/characters/CharacterAssetLoader.js 會嘗試載入對應 GLB。檔案不存�
 - 取得可下載模型後：檢查網格、材質、方向、比例與可綁骨架性，再下載 GLB 放入 `assets/characters/knight/knight.glb`。
 
 - 下載限制紀錄：2026-12-13 呼叫 GLB 匯出時，Meshy 回覆「Please upgrade plan to download models」。目前保留任務供後續處理，不額外消耗生成額度。
+
+
+## 免費替代模型候選（2026-12-14）
+
+Meshy 已生成的騎士模型目前受方案限制，無法免費匯出 GLB。以下候選素材經來源頁面確認有明確 CC0 授權，但尚未下載、檢視檔案或整合，暫不視為專案正式資產：
+
+1. **Kay Lousberg / Kitpile — Knight**
+   - 頁面：`https://kitpile.com/en/assets/knight-18`
+   - 授權：CC0 1.0；頁面標示可商用、免署名。
+   - 規格：GLB 約 949 KB、約 5,800 triangles、25 個動畫片段。
+   - 內容：全身板甲、面甲頭盔、紅披風；美術風格為低多邊形。
+2. **Gobkit Free Character Pack Vol.3**
+   - 頁面：`https://gobkit.itch.io/gobkit-free-character-pack-vol-3`
+   - 授權：CC0 1.0；頁面標示可商用、免署名。
+   - 內容：8 個角色，含 Knight Captain、Archer、Footman、Heavy Warrior、King 等；共用骨架，含 Idle、Walk、Run、Death、Hit、Attack、Special 動畫。
+   - GLB manifest：`https://gobkit.com/api/free`；必須依 manifest 原樣使用模型 URL，不可自行猜測路徑。
+3. **KayKit Adventurers 角色包**
+   - 頁面：`https://tyrbo.ai/free-game-assets/kaykit-character-pack-adventurers`
+   - 授權：CC0 1.0；下載需要免費帳號。
+   - 內容：多職業角色及共用動畫資源。
+
+### 後續驗證要求
+
+- 實際取得 GLB 檔案後，檢查檔案可讀、網格、材質、骨架、動畫名稱、尺寸及 +Z 朝向。
+- 確認角色風格與《永恆領域：黎明之境》美術方向相容，再決定是否作為正式資產。
+- 若使用外部免費素材，保留原作者、來源網址、授權版本與取得日期。
+- 未下載及實測前，角色仍維持 placeholder；B01 不得標記完成。
