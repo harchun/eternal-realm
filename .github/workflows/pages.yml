@@ -43,7 +43,6 @@ jobs:
           cp src/data/ShopCrafting.js "$RUNNER_TEMP/ShopCrafting.mjs"
           cp src/data/GameSettings.js "$RUNNER_TEMP/GameSettings.mjs"
           cp src/audio/AudioSystem.js "$RUNNER_TEMP/AudioSystem.mjs"
-          cp src/audio/AudioSystem.js "$RUNNER_TEMP/AudioSystem.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
