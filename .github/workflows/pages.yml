@@ -95,10 +95,21 @@ jobs:
               if json_type != 0x4E4F534A:
                   raise SystemExit(f"Missing glTF JSON chunk: {name}")
               document = json.loads(raw[20:20 + json_length].decode("utf-8").rstrip(" \\x00"))
-              if not document.get("skins") or not document.get("animations"):
-                  raise SystemExit(f"Model missing skeleton or animations: {name}")
+              if len(document.get("skins", [])) != 1:
+                  raise SystemExit(f"Expected one shared humanoid skin: {name}")
+              clip_names = {clip.get("name", "").lower() for clip in document.get("animations", [])}
+              required_clips = {"idle", "walk", "run", "attack", "hit", "death", "special"}
+              missing_clips = required_clips - clip_names
+              if missing_clips:
+                  raise SystemExit(f"Missing animation clips for {name}: " + ", ".join(sorted(missing_clips)))
+              if not document.get("meshes"):
+                  raise SystemExit(f"Model has no mesh data: {name}")
+              if any(buffer.get("uri") for buffer in document.get("buffers", [])):
+                  raise SystemExit(f"GLB references external buffer data: {name}")
+              if any(image.get("uri") or "bufferView" not in image for image in document.get("images", [])):
+                  raise SystemExit(f"GLB references external image data: {name}")
               path.write_bytes(raw)
-              print(f"Validated {name}: {len(raw)} bytes, {len(document.get('meshes', []))} meshes, {len(document['skins'])} skins, {len(document['animations'])} animations")
+              print(f"Validated {name}: {len(raw)} bytes, {len(document.get('meshes', []))} meshes, {len(document['skins'])} skin, clips={','.join(sorted(clip_names))}")
           PY
       - name: Setup Pages
         uses: actions/configure-pages@v5
