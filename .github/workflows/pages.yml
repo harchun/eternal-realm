@@ -64,6 +64,19 @@ jobs:
           node --check "$RUNNER_TEMP/CharacterCatalog.mjs"
           node --check "$RUNNER_TEMP/JobProgression.mjs"
           node --check "$RUNNER_TEMP/PlayerMovement.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const { normalizePlanarInput, stepPlanarPosition } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/PlayerMovement.mjs"));
+          assert.deepEqual(normalizePlanarInput(0, 0), { x: 0, z: 0, moving: false });
+          const diagonal = normalizePlanarInput(1, 1);
+          assert.equal(diagonal.moving, true);
+          assert.ok(Math.abs(Math.hypot(diagonal.x, diagonal.z) - 1) < 1e-9, "diagonal input must be normalized");
+          const forward = stepPlanarPosition({ x: 0, z: 0 }, { x: 0, z: -1 }, 0.5, 4);
+          assert.deepEqual(forward, { x: 0, z: -2 });
+          const bounded = stepPlanarPosition({ x: 22.9, z: 0 }, { x: 1, z: 0 }, 1, 4);
+          assert.equal(bounded.x, 23, "movement must respect world bounds");
+          JS
           node --check "$RUNNER_TEMP/CombatMath.mjs"
           node --check "$RUNNER_TEMP/MonsterAI.mjs"
           node --check "$RUNNER_TEMP/AttributeProgression.mjs"
@@ -315,6 +328,7 @@ jobs:
               "function moveWarehouseItem(direction,index)",
               "function moveWarehouseGold(direction)",
               "if(d.itemId){inventory=addInventoryItem(inventory,d.itemId,d.quantity,ITEMS)",
+              "if(autoHunt&&!manualMove&&!destination)",
               "gold,bankGold,warehouseInventory,potions",
               "function unequipItem(slot)",
               "data-unequip",
