@@ -51,8 +51,8 @@
 - [x] A05 角色建立與職業選擇介面 — 已提交，待驗收
 - [x] A06 四職業定位、屬性比較與技能說明 — 已提交，待驗收
 - [x] A07 角色命名、格式檢查與建立確認 — 已提交，待驗收
-- [x] A08 開場劇情與過場動畫 — 已提交，待部署／驗收
-- [x] A09 進入遊戲與場景載入流程 — 已提交，待部署／驗收
+- [x] A08 開場劇情與過場動畫 — 已提交，部署成功，待瀏覽器驗收
+- [x] A09 進入遊戲與場景載入流程 — 已提交，部署成功，待瀏覽器驗收
 
 ### B. 角色與戰鬥核心
 - [ ] B01 正式角色模型與材質 — Meshy 模型已生成但無法免費匯出；已找到 CC0 替代資產，待實際取得與整合
@@ -129,4 +129,4 @@
 - 下一個里程碑：取得並實際檢查 Knight Captain GLB，確認可載入後才設定正式 `modelUrl` 或納入本機資產；B01 驗證完成後再依序處理 B02 動畫。
 
 - 2026-12-14：替代素材研究：找到 Kitpile/Kay Lousberg 騎士 GLB（CC0 1.0、約 5,800 triangles、25 動畫）及 Gobkit 角色套件（CC0 1.0、含 Knight Captain、Archer 等角色與 Idle/Walk/Run/Death/Hit/Attack clips）。尚未下載或整合，不能標記 B01 完成。來源見 assets/characters/README.md。
-- 2026-12-14：修正 GitHub Pages 部署 workflow 的 concurrency 設定，將 `cancel-in-progress` 從 `true` 改為 `false`。此前連續提交時，新部署會取消舊部署，且 GitHub Pages 偶發回報找不到已上傳的 artifact；現在同一時間只排隊執行部署，避免互相取消。等待本次 workflow 驗證。
+- 2026-12-14：修正 GitHub Pages 部署 workflow 的 concurrency 設定，將 `cancel-in-progress` 從 `true` 改為 `false`。此前連續提交時，新部署會取消舊部署，且 GitHub Pages 偶發回報找不到已上傳的 artifact；現在同一時間只執行一個部署工作。修正後 workflow run `49132601809` 與最新文件提交 run `49132617531` 均成功；A08/A09 已部署，仍待瀏覽器實際操作驗收。
