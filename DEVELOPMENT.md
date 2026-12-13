@@ -129,3 +129,4 @@
 - 下一個里程碑：取得並實際檢查 Knight Captain GLB，確認可載入後才設定正式 `modelUrl` 或納入本機資產；B01 驗證完成後再依序處理 B02 動畫。
 
 - 2026-12-14：替代素材研究：找到 Kitpile/Kay Lousberg 騎士 GLB（CC0 1.0、約 5,800 triangles、25 動畫）及 Gobkit 角色套件（CC0 1.0、含 Knight Captain、Archer 等角色與 Idle/Walk/Run/Death/Hit/Attack clips）。尚未下載或整合，不能標記 B01 完成。來源見 assets/characters/README.md。
+- 2026-12-14：修正 GitHub Pages 部署 workflow 的 concurrency 設定，將 `cancel-in-progress` 從 `true` 改為 `false`。此前連續提交時，新部署會取消舊部署，且 GitHub Pages 偶發回報找不到已上傳的 artifact；現在同一時間只排隊執行部署，避免互相取消。等待本次 workflow 驗證。
