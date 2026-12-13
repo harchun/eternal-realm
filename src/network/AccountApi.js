@@ -20,7 +20,7 @@ export function createAccountApi({
 
   function readToken() {
     try {
-      return storage?.getItem(tokenKey) || memoryToken;
+      return tokenStorage?.getItem(tokenKey) || memoryToken;
     } catch {
       return memoryToken;
     }
@@ -29,7 +29,7 @@ export function createAccountApi({
   function writeToken(token) {
     memoryToken = token;
     try {
-      storage?.setItem(tokenKey, token);
+      tokenStorage?.setItem(tokenKey, token);
     } catch {
       // Keep the token in memory when browser storage is unavailable.
     }
@@ -38,7 +38,7 @@ export function createAccountApi({
   function clearToken() {
     memoryToken = "";
     try {
-      storage?.removeItem(tokenKey);
+      tokenStorage?.removeItem(tokenKey);
     } catch {
       // The in-memory token is still cleared.
     }
