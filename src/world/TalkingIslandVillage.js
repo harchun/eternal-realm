@@ -70,6 +70,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
   // Instanced indoor rooms are staged away from the outdoor map and enabled only while entered.
   const interiorRooms=[];
   const interiorNpcs=[];
+  const interiorColliders=[];
   const interiorSpecs=[
     {id:"weapon-shop",title:"武器店",x:100,z:100,wall:0x75624b,accent:0x9b7948},
     {id:"general-store",title:"雜貨店",x:120,z:100,wall:0x66745e,accent:0x9a8a5d},
@@ -88,13 +89,15 @@ export function buildTalkingIslandVillage(THREE, scene) {
     addBox(room,8,.16,.18,trimMat,0,2.85,-3.34);
     if(spec.id==="weapon-shop"||spec.id==="general-store"){
       addBox(room,3.2,.95,.8,woodMat,0,.48,-1.65);
+      interiorColliders.push({room:spec.id,x:0,z:-1.65,w:3.2,d:.8});
       for(let i=0;i<3;i++)addBox(room,.12,.9,.12,trimMat,-1.2+i*1.2,1.15,-3.12);
       if(spec.id==="weapon-shop"){addBox(room,.12,1.7,.12,trimMat,-2.8,1.05,-2.5);addBox(room,.12,1.7,.12,trimMat,2.8,1.05,-2.5);}
     }else if(spec.id==="warehouse"){
-      for(let row=0;row<2;row++)for(let col=0;col<3;col++)addBox(room,1.05,.65,.75,woodMat,-2.4+col*2.4,.42+row*.9,-2.65);
+      for(let row=0;row<2;row++)for(let col=0;col<3;col++){addBox(room,1.05,.65,.75,woodMat,-2.4+col*2.4,.42+row*.9,-2.65);if(row===0)interiorColliders.push({room:spec.id,x:-2.4+col*2.4,z:-2.65,w:1.05,d:.75});}
     }else{
       addBox(room,2.5,.38,1.5,woodMat,-1.7,.2,-1.8);
       addBox(room,1.3,.75,.9,woodMat,2.1,.38,-1.7);
+      interiorColliders.push({room:spec.id,x:-1.7,z:-1.8,w:2.5,d:1.5},{room:spec.id,x:2.1,z:-1.7,w:1.3,d:.9});
       addBox(room,1.1,.12,.12,trimMat,2.1,.82,-1.7);
     }
     const staffId=({ "weapon-shop":"weapon","general-store":"general","warehouse":"warehouse","inn":"inn" })[spec.id];
@@ -109,6 +112,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
     const staffTexture=new THREE.CanvasTexture(staffCanvas);staffTexture.colorSpace=THREE.SRGBColorSpace;
     const staffLabel=new THREE.Sprite(new THREE.SpriteMaterial({map:staffTexture,transparent:true,depthWrite:false}));staffLabel.position.y=2.35;staffLabel.scale.set(2.4,.6,1);staff.add(staffLabel);
     room.add(staff);interiorNpcs.push(staff);
+    interiorColliders.push({room:spec.id,x:0,z:-2.35,w:.85,d:.7});
     const exit=new THREE.Group();exit.name="exit-"+spec.id;exit.position.set(0,0,2.35);exit.userData.buildingExit={id:spec.id};
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.06,8,24),gold);ring.rotation.x=Math.PI/2;ring.position.y=.08;exit.add(ring);
     const arrow=new THREE.Mesh(new THREE.ConeGeometry(.18,.3,4),gold);arrow.position.y=1.1;exit.add(arrow);room.add(exit);
@@ -157,7 +161,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
     root.add(g);npcs.push(g);
   }
   scene.add(root);
-  return {group:root,npcs,colliders,buildingEntrances,interiorRooms,interiorNpcs};
+  return {group:root,npcs,colliders,buildingEntrances,interiorRooms,interiorNpcs,interiorColliders};
 }
 
 /** Returns true when the candidate point overlaps a building footprint. */
@@ -171,5 +175,11 @@ export function isVillagePositionBlocked(x,z,colliders,radius=.48){
     if(door&&Math.abs(x-door.x)<door.r&&Math.abs(z-door.z)<radius+1.15)continue;
     return true;
   }
+  return false;
+}
+
+/** Returns true when an indoor candidate overlaps furniture or an NPC. */
+export function isInteriorPositionBlocked(x,z,roomId,colliders,radius=.48){
+  for(const c of colliders){if(c.room!==roomId)continue;const left=c.x-c.w/2-radius,right=c.x+c.w/2+radius,top=c.z-c.d/2-radius,bottom=c.z+c.d/2+radius;if(x>left&&x<right&&z>top&&z<bottom)return true;}
   return false;
 }
