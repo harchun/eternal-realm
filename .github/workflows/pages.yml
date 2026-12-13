@@ -30,6 +30,7 @@ jobs:
           cp src/data/JobProgression.js "$RUNNER_TEMP/JobProgression.mjs"
           cp src/data/PlayerMovement.js "$RUNNER_TEMP/PlayerMovement.mjs"
           cp src/data/CombatMath.js "$RUNNER_TEMP/CombatMath.mjs"
+          cp src/data/MonsterAI.js "$RUNNER_TEMP/MonsterAI.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -57,6 +58,19 @@ jobs:
           node --check "$RUNNER_TEMP/JobProgression.mjs"
           node --check "$RUNNER_TEMP/PlayerMovement.mjs"
           node --check "$RUNNER_TEMP/CombatMath.mjs"
+          node --check "$RUNNER_TEMP/MonsterAI.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const { resolveMonsterIntent } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/MonsterAI.mjs"));
+          assert.deepEqual(resolveMonsterIntent({ distance: 1, attackRange: 2, aggroRadius: 9 }), { aggro: true, state: "attack" });
+          assert.deepEqual(resolveMonsterIntent({ distance: 8, attackRange: 2, aggroRadius: 9 }), { aggro: true, state: "chase" });
+          assert.deepEqual(resolveMonsterIntent({ distance: 9.5, attackRange: 2, aggroRadius: 9 }), { aggro: false, state: "patrol" });
+          assert.deepEqual(resolveMonsterIntent({ distance: 12, attackRange: 2, aggroRadius: 9, wasAggro: true }), { aggro: true, state: "chase" });
+          assert.deepEqual(resolveMonsterIntent({ distance: 15, attackRange: 2, aggroRadius: 9, wasAggro: true }), { aggro: false, state: "patrol" });
+          assert.deepEqual(resolveMonsterIntent({ distance: 1, attackRange: 2, aggroRadius: 9, wasAggro: true, inSafeZone: true }), { aggro: false, state: "patrol" });
+          assert.deepEqual(resolveMonsterIntent({ distance: 2, attackRange: 2.3, aggroRadius: 14 }), { aggro: true, state: "attack" });
+          JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -127,6 +141,7 @@ jobs:
               "calculateArcherArrowDamage(stats,lv,gearStats().attack)",
               "calculateMageSkillDamage(stats,lv,gearStats().attack)",
               "mobs.filter(m=>m.alive&&canTargetMonster(m.type,questDone))",
+              "resolveMonsterIntent({distance:dist,attackRange:m.range,aggroRadius,wasAggro:m.aggro,inSafeZone:inCampSafeZone})",
               "deriveJobProgression, applyExperience",
               "refreshDerived();hp=maxHp;mp=maxMp;buildPlayer()",
               "specialAnimationLock>0?'special'",
