@@ -27,6 +27,7 @@ export function openDatabase(filename = process.env.DATABASE_PATH || "./data/gam
       job TEXT NOT NULL CHECK (job IN ('knight', 'archer', 'mage', 'prince')),
       level INTEGER NOT NULL DEFAULT 1 CHECK (level BETWEEN 1 AND 99),
       state_version INTEGER NOT NULL DEFAULT 1,
+      save_data TEXT NOT NULL DEFAULT '{}',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       archived_at TEXT
@@ -39,5 +40,11 @@ export function openDatabase(filename = process.env.DATABASE_PATH || "./data/gam
     CREATE INDEX IF NOT EXISTS characters_owner_active
       ON characters(owner_id, archived_at, created_at);
   `);
+
+  const characterColumns = db.pragma("table_info(characters)");
+  if (!characterColumns.some((column) => column.name === "save_data")) {
+    db.exec("ALTER TABLE characters ADD COLUMN save_data TEXT NOT NULL DEFAULT '{}'");
+  }
+
   return db;
 }
