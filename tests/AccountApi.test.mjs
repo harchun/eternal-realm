@@ -100,3 +100,54 @@ test("browser account adapter reports unavailable or failed services and clears 
   await assert.rejects(() => offline.logout(), (error) => error.code === "network_error");
   assert.equal(offline.hasSession(), false);
 });
+
+
+test("browser account adapter loads and saves versioned character state", async () => {
+  const storage = memoryStorage();
+  storage.setItem("eternal_realm_api_token", "signed-token");
+  const calls = [];
+  const saved = {
+    job: "knight",
+    lv: 7,
+    gold: 125,
+    inventory: [{ id: "slimeCore", quantity: 3 }]
+  };
+  const api = createAccountApi({
+    baseUrl: "https://api.example.test",
+    storage,
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (options.method === "GET") {
+        return jsonResponse({ state: { characterId: "character-1", version: 4, saveData: saved } });
+      }
+      return jsonResponse({ state: { characterId: "character-1", version: 5, saveData: saved } });
+    }
+  });
+
+  const loaded = await api.getCharacterState("character/id");
+  assert.equal(loaded.state.version, 4);
+  assert.deepEqual(loaded.state.saveData, saved);
+  assert.equal(calls[0].url, "https://api.example.test/api/v1/characters/character%2Fid/state");
+  assert.equal(calls[0].options.headers.Authorization, "Bearer signed-token");
+
+  const written = await api.saveCharacterState("character/id", 4, saved);
+  assert.equal(written.state.version, 5);
+  assert.equal(calls[1].options.method, "PUT");
+  assert.deepEqual(JSON.parse(calls[1].options.body), { version: 4, saveData: saved });
+});
+
+test("browser account adapter exposes optimistic cloud-save conflicts", async () => {
+  const storage = memoryStorage();
+  storage.setItem("eternal_realm_api_token", "signed-token");
+  const api = createAccountApi({
+    baseUrl: "https://api.example.test",
+    storage,
+    fetchImpl: async () => jsonResponse({ error: "version_conflict", currentVersion: 9 }, 409)
+  });
+  await assert.rejects(() => api.saveCharacterState("character-1", 8, { gold: 1 }), (error) => {
+    assert.ok(error instanceof AccountApiError);
+    assert.equal(error.code, "version_conflict");
+    assert.equal(error.status, 409);
+    return true;
+  });
+});
