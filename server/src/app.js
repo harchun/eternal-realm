@@ -4,7 +4,7 @@ import cors from "cors";
 import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { openDatabase } from "./database.js";
 import { createPasswordSalt, hashPassword, verifyPassword, validatePassword } from "./security.js";
-import { normalizeUsername, normalizeCharacterName, normalizeCharacterCreate } from "./validation.js";
+import { normalizeUsername, normalizeCharacterName, normalizeCharacterCreate, normalizeCharacterSave } from "./validation.js";
 
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
@@ -125,7 +125,7 @@ export function createApp({
     allowedHeaders: ["Authorization", "Content-Type"],
     maxAge: 600
   }));
-  app.use(express.json({ limit: "16kb", strict: true }));
+  app.use(express.json({ limit: "80kb", strict: true }));
 
   const registerLimit = makeRateLimiter({ windowMs: 15 * 60 * 1000, max: 5, now });
   const loginLimit = makeRateLimiter({ windowMs: 15 * 60 * 1000, max: 10, now });
@@ -236,6 +236,78 @@ export function createApp({
       id: character.id, name: character.name, job: character.job, level: character.level,
       version: character.state_version, createdAt: character.created_at, updatedAt: character.updated_at
     } });
+  });
+
+  app.get("/api/v1/characters/:characterId/state", authenticate, (req, res) => {
+    const row = db.prepare(`
+      SELECT id, state_version, save_data
+      FROM characters
+      WHERE id = ? AND owner_id = ? AND archived_at IS NULL
+    `).get(req.params.characterId, req.user.id);
+    if (!row) return res.status(404).json({ error: "character_not_found" });
+    let saveData;
+    try {
+      saveData = JSON.parse(row.save_data || "{}");
+    } catch {
+      return res.status(500).json({ error: "save_data_corrupt" });
+    }
+    return res.json({
+      state: {
+        characterId: row.id,
+        version: row.state_version,
+        saveData
+      }
+    });
+  });
+
+  app.put("/api/v1/characters/:characterId/state", authenticate, (req, res) => {
+    const expectedVersion = req.body?.version;
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
+      return res.status(400).json({ error: "invalid_save_version" });
+    }
+    const parsed = normalizeCharacterSave(req.body?.saveData);
+    if (!parsed.ok) return res.status(400).json({ error: parsed.reason });
+    const saveData = parsed.value;
+    const savedLevel = saveData.lv;
+    if (savedLevel !== undefined && (!Number.isInteger(savedLevel) || savedLevel < 1 || savedLevel > 99)) {
+      return res.status(400).json({ error: "invalid_saved_level" });
+    }
+    const timestamp = new Date(now()).toISOString();
+    const serialized = JSON.stringify(saveData);
+    const result = db.prepare(`
+      UPDATE characters
+      SET save_data = ?,
+          level = CASE WHEN ? IS NULL THEN level ELSE ? END,
+          state_version = state_version + 1,
+          updated_at = ?
+      WHERE id = ? AND owner_id = ? AND archived_at IS NULL AND state_version = ?
+    `).run(
+      serialized,
+      savedLevel === undefined ? null : savedLevel,
+      savedLevel === undefined ? null : savedLevel,
+      timestamp,
+      req.params.characterId,
+      req.user.id,
+      expectedVersion
+    );
+    if (!result.changes) {
+      const current = db.prepare(`
+        SELECT state_version FROM characters
+        WHERE id = ? AND owner_id = ? AND archived_at IS NULL
+      `).get(req.params.characterId, req.user.id);
+      if (!current) return res.status(404).json({ error: "character_not_found" });
+      return res.status(409).json({
+        error: "version_conflict",
+        currentVersion: current.state_version
+      });
+    }
+    return res.json({
+      state: {
+        characterId: req.params.characterId,
+        version: expectedVersion + 1,
+        saveData
+      }
+    });
   });
 
   app.get("/api/v1/characters/:characterId", authenticate, (req, res) => {
