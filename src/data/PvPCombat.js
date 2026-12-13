@@ -86,12 +86,15 @@ export function normalizePvPMatch(value) {
   if (!validId(source.id) || !Array.isArray(source.players) || source.players.length !== 2) return null;
   const players = source.players.map(normalizePvPCombatant);
   if (players.some((player) => !player) || players[0].id === players[1].id) return null;
+  const createdAt = Math.max(0, finite(source.createdAt, 0));
+  const endsAt = Math.max(0, finite(source.endsAt, 0));
+  if (endsAt <= createdAt) return null;
   const status = ["active", "finished", "draw"].includes(source.status) ? source.status : "active";
   return {
     id: source.id,
     status,
-    createdAt: Math.max(0, finite(source.createdAt, 0)),
-    endsAt: Math.max(0, finite(source.endsAt, 0)),
+    createdAt,
+    endsAt,
     winnerId: validId(source.winnerId) ? source.winnerId : null,
     players
   };
@@ -109,6 +112,7 @@ export function movePvPCombatant(value, playerId, destination, now = Date.now())
   const match = normalizePvPMatch(value);
   if (!match) return { ok: false, reason: "invalid_match", match: null };
   const timestamp = Math.max(0, finite(now, 0));
+  if (timestamp < match.createdAt) return { ok: false, reason: "stale_timestamp", match };
   const expired = finishExpiredMatch(match, timestamp);
   if (expired) return expired;
   if (match.status !== "active") return { ok: false, reason: "match_finished", match };
@@ -132,6 +136,7 @@ export function resolvePvPAction(value, { actorId, targetId, kind = "basic", seq
   const match = normalizePvPMatch(value);
   if (!match) return { ok: false, reason: "invalid_match", match: null };
   const timestamp = Math.max(0, finite(now, 0));
+  if (timestamp < match.createdAt) return { ok: false, reason: "stale_timestamp", match };
   const expired = finishExpiredMatch(match, timestamp);
   if (expired) return expired;
   if (match.status !== "active") return { ok: false, reason: "match_finished", match };
