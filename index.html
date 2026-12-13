@@ -975,6 +975,18 @@ function tick(dt){if(paused||playerDead)return;hudMapTimer+=dt;hudStatusTimer+=d
      if(homeOffset.length()>homeRadius){moveDir.copy(homeOffset.normalize());m.patrolAngle=Math.atan2(moveDir.x,moveDir.z)}
      m.g.position.addScaledVector(moveDir,dt*environmentSpeed*(m.type==='slime'?.28:.42));
    }
+   // Local separation steering prevents monsters from occupying the same space.
+   if(moveDir.lengthSq()>.001&&m.type!=='boss'){
+     const separation=new THREE.Vector3(),ownIndex=mobs.indexOf(m);
+     for(let ai=0;ai<mobs.length;ai++){
+       const ally=mobs[ai];
+       if(ally===m||!ally.alive||ally.type==='boss'||ally.dungeonMob!==m.dungeonMob)continue;
+       const dx=m.g.position.x-ally.g.position.x,dz=m.g.position.z-ally.g.position.z,d2=dx*dx+dz*dz;
+       if(d2>0&&d2<1.44){const distance=Math.sqrt(d2),weight=(1.2-distance)/1.2;separation.x+=(dx/distance)*weight;separation.z+=(dz/distance)*weight}
+       else if(d2<=0){const angle=(ownIndex-ai)*.61803398875;separation.x+=Math.cos(angle);separation.z+=Math.sin(angle)}
+     }
+     if(separation.lengthSq()>.0001){separation.normalize().multiplyScalar(.42);moveDir.add(separation).normalize()}
+   }
    if(m.dungeonMob){m.g.position.x=Math.max(15,Math.min(22,m.g.position.x));m.g.position.z=Math.max(22.2,Math.min(32.8,m.g.position.z));}if(moveDir.lengthSq()>.001)m.g.rotation.y=Math.atan2(moveDir.x,moveDir.z);
    // Primitive slime keeps its squash/stretch; rigged GLBs use their own bone animation.
    if(!m.animation){
