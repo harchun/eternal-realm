@@ -32,7 +32,9 @@ export function createQuestProgress(value = {}, dayKey = localQuestDay()) {
   const claimed = Array.isArray(saved.claimed) ? saved.claimed.filter((id) =>
     SIDE_QUESTS.some((quest) => quest.id === id) || (id === DAILY_QUEST.id && saved.dayKey === dayKey)
   ) : [];
-  return { dayKey, side, daily: { kills: daily }, claimed };
+  const trackedIds = [...SIDE_QUESTS.map((quest) => quest.id), DAILY_QUEST.id];
+  const trackedQuestId = trackedIds.includes(saved.trackedQuestId) ? saved.trackedQuestId : SIDE_QUESTS[0].id;
+  return { dayKey, side, daily: { kills: daily }, claimed, trackedQuestId };
 }
 
 export function recordMonsterKill(value, monsterType, dayKey = localQuestDay()) {
@@ -67,5 +69,31 @@ export function claimQuestReward(value, questId, dayKey = localQuestDay()) {
     ok: true,
     progress,
     reward: { gold: quest.rewardGold, exp: quest.rewardExp, title: quest.title }
+  };
+}
+
+export function cycleTrackedQuest(value, direction = 1, dayKey = localQuestDay()) {
+  const progress = createQuestProgress(value, dayKey);
+  const ids = [...SIDE_QUESTS.map((quest) => quest.id), DAILY_QUEST.id];
+  const current = Math.max(0, ids.indexOf(progress.trackedQuestId));
+  const step = direction < 0 ? -1 : 1;
+  progress.trackedQuestId = ids[(current + step + ids.length) % ids.length];
+  return progress;
+}
+
+export function getTrackedQuest(value, dayKey = localQuestDay()) {
+  const progress = createQuestProgress(value, dayKey);
+  const quest = [...SIDE_QUESTS, DAILY_QUEST].find((entry) => entry.id === progress.trackedQuestId) || SIDE_QUESTS[0];
+  const current = quest.id === DAILY_QUEST.id ? progress.daily.kills : progress.side[quest.id];
+  const claimed = progress.claimed.includes(quest.id);
+  return {
+    id: quest.id,
+    title: quest.title,
+    current: Math.min(current, quest.target),
+    target: quest.target,
+    complete: current >= quest.target,
+    claimed,
+    rewardGold: quest.rewardGold,
+    rewardExp: quest.rewardExp
   };
 }
