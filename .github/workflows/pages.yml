@@ -243,6 +243,17 @@ jobs:
           const timeout = resolvePvPAction(timed, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 1, now: 11000 });
           assert.equal(timeout.reason, "time_expired");
           assert.equal(timeout.match.winnerId, "player_1");
+          const ratioBase = createPvPMatch({ matchId: "ratio_001", players: [first, second], now: 1000, durationMs: 10000 }).match;
+          const ratioMatch = { ...ratioBase, players: ratioBase.players.map(p => p.id === "player_1" ? { ...p, hp: 50 } : { ...p, hp: 80, maxHp: 200 }) };
+          const ratioTimeout = resolvePvPAction(ratioMatch, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 1, now: 11000 });
+          assert.equal(ratioTimeout.match.winnerId, "player_1", "timed winner uses remaining HP ratio, not raw HP");
+          const drawBase = createPvPMatch({ matchId: "draw_001", players: [first, second], now: 1000, durationMs: 10000 }).match;
+          const drawMatch = { ...drawBase, players: drawBase.players.map(p => ({ ...p, hp: p.maxHp / 2 })) };
+          const draw = resolvePvPAction(drawMatch, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 1, now: 11000 });
+          assert.equal(draw.match.status, "draw");
+          assert.equal(draw.match.winnerId, null);
+          const deadActive = normalizePvPMatch({ id: "dead_001", status: "active", createdAt: 1000, endsAt: 11000, players: [first, { ...second, hp: 0 }] });
+          assert.equal(deadActive, null, "an active match cannot contain a dead combatant");
           const invalidState = normalizePvPMatch({ id: "broken", createdAt: 500, endsAt: 100, players: [first, second] });
           assert.equal(invalidState, null);
           assert.equal(PVP_RULES.skillCostMp, 20);
