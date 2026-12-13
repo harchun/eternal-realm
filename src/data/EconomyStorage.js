@@ -87,10 +87,10 @@ export function withdrawCurrency(wallet, vault, amount) {
 }
 
 export const MONSTER_DROP_TABLES = Object.freeze({
-  slime: Object.freeze([{ id: "slimeCore", chance: 0.32, min: 1, max: 2 }, { id: "rustySword", chance: 0.12, min: 1, max: 1 }]),
-  wolf: Object.freeze([{ id: "wolfPelt", chance: 0.72, min: 1, max: 2 }, { id: "leatherArmor", chance: 0.28, min: 1, max: 1 }]),
-  orc: Object.freeze([{ id: "orcToken", chance: 0.65, min: 1, max: 2 }, { id: "ironArmor", chance: 0.28, min: 1, max: 1 }]),
-  boss: Object.freeze([{ id: "beastHeart", chance: 1, min: 1, max: 1 }, { id: "courageRing", chance: 1, min: 1, max: 1 }])
+  slime: Object.freeze([{ id: "slimeCore", chance: 0.32, min: 1, max: 2, rarity: "common" }, { id: "rustySword", chance: 0.12, min: 1, max: 1, rarity: "uncommon" }]),
+  wolf: Object.freeze([{ id: "wolfPelt", chance: 0.72, min: 1, max: 2, rarity: "common" }, { id: "leatherArmor", chance: 0.28, min: 1, max: 1, rarity: "uncommon" }]),
+  orc: Object.freeze([{ id: "orcToken", chance: 0.65, min: 1, max: 2, rarity: "common" }, { id: "ironArmor", chance: 0.28, min: 1, max: 1, rarity: "uncommon" }]),
+  boss: Object.freeze([{ id: "beastHeart", chance: 1, min: 1, max: 1, rarity: "legendary" }, { id: "courageRing", chance: 1, min: 1, max: 1, rarity: "epic" }])
 });
 
 export function rollMonsterDrops(monsterType, random = Math.random) {
@@ -100,7 +100,7 @@ export function rollMonsterDrops(monsterType, random = Math.random) {
     if (Number(random()) < entry.chance) {
       const span = entry.max - entry.min + 1;
       const quantity = entry.min + Math.floor(Math.max(0, Math.min(0.999999, Number(random()))) * span);
-      drops.push({ id: entry.id, quantity });
+      drops.push({ id: entry.id, quantity, rarity: entry.rarity || "common" });
     }
   }
   return drops;

@@ -730,6 +730,36 @@ function floatText(position,label,color='#fff0b5',scale=1){
 function projectile(from,to,color,damage,owner='player'){let mesh=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshBasicMaterial({color}));mesh.position.copy(from);scene.add(mesh);projectiles.push({mesh,to:to.clone(),damage,owner,speed:owner==='player'?15:9,life:2})}
 function burst(pos,color=0xffb85c,size=1){let mesh=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8}));mesh.position.copy(pos);scene.add(mesh);effects.push({mesh,life:.35,max:.35,size})}
 function groundShockwave(pos,color=0xffa45b,size=2){const mesh=new THREE.Mesh(new THREE.RingGeometry(.28,.4,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.copy(pos);mesh.position.y=.055;scene.add(mesh);effects.push({mesh,life:.46,max:.46,size})}
+const LOOT_RARITY={
+ common:{label:'普通',color:0xb8c1cc,emissive:0x202832},
+ uncommon:{label:'優良',color:0x65d58a,emissive:0x164b2b},
+ rare:{label:'稀有',color:0x58a6ff,emissive:0x173d78},
+ epic:{label:'史詩',color:0xc28aff,emissive:0x4b2378},
+ legendary:{label:'傳說',color:0xffc45c,emissive:0x805016}
+};
+function createDropVisual(itemId,rarity='common',coinValue=null){
+ const group=new THREE.Group();
+ if(coinValue!==null){
+  const coin=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.055,14),new THREE.MeshStandardMaterial({color:0xe5b94d,metalness:.55,roughness:.32,emissive:0x5a3b0b,emissiveIntensity:.22}));
+  coin.rotation.x=Math.PI/2;group.add(coin);
+  return {group,ring:null};
+ }
+ const style=LOOT_RARITY[rarity]||LOOT_RARITY.common;
+ const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),new THREE.MeshStandardMaterial({color:style.color,emissive:style.emissive,emissiveIntensity:rarity==='legendary'?.9:rarity==='epic'?.65:.32,metalness:.25,roughness:.35}));
+ gem.position.y=.12;gem.castShadow=true;group.add(gem);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.28,.43,28),new THREE.MeshBasicMaterial({color:style.color,transparent:true,opacity:rarity==='common'?.28:.72,side:THREE.DoubleSide,depthWrite:false}));
+ ring.rotation.x=-Math.PI/2;ring.position.y=-.3;group.add(ring);
+ if(rarity==='epic'||rarity==='legendary'){
+  const crown=new THREE.Mesh(new THREE.TorusGeometry(.32,.025,6,24),new THREE.MeshBasicMaterial({color:style.color,transparent:true,opacity:.82}));
+  crown.position.y=.38;crown.rotation.x=Math.PI/2;group.add(crown);
+ }
+ return {group,ring};
+}
+function disposeDropVisual(root){root.traverse(object=>{if(object.geometry)object.geometry.dispose();if(object.material){if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material.dispose()}})}
+function spawnWorldDrop(mesh,position,life,data={}){
+ mesh.position.copy(position);mesh.position.y=data.value!==undefined?.16:.48;scene.add(mesh);
+ drops.push({mesh,life,velocity:new THREE.Vector3((Math.random()-.5)*2.2,2.7+Math.random()*1.2,(Math.random()-.5)*2.2),groundY:data.value!==undefined?.16:.48,bounces:0,settled:false,magnetized:false,ring:data.ring||null,...data});
+}
 const WORLD_REGIONS=[
  {id:'beast_lair',name:'森林巨獸巢穴',minZ:-45,maxZ:-34,minX:-45,maxX:45,level:8},
  {id:'wolf_woods',name:'灰狼林地',minZ:-34,maxZ:-20,minX:-45,maxX:45,level:4},
@@ -750,8 +780,8 @@ function selectTarget(m){if(m&&((dungeonRun.active&&!m.dungeonMob)||(!dungeonRun
 let levelUpToastTimer=null;
 function showLevelUpToast(levelsGained){$('#levelUpTitle').textContent='Lv. '+lv;$('#levelUpBenefits').textContent='HP +'+(stats.hpGrowth*levelsGained)+'　MP +'+(stats.mpGrowth*levelsGained)+'　攻擊 +'+(stats.damageGrowth*levelsGained).toFixed(1)+'　能力點數 +'+levelsGained;const toast=$('#levelUpToast');toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');if(levelUpToastTimer!==null)clearTimeout(levelUpToastTimer);levelUpToastTimer=setTimeout(()=>{toast.classList.remove('show');levelUpToastTimer=null},2600)}
 function addExp(n){floatText(player.position.clone().add(new THREE.Vector3(0,1.4,0)),'+'+n+' EXP','#8fe6ff',.78);const result=applyExperience(lv,exp,n);exp=result.experience;if(result.levelsGained>0){playSfx('level');lv=result.level;refreshDerived();hp=maxHp;mp=maxMp;showLevelUpToast(result.levelsGained);say('等級提升！獲得 '+result.levelsGained+' 點能力點數，目前 Lv.'+lv)}}
-function killMob(m){if(!m.alive)return;playSfx('death');if(m.attackTell)m.attackTell.visible=false;if(m.storyBoss)bossDefeated=true;m.alive=false;m.dying=true;if(m.worldEventBoss){const liveEvent=getWorldBossEventStatus(new Date(),worldEventDefeatedIds);const claim=liveEvent.active&&liveEvent.eventId===m.worldEventId?claimWorldBossReward(worldEventDefeatedIds,m.worldEventId):{ok:false};if(claim.ok){worldEventDefeatedIds=claim.defeatedEventIds;saveWorldEventClaims();gold+=claim.reward.gold;addExp(claim.reward.exp);inventory=addInventoryItem(inventory,claim.reward.itemId,1,ITEMS);say('世界首領討伐成功！獲得 '+claim.reward.gold+' 金幣、'+claim.reward.exp+' EXP 與世界首領徽章。');playSfx('quest')}worldEventBoss=null;}m.attackAnimationLock=0;m.hitAnimationLock=0;m.deathTimer=m.animation?.duration('death')||.62;m.respawn=(m.type==='boss'||m.dungeonMob)?0:9.62;m.attackWindup=0;if(m.animation?.play('death'))m.animationState='death';if(target===m)selectTarget(null);kills++;questProgress=recordMonsterKill(questProgress,m.type);const questRewards=[];for(const completedQuest of getNewlyCompletedQuests(questProgress)){const claim=claimQuestReward(questProgress,completedQuest.id);if(claim.ok){playSfx('quest');questProgress=claim.progress;gold+=claim.reward.gold;addExp(claim.reward.exp);questRewards.push(claim.reward.title+'（'+claim.reward.gold+' 金幣、'+claim.reward.exp+' 經驗）')}}let reward=m.type==='boss'?180:m.type==='orc'?24:m.type==='wolf'?16:10;floatText(m.g.position.clone().add(new THREE.Vector3(0,1.25,0)),'+'+reward+' G','#ffd66b',.82);
- const lootDrops=rollMonsterDrops(m.type);for(const loot of lootDrops){const item=ITEMS[loot.id];const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),new THREE.MeshStandardMaterial({color:loot.id==='beastHeart'?0xe85b4b:item.slot?0xd9bd72:0x78c7a1,emissive:loot.id==='beastHeart'?0x6b1712:0x193b2b,emissiveIntensity:.35,metalness:.25,roughness:.35}));gem.position.copy(m.g.position);gem.position.x+=(Math.random()-.5)*.7;gem.position.z+=(Math.random()-.5)*.7;gem.position.y=.35;gem.castShadow=true;scene.add(gem);drops.push({mesh:gem,life:45,itemId:loot.id,quantity:loot.quantity});}addExp(m.type==='boss'?180:m.type==='orc'?45:m.type==='wolf'?28:22);let coin=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.055,14),mat(0xe5b94d,.35));coin.position.copy(m.g.position);coin.position.y=.12;scene.add(coin);drops.push({mesh:coin,life:20,value:reward});burst(m.g.position.clone().add(new THREE.Vector3(0,.5,0)),0xffd27a,1.5);
+function killMob(m){if(!m.alive)return;playSfx('death');if(m.attackTell)m.attackTell.visible=false;m.bar.group.visible=false;if(m.storyBoss)bossDefeated=true;m.alive=false;m.dying=true;if(m.worldEventBoss){const liveEvent=getWorldBossEventStatus(new Date(),worldEventDefeatedIds);const claim=liveEvent.active&&liveEvent.eventId===m.worldEventId?claimWorldBossReward(worldEventDefeatedIds,m.worldEventId):{ok:false};if(claim.ok){worldEventDefeatedIds=claim.defeatedEventIds;saveWorldEventClaims();gold+=claim.reward.gold;addExp(claim.reward.exp);inventory=addInventoryItem(inventory,claim.reward.itemId,1,ITEMS);say('世界首領討伐成功！獲得 '+claim.reward.gold+' 金幣、'+claim.reward.exp+' EXP 與世界首領徽章。');playSfx('quest')}worldEventBoss=null;}m.attackAnimationLock=0;m.hitAnimationLock=0;m.deathTimer=m.animation?.duration('death')||.62;m.respawn=(m.type==='boss'||m.dungeonMob)?0:9.62;m.attackWindup=0;if(m.animation?.play('death'))m.animationState='death';if(target===m)selectTarget(null);kills++;questProgress=recordMonsterKill(questProgress,m.type);const questRewards=[];for(const completedQuest of getNewlyCompletedQuests(questProgress)){const claim=claimQuestReward(questProgress,completedQuest.id);if(claim.ok){playSfx('quest');questProgress=claim.progress;gold+=claim.reward.gold;addExp(claim.reward.exp);questRewards.push(claim.reward.title+'（'+claim.reward.gold+' 金幣、'+claim.reward.exp+' 經驗）')}}let reward=m.type==='boss'?180:m.type==='orc'?24:m.type==='wolf'?16:10;floatText(m.g.position.clone().add(new THREE.Vector3(0,1.25,0)),'+'+reward+' G','#ffd66b',.82);
+ const lootDrops=rollMonsterDrops(m.type);for(const loot of lootDrops){const item=ITEMS[loot.id],visual=createDropVisual(loot.id,loot.rarity);const spawn=m.g.position.clone();spawn.x+=(Math.random()-.5)*.7;spawn.z+=(Math.random()-.5)*.7;spawnWorldDrop(visual.group,spawn,45,{itemId:loot.id,quantity:loot.quantity,rarity:loot.rarity,ring:visual.ring});if(['rare','epic','legendary'].includes(loot.rarity))floatText(spawn,'【'+LOOT_RARITY[loot.rarity].label+'】'+item.name,'#'+LOOT_RARITY[loot.rarity].color.toString(16).padStart(6,'0'),.78);}addExp(m.type==='boss'?180:m.type==='orc'?45:m.type==='wolf'?28:22);const coinVisual=createDropVisual(null,'common',reward);spawnWorldDrop(coinVisual.group,m.g.position.clone(),20,{value:reward});burst(m.g.position.clone().add(new THREE.Vector3(0,.5,0)),0xffd27a,1.5);
  if(!questDone&&kills>=5){questDone=true;gold+=100;addExp(100);say('新手試煉完成！獲得 100 金幣與 100 經驗。');ensureBossSpawned()}else say(m.name+' 被擊敗，獲得 '+reward+' 金幣。');if(questRewards.length)say('任務完成：'+questRewards.join('、')+'。獎勵已自動領取。');if(m.dungeonMob&&dungeonRun.active){const result=recordDungeonKill(dungeonRun);if(result.ok){dungeonRun=result.state;if(result.dungeonCleared){completeDungeon(result)}else if(result.waveCompleted){saveGame();spawnDungeonWave();say('副本第 '+(dungeonRun.waveIndex+1)+' 波開始！')}else{updateDynamicHud();saveGame()}}}updateHud();saveGame()}
 function hurtPlayer(dmg){if(playerDead||reviveShield>0)return;playSfx('hit');let actual=Math.max(1,dmg-gearStats().defense);if(guardTime>0)actual=Math.ceil(actual*.35);hp-=actual;floatText(player.position.clone().add(new THREE.Vector3(0,1.1,0)),'-'+actual,'#ff746c',1.05);burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0xff5b4e,.7);say('受到 '+actual+' 點傷害。');if(hp<=0){playSfx('death');hp=0;playerDead=true;attackAnimationLock=0;hitAnimationLock=0;specialAnimationLock=0;animationState='death';characterAnimations.play('death');gold=Math.max(0,gold-Math.floor(gold*.05));saveGame();paused=true;$('#pause').style.display='flex';$('#pause h2').textContent='你已倒下';$('#pause p').textContent='返回營地後可繼續冒險，已扣除 5% 金幣。';$('#resume').textContent='返回營地';}else{hitAnimationLock=Math.max(.28,Math.min(1.1,characterAnimations.duration('hit')||.38));animationState='hit';characterAnimations.play('hit');}updateHud()}
 function attack(){if(paused||playerDead||attackCd>0)return;playSfx('attack');if(!target||!target.alive){let candidates=mobs.filter(m=>m.alive&&canSelectMob(m)&&isMobInCurrentInstance(m));target=candidates.sort((a,b)=>a.g.position.distanceTo(player.position)-b.g.position.distanceTo(player.position))[0];if(!target){say('附近沒有可攻擊的魔物。');return}}
@@ -999,12 +1029,39 @@ function tick(dt){if(paused||playerDead)return;hudMapTimer+=dt;hudStatusTimer+=d
    }else m.g.position.y=0;
    // Recalculate distance after movement so attacks use the current position.
    dist=m.g.position.distanceTo(player.position);
+   const hpRatio=m.hp/m.maxHp;
+   m.bar.group.visible=m.alive&&(dist<14||m.aggro||target===m||m.type==='boss');
+   m.bar.fg.material.color.setHex(hpRatio<=.25?0xef554d:hpRatio<=.55?0xf0a34a:0x6cdb70);
    if(!inCampSafeZone&&m.aggro&&m.aiState!=='retreat'&&dist<=m.range){m.aiState='attack';m.g.rotation.y=Math.atan2(player.position.x-m.g.position.x,player.position.z-m.g.position.z);if(m.attack<=0&&m.attackWindup<=0){m.attackWindup=m.type==='boss'?getBossPhaseStats(m.bossPhase).windup:m.type==='wolf'?.42:m.type==='orc'?.82:.58;m.attackAnimationLock=m.attackWindup;if(m.attackTell){m.attackTell.visible=true;m.attackTell.scale.setScalar(m.type==='boss'?1.85:m.type==='orc'?1.35:1)}if(m.animation?.play('attack',m.attackAnimationLock))m.animationState='attack';burst(m.g.position.clone().add(new THREE.Vector3(0,.65,0)),m.type==='wolf'?0xe9e5c9:m.type==='orc'?0xff9a54:m.type==='boss'?0xff5148:0x9be36b,m.type==='boss'?1.15:.72)}if(m.attackWindup>0){m.attackWindup-=dt;if(m.attackTell){const duration=m.type==='boss'?getBossPhaseStats(m.bossPhase).windup:m.type==='wolf'?.42:m.type==='orc'?.82:.58;const progress=1-Math.max(0,m.attackWindup)/Math.max(.01,duration);m.attackTell.material.opacity=.48+Math.sin(progress*Math.PI*7)*.28;m.attackTell.scale.setScalar((m.type==='boss'?1.85:m.type==='orc'?1.35:1)*(1+progress*.12))}const body=m.bodyMesh;if(body){const t=Math.max(0,m.attackWindup);body.scale.set(1+(1-t)*.18,(m.type==='wolf'?.62:.76)*(1-(1-t)*.14),1+(1-t)*.18)}if(m.attackWindup<=0){if(m.attackTell)m.attackTell.visible=false;m.attack=m.type==='boss'?getBossPhaseStats(m.bossPhase).attackInterval:m.type==='wolf'?1.25:m.type==='orc'?2.15:1.8;if(m.type==='boss')projectile(m.g.position.clone().add(new THREE.Vector3(0,.9,0)),player.position.clone().add(new THREE.Vector3(0,.8,0)),getBossPhaseStats(m.bossPhase).projectileColor,m.damage,'enemy');else{if(m.type==='wolf'){const lunge=player.position.clone().sub(m.g.position);lunge.y=0;if(lunge.lengthSq()>.01)m.g.position.addScaledVector(lunge.normalize(),.55);burst(player.position.clone().add(new THREE.Vector3(0,.65,0)),0xe9e5c9,.85)}else if(m.type==='orc'){groundShockwave(player.position,0xff8a42,2.8);burst(player.position.clone().add(new THREE.Vector3(0,.7,0)),0xff675d,1.05)}else{groundShockwave(player.position,0x9be36b,1.7);burst(player.position.clone().add(new THREE.Vector3(0,.7,0)),0xff675d,.7)}hurtPlayer(m.damage)}}}}else{m.attackWindup=0;const body=m.bodyMesh;if(body){body.scale.set(1,(m.type==='wolf'?.62:.76),1)}}
    const desiredMobAnimation=m.hitAnimationLock>0?'hit':m.attackAnimationLock>0?'attack':moveDir.lengthSq()>.001?'walk':'idle';
    if(m.animation&&desiredMobAnimation!==m.animationState&&m.animation.play(desiredMobAnimation,desiredMobAnimation==='attack'?m.attackAnimationLock:0))m.animationState=desiredMobAnimation;
  }
  updateProjectiles(dt);
- for(let i=drops.length-1;i>=0;i--){let d=drops[i];d.life-=dt;d.mesh.rotation.y+=dt*2;if(d.mesh.position.distanceTo(player.position)<1.2){if(d.itemId){playSfx('pickup');inventory=addInventoryItem(inventory,d.itemId,d.quantity,ITEMS);say('拾取物品：'+ITEMS[d.itemId].name+' ×'+d.quantity);}else{playSfx('pickup');gold+=d.value;say('拾取金幣 +'+d.value+' G');}scene.remove(d.mesh);d.mesh.geometry?.dispose();if(d.mesh.material?.dispose)d.mesh.material.dispose();drops.splice(i,1);saveGame();updateHud()}else if(d.life<=0){scene.remove(d.mesh);d.mesh.geometry?.dispose();if(d.mesh.material?.dispose)d.mesh.material.dispose();drops.splice(i,1)}}
+ for(let i=drops.length-1;i>=0;i--){
+  const d=drops[i];d.life-=dt;
+  if(!d.settled&&!d.magnetized){
+   d.velocity.y-=9.8*dt;d.mesh.position.addScaledVector(d.velocity,dt);
+   if(d.mesh.position.y<=d.groundY){
+    d.mesh.position.y=d.groundY;
+    if(Math.abs(d.velocity.y)>.82&&d.bounces<2){d.velocity.y*=-.28;d.velocity.x*=.58;d.velocity.z*=.58;d.bounces++}
+    else{d.velocity.set(0,0,0);d.settled=true}
+   }
+  }
+  const distance=d.mesh.position.distanceTo(player.position);
+  if(!d.magnetized&&distance<4.2)d.magnetized=true;
+  if(d.magnetized){
+   const destination=player.position.clone();destination.y+=.72;
+   const pull=destination.sub(d.mesh.position);
+   if(pull.lengthSq()>.001)d.mesh.position.addScaledVector(pull.normalize(),Math.min(13,6+distance*1.5)*dt);
+  }
+  d.mesh.rotation.y+=dt*(d.magnetized?9:1.8);
+  if(d.ring)d.ring.material.opacity=.38+Math.sin(performance.now()*.004)*.2;
+  if(d.mesh.position.distanceTo(player.position)<1.2){
+   if(d.itemId){playSfx('pickup');inventory=addInventoryItem(inventory,d.itemId,d.quantity,ITEMS);say('拾取物品：'+ITEMS[d.itemId].name+' ×'+d.quantity);}
+   else{playSfx('pickup');gold+=d.value;say('拾取金幣 +'+d.value+' G');}
+   scene.remove(d.mesh);disposeDropVisual(d.mesh);drops.splice(i,1);saveGame();updateHud();
+  }else if(d.life<=0){scene.remove(d.mesh);disposeDropVisual(d.mesh);drops.splice(i,1)}
+ }
  if(autoHunt&&target?.alive&&player.position.distanceTo(target.g.position)<=stats.range&&attackCd<=0)attack();
  if(Math.random()<dt*.16){updateHud()}
 }
