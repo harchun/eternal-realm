@@ -14,7 +14,8 @@ const SOUND_PRESETS = Object.freeze({
   heal: Object.freeze({ frequency: 440, endFrequency: 740, duration: 0.22, type: "sine", volume: 0.38 }),
   death: Object.freeze({ frequency: 190, endFrequency: 55, duration: 0.46, type: "triangle", volume: 0.45 }),
   quest: Object.freeze({ frequency: 587, endFrequency: 880, duration: 0.26, type: "sine", volume: 0.48 }),
-  ui: Object.freeze({ frequency: 420, endFrequency: 520, duration: 0.07, type: "sine", volume: 0.2 })
+  ui: Object.freeze({ frequency: 420, endFrequency: 520, duration: 0.07, type: "sine", volume: 0.2 }),
+  click: Object.freeze({ frequency: 420, endFrequency: 340, duration: 0.045, type: "sine", volume: 0.12 })
 });
 
 function unit(value, fallback) {
@@ -38,15 +39,16 @@ export class AudioSystem {
 
   configure(settings = {}) {
     this.settings = {
-      masterVolume: unit(settings.masterVolume, DEFAULT_AUDIO.masterVolume),
-      musicVolume: unit(settings.musicVolume, DEFAULT_AUDIO.musicVolume),
-      sfxVolume: unit(settings.sfxVolume, DEFAULT_AUDIO.sfxVolume),
+      masterVolume: unit(settings.master ?? settings.masterVolume, DEFAULT_AUDIO.masterVolume),
+      musicVolume: unit(settings.music ?? settings.musicVolume, DEFAULT_AUDIO.musicVolume),
+      sfxVolume: unit(settings.effects ?? settings.sfxVolume, DEFAULT_AUDIO.sfxVolume),
       musicEnabled: settings.musicEnabled !== false,
-      soundEnabled: settings.soundEnabled !== false
+      soundEnabled: settings.muted !== true && settings.soundEnabled !== false,
+      muted: settings.muted === true
     };
     this.applyGains();
     if (this.context) {
-      if (this.settings.musicEnabled) this.startMusic();
+      if (this.settings.musicEnabled && !this.settings.muted) this.startMusic();
       else this.stopMusic();
     }
     return { ...this.settings };
@@ -75,7 +77,7 @@ export class AudioSystem {
   applyGains() {
     if (!this.context || !this.master || !this.music || !this.sfx) return;
     const now = this.context.currentTime || 0;
-    this.master.gain.setTargetAtTime(this.settings.masterVolume, now, 0.04);
+    this.master.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.masterVolume, now, 0.04);
     this.music.gain.setTargetAtTime(this.settings.musicEnabled ? this.settings.musicVolume : 0, now, 0.08);
     this.sfx.gain.setTargetAtTime(this.settings.soundEnabled ? this.settings.sfxVolume : 0, now, 0.025);
   }
@@ -84,7 +86,7 @@ export class AudioSystem {
     if (!this.ensureGraph()) return false;
     try {
       if (this.context.state === "suspended") await this.context.resume();
-      if (this.settings.musicEnabled) this.startMusic();
+      if (this.settings.musicEnabled && !this.settings.muted) this.startMusic();
       return this.context.state === "running" || !this.context.state;
     } catch (error) {
       return false;
@@ -150,8 +152,8 @@ export class AudioSystem {
   }
 
   play(name) {
-    if (!this.context || !this.settings.soundEnabled) return false;
-    if (name === "levelUp") {
+    if (!this.context || this.context.state === "suspended" || !this.settings.soundEnabled) return false;
+    if (name === "level" || name === "levelUp") {
       const notes = [523.25, 659.25, 783.99];
       notes.forEach((frequency, index) => this.tone({
         frequency, endFrequency: frequency * 1.08, duration: 0.2, type: "sine", volume: 0.42
