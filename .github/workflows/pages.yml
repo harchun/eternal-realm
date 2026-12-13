@@ -46,6 +46,7 @@ jobs:
           cp src/data/DungeonSystem.js "$RUNNER_TEMP/DungeonSystem.mjs"
           cp src/data/BossEncounter.js "$RUNNER_TEMP/BossEncounter.mjs"
           cp src/data/WorldEventSystem.js "$RUNNER_TEMP/WorldEventSystem.mjs"
+          cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -53,6 +54,7 @@ jobs:
           node --check "$RUNNER_TEMP/DungeonSystem.mjs"
           node --check "$RUNNER_TEMP/BossEncounter.mjs"
           node --check "$RUNNER_TEMP/WorldEventSystem.mjs"
+          node --check "$RUNNER_TEMP/PvPCombat.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -193,6 +195,55 @@ jobs:
           assert.equal(audio.musicNodes.length, 0, "mute must stop current music voices");
           assert.equal(audio.play("attack"), false, "mute must block effects");
           audio.dispose();
+          JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            PVP_RULES, createPvPMatch, normalizePvPMatch,
+            movePvPCombatant, resolvePvPAction
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/PvPCombat.mjs"));
+          const first = { id: "player_1", job: "knight", level: 10, hp: 100, maxHp: 100, mp: 50, maxMp: 50, attack: 30, defense: 10, range: 3, speed: 4, position: { x: 0, z: 0 } };
+          const second = { id: "player_2", job: "mage", level: 10, hp: 100, maxHp: 100, mp: 50, maxMp: 50, attack: 40, defense: 10, range: 5, speed: 3.8, position: { x: 1, z: 0 } };
+          assert.equal(createPvPMatch({ matchId: "invalid id", players: [first, second], now: 1000 }).reason, "invalid_match_id");
+          assert.equal(createPvPMatch({ matchId: "same-player", players: [first, first], now: 1000 }).reason, "duplicate_player");
+          const created = createPvPMatch({ matchId: "match_001", players: [first, second], now: 1000 });
+          assert.equal(created.ok, true);
+          let match = created.match;
+          const moved = movePvPCombatant(match, "player_1", { x: 2, z: 0 }, 1500);
+          assert.equal(moved.ok, true, "movement within speed limit must pass");
+          match = moved.match;
+          const tooFast = movePvPCombatant(match, "player_1", { x: 8, z: 0 }, 1600);
+          assert.equal(tooFast.reason, "movement_too_fast");
+          const staleMove = movePvPCombatant(match, "player_1", { x: 2, z: 0 }, 1200);
+          assert.equal(staleMove.reason, "stale_timestamp");
+          const outOfRange = resolvePvPAction(match, { actorId: "player_2", targetId: "player_1", kind: "basic", sequence: 1, now: 1500 });
+          assert.equal(outOfRange.reason, "out_of_range");
+          const basic = resolvePvPAction(match, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 1, now: 1500 });
+          assert.equal(basic.ok, true);
+          assert.equal(basic.event.damage, 25);
+          assert.equal(basic.event.targetHp, 75);
+          const replay = resolvePvPAction(basic.match, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 1, now: 1900 });
+          assert.equal(replay.reason, "replayed_action");
+          const cooldown = resolvePvPAction(basic.match, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 2, now: 1700 });
+          assert.equal(cooldown.reason, "cooldown");
+          const skill = resolvePvPAction(basic.match, { actorId: "player_1", targetId: "player_2", kind: "skill", sequence: 2, now: 2300 });
+          assert.equal(skill.ok, true);
+          assert.equal(skill.event.damage, 45);
+          assert.equal(skill.match.players.find(p => p.id === "player_1").mp, 30);
+          const insufficient = resolvePvPAction({ ...skill.match, players: skill.match.players.map(p => p.id === "player_1" ? { ...p, mp: 0, cooldownUntil: 0 } : p) }, { actorId: "player_1", targetId: "player_2", kind: "skill", sequence: 3, now: 13000 });
+          assert.equal(insufficient.reason, "insufficient_mp");
+          const lethalMatch = { ...skill.match, players: skill.match.players.map(p => p.id === "player_2" ? { ...p, hp: 1 } : p) };
+          const lethal = resolvePvPAction(lethalMatch, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 3, now: 13000 });
+          assert.equal(lethal.match.status, "finished");
+          assert.equal(lethal.match.winnerId, "player_1");
+          const timed = createPvPMatch({ matchId: "timed_001", players: [first, second], now: 1000, durationMs: 10000 }).match;
+          const timeout = resolvePvPAction(timed, { actorId: "player_1", targetId: "player_2", kind: "basic", sequence: 1, now: 11000 });
+          assert.equal(timeout.reason, "time_expired");
+          assert.equal(timeout.match.winnerId, "player_1");
+          const invalidState = normalizePvPMatch({ id: "broken", createdAt: 500, endsAt: 100, players: [first, second] });
+          assert.equal(invalidState, null);
+          assert.equal(PVP_RULES.skillCostMp, 20);
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
