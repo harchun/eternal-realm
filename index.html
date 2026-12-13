@@ -741,14 +741,14 @@ function createDropVisual(itemId,rarity='common',coinValue=null){
  const group=new THREE.Group();
  if(coinValue!==null){
   const coin=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.055,14),new THREE.MeshStandardMaterial({color:0xe5b94d,metalness:.55,roughness:.32,emissive:0x5a3b0b,emissiveIntensity:.22}));
-  coin.rotation.x=Math.PI/2;group.add(coin);
+  coin.rotation.x=0;group.add(coin);
   return {group,ring:null};
  }
  const style=LOOT_RARITY[rarity]||LOOT_RARITY.common;
  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),new THREE.MeshStandardMaterial({color:style.color,emissive:style.emissive,emissiveIntensity:rarity==='legendary'?.9:rarity==='epic'?.65:.32,metalness:.25,roughness:.35}));
  gem.position.y=.12;gem.castShadow=true;group.add(gem);
  const ring=new THREE.Mesh(new THREE.RingGeometry(.28,.43,28),new THREE.MeshBasicMaterial({color:style.color,transparent:true,opacity:rarity==='common'?.28:.72,side:THREE.DoubleSide,depthWrite:false}));
- ring.rotation.x=-Math.PI/2;ring.position.y=-.3;group.add(ring);
+ ring.rotation.x=-Math.PI/2;ring.position.y=-.45;group.add(ring);
  if(rarity==='epic'||rarity==='legendary'){
   const crown=new THREE.Mesh(new THREE.TorusGeometry(.32,.025,6,24),new THREE.MeshBasicMaterial({color:style.color,transparent:true,opacity:.82}));
   crown.position.y=.38;crown.rotation.x=Math.PI/2;group.add(crown);
