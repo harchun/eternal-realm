@@ -256,6 +256,9 @@ jobs:
           assert.equal(deadActive, null, "an active match cannot contain a dead combatant");
           const invalidState = normalizePvPMatch({ id: "broken", createdAt: 500, endsAt: 100, players: [first, second] });
           assert.equal(invalidState, null);
+          assert.equal(normalizePvPMatch({ id: "bad_status", status: "unknown", createdAt: 100, endsAt: 200, players: [first, second] }), null);
+          assert.equal(normalizePvPMatch({ id: "bad_winner", status: "finished", winnerId: "spectator", createdAt: 100, endsAt: 200, players: [first, second] }), null);
+          assert.equal(normalizePvPMatch({ id: "bad_active", status: "active", winnerId: "player_1", createdAt: 100, endsAt: 200, players: [first, second] }), null);
           assert.equal(PVP_RULES.skillCostMp, 20);
           JS
           node --input-type=module <<'JS'
