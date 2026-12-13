@@ -66,6 +66,12 @@ Meshy 已生成的騎士模型目前受方案限制，無法免費匯出 GLB。�
 - Gobkit 官方說明其免費模型為 CC0 1.0、GLB、CORS 開放，並建議以 `SkeletonUtils.clone()` 複製蒙皮角色；正式版本仍應下載後放入專案，不建議長期依賴第三方 CDN。
 - 本次尚未取得模型二進位檔，也未設定任何職業使用外部網址；載入器程式更新不代表角色資產已整合。
 
+## 2026-12-14 外部騎士模型測試接線
+
+- 官方 manifest `https://gobkit.com/api/free` 的 `glbs[]` 清單列有 `https://gobkit.com/freebies/human003/KnightCaptain.glb`；該來源頁面聲明免費模型庫採 CC0 1.0。參考：`https://gobkit.com/freebies`。
+- `src/data/CharacterCatalog.js` 的騎士職業目前使用此遠端 `modelUrl` 作為測試來源；模型檔尚未下載到 repository，未經遊戲瀏覽器實測前不視為正式整合。
+- 需驗證：GLB 是否成功載入、人物比例與朝向、材質顯示、Idle/Walk/Attack 動畫名稱與播放、手機端載入時間。若遠端服務不可用，loader 應保留 placeholder。
+
 ## 後續驗證要求
 
 - 實際取得 GLB 檔案後，檢查檔案可讀、網格、材質、骨架、動畫名稱、尺寸及 +Z 朝向。
