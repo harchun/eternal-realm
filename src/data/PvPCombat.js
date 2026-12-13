@@ -90,12 +90,15 @@ export function normalizePvPMatch(value) {
   const endsAt = Math.max(0, finite(source.endsAt, 0));
   if (endsAt <= createdAt) return null;
   const status = ["active", "finished", "draw"].includes(source.status) ? source.status : "active";
+  const winnerId = validId(source.winnerId) ? source.winnerId : null;
+  if (status === "active" && players.some((player) => player.hp <= 0)) return null;
+  if (winnerId && !players.some((player) => player.id === winnerId)) return null;
   return {
     id: source.id,
     status,
     createdAt,
     endsAt,
-    winnerId: validId(source.winnerId) ? source.winnerId : null,
+    winnerId,
     players
   };
 }
@@ -103,8 +106,15 @@ export function normalizePvPMatch(value) {
 function finishExpiredMatch(match, now) {
   if (match.status !== "active" || now < match.endsAt) return null;
   const [first, second] = match.players;
-  match.status = first.hp === second.hp ? "draw" : "finished";
-  match.winnerId = first.hp === second.hp ? null : first.hp > second.hp ? first.id : second.id;
+  const firstRatio = first.hp / first.maxHp;
+  const secondRatio = second.hp / second.maxHp;
+  if (Math.abs(firstRatio - secondRatio) < 1e-9) {
+    match.status = "draw";
+    match.winnerId = null;
+  } else {
+    match.status = "finished";
+    match.winnerId = firstRatio > secondRatio ? first.id : second.id;
+  }
   return { ok: true, reason: "time_expired", match, winnerId: match.winnerId };
 }
 
@@ -125,7 +135,8 @@ export function movePvPCombatant(value, playerId, destination, now = Date.now())
   if (timestamp < player.lastMoveAt) return { ok: false, reason: "stale_timestamp", match };
   const elapsedSeconds = Math.max(0, (timestamp - player.lastMoveAt) / 1000);
   const distance = Math.hypot(x - player.position.x, z - player.position.z);
-  const allowedDistance = player.speed * elapsedSeconds + 0.65;
+  const allowedDistance = player.speed * elapsedSeconds + 1e-6;
+  if (player.hp <= 0) return { ok: false, reason: "player_dead", match };
   if (distance > allowedDistance) return { ok: false, reason: "movement_too_fast", match };
   player.position = { x, z };
   player.lastMoveAt = timestamp;
