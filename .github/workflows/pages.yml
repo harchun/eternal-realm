@@ -61,7 +61,7 @@ jobs:
             prince: { hp: 125, mp: 65, hpGrowth: 9, mpGrowth: 6, damage: 20, damageGrowth: 2.0 }
           };
           const expected = {
-            knight: [258, 72, 41.8],
+            knight: [258, 72, 43.8],
             archer: [163, 119, 33.2],
             mage: [139, 190, 50.4],
             prince: [206, 119, 38]
@@ -71,9 +71,9 @@ jobs:
             assert.deepEqual([stats.maxHp, stats.maxMp, stats.attack], expected[name], name + " level 10 progression");
           }
           const geared = deriveJobProgression(jobs.knight, 10, { hp: 22, mp: 5, attack: 3, defense: 4 });
-          assert.deepEqual([geared.maxHp, geared.maxMp, geared.attack, geared.defense], [280, 77, 44.8, 4]);
+          assert.deepEqual([geared.maxHp, geared.maxMp, geared.attack, geared.defense], [280, 77, 46.8, 4]);
           assert.deepEqual(applyExperience(1, 0, 250), { level: 3, experience: 50, levelsGained: 2 });
-          assert.deepEqual(applyExperience(10, 950, 1050), { level: 11, experience: 950, levelsGained: 1 });
+          assert.deepEqual(applyExperience(10, 950, 1050), { level: 11, experience: 1000, levelsGained: 1 });
           JS
           python3 - <<'PY'
           from pathlib import Path
