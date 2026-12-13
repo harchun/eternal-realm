@@ -32,7 +32,7 @@ export function normalizeInventory(value, itemDefinitions, maxStackSize = DEFAUL
   for (const entry of value) {
     const id = typeof entry === "string" ? entry : entry?.id;
     if (!isValidItem(itemDefinitions, id)) continue;
-    const quantity = safeQuantity(typeof entry === "string" ? 1 : entry?.quantity, maximum);
+    const quantity = safeQuantity(typeof entry === "string" ? 1 : entry?.quantity, Number.MAX_SAFE_INTEGER);
     if (quantity > 0) appendStack(result, id, quantity, maximum);
   }
   return result;
