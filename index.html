@@ -455,20 +455,22 @@ function renderInventory(){
  const points=availableAttributePoints(lv,attributes);
  $('#attributePanel').innerHTML='<b>能力分配</b><span>可用點數：'+points+'</span>'+[['strength','力量','攻擊 +2'],['vitality','體質','HP +12、防禦 +1'],['intelligence','智力','MP +10'],['agility','敏捷','移動速度 +0.08']].map(([key,label,effect])=>'<div class="itemCard"><div><b>'+label+'　'+attributes[key]+'</b><small>'+effect+'</small></div><button data-attribute="'+key+'" '+(points<=0?'disabled':'')+'>＋</button></div>').join('');
  $('#attributePanel').querySelectorAll('[data-attribute]').forEach(b=>b.onclick=()=>allocateAttribute(b.dataset.attribute));
- $('#equipmentSlots').innerHTML=['weapon','armor','accessory'].map(slot=>{const id=equipment[slot],it=id?ITEMS[id]:null;return `<div class="equipSlot"><b>${slot==='weapon'?'武器':slot==='armor'?'防具':'飾品'}</b>${it?it.name:'尚未裝備'}</div>`}).join('');
+ $('#equipmentSlots').innerHTML=['weapon','armor','accessory'].map(slot=>{const id=equipment[slot],it=id?ITEMS[id]:null;const label=slot==='weapon'?'武器':slot==='armor'?'防具':'飾品';return `<div class="equipSlot"><div><b>${label}</b><br>${it?it.name:'尚未裝備'}${it?`<small> 攻击 +${it.attack}｜防禦 +${it.defense}｜HP +${it.hp}</small>`:''}</div>${it?`<button data-unequip="${slot}">卸下</button>`:''}</div>`}).join('');
+ $('#equipmentSlots').querySelectorAll('[data-unequip]').forEach(b=>b.onclick=()=>unequipItem(b.dataset.unequip));
  $('#inventoryGrid').innerHTML=inventory.length?inventory.map((stack,i)=>{const it=ITEMS[stack.id];return `<div class="itemCard"><div><b class="itemRare">${it.name}${stack.quantity>1?' ×'+stack.quantity:''}</b><small>${it.desc}｜攻擊 +${it.attack} 防禦 +${it.defense} HP +${it.hp}</small></div><button data-equip="${i}">裝備 1 個</button></div>`}).join(''):'<div class="muted">背包目前沒有裝備。擊敗魔物有機會取得裝備。</div>';
  $('#inventoryGrid').querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(Number(b.dataset.equip)));
 }
 function allocateAttribute(key){const result=allocateAttributePoint(lv,attributes,key);if(!result.allocated)return;attributes=result.attributes;refreshDerived();renderInventory();updateHud();saveGame();say('能力點數已分配並儲存。');}
 function equipItem(i){
- const stack=inventory[i];const id=stack?.id;const it=ITEMS[id];if(!it||!stack||stack.quantity<1)return;
+ const stack=inventory[i];const id=stack?.id;const it=ITEMS[id];if(!it||!stack||stack.quantity<1||!['weapon','armor','accessory'].includes(it.slot))return;
  const consumed=consumeInventoryItem(inventory,i,1);
  if(consumed.consumed!==1)return;
  inventory=consumed.inventory;
  const old=equipment[it.slot];equipment[it.slot]=id;
  if(old)inventory=addInventoryItem(inventory,old,1,ITEMS);
- refreshDerived();say('已裝備：'+it.name);renderInventory();updateHud();
+ refreshDerived();saveGame();say('已裝備：'+it.name);renderInventory();updateHud();
 }
+function unequipItem(slot){if(!['weapon','armor','accessory'].includes(slot))return;const id=equipment[slot];if(!id||!ITEMS[id])return;inventory=addInventoryItem(inventory,id,1,ITEMS);equipment[slot]=null;refreshDerived();saveGame();say('已卸下：'+ITEMS[id].name);renderInventory();updateHud();}
 $('#inventoryBtn').onclick=()=>{renderInventory();$('#inventoryPanel').style.display='flex';};$('#closeInventory').onclick=()=>$('#inventoryPanel').style.display='none';
 const CLASS_ROLES={knight:'重裝近戰／前線防禦',archer:'遠程物理／高速機動',mage:'元素魔法／範圍輸出',prince:'攻守均衡／自我支援'};
 function renderClassDetails(){const s=JOBS[job];$('#detailName').textContent=s.name;$('#detailRole').textContent=CLASS_ROLES[job];const rows=[['生命',s.hp,150],['魔力',s.mp,100],['攻擊',s.damage,30],['射程',s.range,8],['速度',s.speed,5.5]];$('#detailStats').innerHTML=rows.map(([name,value,max])=>'<div class="statLine"><span>'+name+'</span><div class="statTrack"><div class="statFill" style="width:'+Math.min(100,value/max*100)+'%"></div></div><b>'+value+'</b></div>').join('');$('#detailSkill').innerHTML='<b>職業技能：'+s.skill+'</b><br>'+s.skillDesc+'｜消耗 MP '+s.skillCost+'｜冷卻 12 秒';}
