@@ -15,7 +15,7 @@ export function createAccountApi({
   storage,
   tokenKey = DEFAULT_TOKEN_KEY
 } = {}) {
-  const origin = String(baseUrl || "").trim().replace(/\\/+$/, "");
+  const origin = String(baseUrl || "").trim().replace(/\/+$/, "");
   let tokenStorage = storage;
   if (tokenStorage === undefined) {
     try {
