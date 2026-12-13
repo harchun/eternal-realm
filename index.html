@@ -241,6 +241,57 @@
 #touchDpad button{padding:0;min-width:0;min-height:0;border-radius:9px;background:#182820dd;border:1px solid #d9c28b99;color:#fff0c7;font-size:23px;touch-action:none;user-select:none;-webkit-user-select:none}
 #touchDpad [data-dir="up"]{grid-column:2;grid-row:1}#touchDpad [data-dir="left"]{grid-column:1;grid-row:2}#touchDpad [data-dir="right"]{grid-column:3;grid-row:2}#touchDpad [data-dir="down"]{grid-column:2;grid-row:3}
 @media (orientation:portrait) and (max-width:900px){#touchDpad{display:grid}#stick{display:none!important}}
+
+/* Character creation: prominent name field and viewport-aware layout */
+#classSelect{z-index:102;align-items:center;justify-content:center;padding:clamp(8px,2vw,22px);overflow:auto;overscroll-behavior:contain}
+#classCard{width:min(1040px,100%);max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(14px,2.2vw,26px);scrollbar-gutter:stable}
+#nameFieldPanel{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(220px,1.5fr);gap:5px 14px;align-items:center;margin:16px 0 18px;padding:14px 16px;border:1px solid #d1ad65;border-radius:12px;background:linear-gradient(110deg,#4b3b22aa,#17251f 70%);box-shadow:inset 0 0 0 1px #e3c27a22}
+#nameFieldPanel>div{grid-row:span 3;display:flex;flex-direction:column;gap:6px}
+#nameFieldTitle{font-size:17px;color:#f5d994;letter-spacing:1px}
+#nameFieldPanel>div span{font-size:11px;line-height:1.5;color:#c8bea8}
+#nameFieldPanel label{font-size:12px;color:#e8d5a8;font-weight:800}
+#characterName{width:100%;min-width:0;min-height:48px;margin:0;padding:12px 14px;border:2px solid #d3ae65;border-radius:8px;background:#08130f;color:#fff1ce;font-size:17px;font-weight:700;letter-spacing:.5px;outline:none}
+#characterName:focus{border-color:#ffe09a;box-shadow:0 0 0 3px #d5ad5844}
+#createHint{grid-column:2;margin:0;color:#c9b98f;font-size:11px;line-height:1.45}
+#classLayout{grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);gap:clamp(10px,1.8vw,20px)}
+#classLayout .classGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#classLayout .classChoice{min-width:0;min-height:clamp(104px,16vh,142px);padding:12px}
+#classCard #classStart{position:sticky;bottom:0;z-index:3;margin-top:14px;box-shadow:0 -8px 18px #0b1514,0 4px 14px #0008}
+@media(max-width:720px){
+ #classLayout{grid-template-columns:1fr}
+ #nameFieldPanel{grid-template-columns:1fr;gap:7px}
+ #nameFieldPanel>div{grid-row:auto}
+ #createHint{grid-column:1}
+ #classLayout .classGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #classLayout .classChoice{min-height:112px}
+}
+@media(max-width:420px){
+ #classSelect{padding:6px}
+ #classCard{max-height:calc(100dvh - 12px);padding:12px}
+ #nameFieldPanel{margin:10px 0 12px;padding:11px}
+ #nameFieldTitle{font-size:15px}
+ #classLayout .classGrid{gap:7px}
+ #classLayout .classChoice{min-height:104px;padding:9px}
+ #classLayout .classChoice strong{font-size:15px}
+ #classLayout .classChoice span{font-size:10px}
+ #classLayout .classChoice .classStats{font-size:10px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #classSelect{padding:6px}
+ #classCard{max-height:calc(100dvh - 12px);padding:10px 14px}
+ #classCard>p{margin-bottom:8px}
+ #nameFieldPanel{grid-template-columns:150px minmax(220px,1fr);gap:3px 10px;margin:8px 0;padding:8px 12px}
+ #nameFieldPanel>div{grid-row:span 3}
+ #nameFieldTitle{font-size:14px}
+ #characterName{min-height:38px;padding:8px 10px;font-size:15px}
+ #createHint{grid-column:2}
+ #classLayout{grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:10px}
+ #classLayout .classGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #classLayout .classChoice{min-height:82px;padding:7px}
+ #classLayout .classChoice span{font-size:10px}
+ #classLayout .classChoice .classStats{display:none}
+ #classCard #classStart{margin-top:8px;padding:9px}
+}
 </style>
 </head>
 <body>
@@ -269,12 +320,12 @@
 <button id="serverEnter" class="flowPrimary">確認並繼續</button>
 <button id="serverBack" class="flowBack" style="width:100%">返回登入</button>
 </div></div>
-<div id="classSelect" style="display:none"><div id="classCard"><div class="brand">ETERNAL REALM · CHARACTER CREATION</div><h1>建立你的冒險者</h1><p>選擇職業並設定角色名稱。職業能力會影響生命、魔力、攻擊距離與移動速度。</p><div id="classLayout"><div><div class="classGrid">
+<div id="classSelect" style="display:none"><div id="classCard"><div class="brand">ETERNAL REALM · CHARACTER CREATION</div><h1>建立你的冒險者</h1><p>選擇職業並設定角色名稱。職業能力會影響生命、魔力、攻擊距離與移動速度。</p><section id="nameFieldPanel" aria-labelledby="nameFieldTitle"><div><strong id="nameFieldTitle">先替冒險者命名</strong><span>這是其他玩家辨識你的角色名稱</span></div><label for="characterName" class="muted">冒險者名稱</label><input id="characterName" maxlength="16" autocomplete="off" placeholder="輸入 2–12 個字元"><p id="createHint">名稱需為 2–12 個中英文、數字或底線字元。</p></section><div id="classLayout"><div><div class="classGrid">
 <button class="classChoice selected" data-job="knight"><strong>⚔ 騎士</strong><span>重裝近戰，擅長承受傷害並穩定作戰。</span><em>坦克 · 近戰</em><span class="classStats">HP 150 · MP 45 · 攻擊 24</span></button>
 <button class="classChoice" data-job="archer"><strong>➶ 弓箭手</strong><span>遠距物理輸出，攻速快、移動靈活。</span><em>遠程 · 高機動</em><span class="classStats">HP 100 · MP 65 · 攻擊 17</span></button>
 <button class="classChoice" data-job="mage"><strong>✧ 法師</strong><span>魔法輸出，擅長對多個敵人造成範圍傷害。</span><em>魔法 · 範圍輸出</em><span class="classStats">HP 85 · MP 100 · 攻擊 27</span></button>
 <button class="classChoice" data-job="prince"><strong>♛ 王子</strong><span>攻守均衡，能恢復生命並強化自身。</span><em>均衡 · 輔助</em><span class="classStats">HP 125 · MP 65 · 攻擊 20</span></button>
-</div></div><aside class="classDetail"><h2 id="detailName">騎士</h2><p id="detailRole">重裝近戰，擅長承受傷害並穩定作戰。</p><div id="detailStats"></div><div class="classSkill" id="detailSkill"></div><label for="characterName" class="muted">冒險者名稱</label><input id="characterName" maxlength="16" autocomplete="off" placeholder="輸入 2–12 個字元"><p id="createHint">名稱需為 2–12 個中英文、數字或底線字元。</p></aside></div><button id="classStart">確認角色並進入晨曦森林</button></div></div>
+</div></div><aside class="classDetail"><h2 id="detailName">騎士</h2><p id="detailRole">重裝近戰，擅長承受傷害並穩定作戰。</p><div id="detailStats"></div><div class="classSkill" id="detailSkill"></div></aside></div><button id="classStart">確認角色並進入晨曦森林</button></div></div>
 <div id="openingStory" style="display:none"><div id="storyBackdrop"></div><div id="storyFrame"><div class="brand">PROLOGUE · THE FIRST DAWN</div><div id="storyChapter">序章・失落的黎明</div><h2 id="storyTitle">當光芒沉入地平線</h2><p id="storyText">很久以前，黎明之境的天空曾被永不熄滅的光照亮。</p><div id="storyProgress">01 / 03</div><div id="storyActions"><button id="storySkip" class="flowBack">略過劇情</button><button id="storyNext" class="flowPrimary">繼續</button></div></div></div>
 <div id="worldTransition" style="display:none"><div class="transitionGlow"></div><div class="transitionContent"><div class="brand">ETERNAL REALM · DAWN FRONTIER</div><h2>晨曦森林</h2><p id="transitionStatus">正在確認冒險者資料……</p><div class="loadingTrack"><div id="loadingFill"></div></div><small>THE WORLD AWAITS</small></div></div>
 <div id="pause"><div class="panelbox"><h2>冒險暫停</h2><p class="muted">進度會保存在這台裝置的瀏覽器。</p><button id="resume">繼續遊戲</button><button id="restart">重新開始</button></div></div>
