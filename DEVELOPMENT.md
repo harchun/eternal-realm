@@ -368,3 +368,11 @@
 - 已移除相同 state 的阻擋；只有遊戲狀態真正改變時才由主迴圈切換動畫，而每次新的攻擊事件都可重新播放單次攻擊片段。
 - Pages workflow 已有 Node.js 語法檢查，會在部署前檢查 AnimationController 與遊戲內嵌 module。
 - 尚待連續普攻、攻速差異、受擊中攻擊及死亡後復活的實際畫面驗收。
+
+
+## 2026-12-14 B02 動畫控制器自動測試
+
+- Pages workflow 新增 AnimationController 行為 smoke test：建立假動畫控制器，驗證 Idle 狀態、Attack 播放、同一 Attack 連續觸發可重播，以及動畫片段時長讀取。
+- GitHub Actions run `49140358869` 成功；JavaScript 語法檢查、動畫控制器 smoke test、四個 CC0 GLB 下載與結構驗證、Pages artifact 上傳及部署全部通過。
+- 最新通過的程式提交為 `73f5eb30a1b5570649578d4d7ce7ec95dd4c932f`。
+- 自動測試只驗證控制器呼叫邏輯，不模擬 Three.js 真實骨架、皮膚變形或瀏覽器 WebGL 畫面；B01／B02 仍需視覺與操作驗收。
