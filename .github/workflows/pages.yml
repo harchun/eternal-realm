@@ -47,6 +47,7 @@ jobs:
           cp src/data/DungeonSystem.js "$RUNNER_TEMP/DungeonSystem.mjs"
           cp src/data/BossEncounter.js "$RUNNER_TEMP/BossEncounter.mjs"
           cp src/data/WorldEventSystem.js "$RUNNER_TEMP/WorldEventSystem.mjs"
+          cp src/world/TalkingIslandVillage.js "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
           cp src/data/PvPProtocol.js "$RUNNER_TEMP/PvPProtocol.mjs"
           node --check "$RUNNER_TEMP/AccountApi.mjs"
@@ -57,6 +58,7 @@ jobs:
           node --check "$RUNNER_TEMP/DungeonSystem.mjs"
           node --check "$RUNNER_TEMP/BossEncounter.mjs"
           node --check "$RUNNER_TEMP/WorldEventSystem.mjs"
+          node --check "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           node --check "$RUNNER_TEMP/PvPCombat.mjs"
           node --check "$RUNNER_TEMP/PvPProtocol.mjs"
           node --input-type=module <<'JS'
@@ -658,7 +660,7 @@ jobs:
               "function canSelectMob(m){if(m?.worldEventBoss)return Math.hypot(player.position.x+18,player.position.z-25)<=24;return Boolean(m&&canTargetMonster(m.type,questDone))}",
               "function isMobInCurrentInstance(m)",
               "function syncWorldBossEvent()",
-              "makeMob('boss',-18,25)",
+              "makeMob('boss',0,-39)",
               "function readWorldEventClaims()",
               "function saveWorldEventClaims()",
               "getWorldBossEventStatus(new Date(),worldEventDefeatedIds)",
