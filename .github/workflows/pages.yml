@@ -44,11 +44,13 @@ jobs:
           cp src/data/GameSettings.js "$RUNNER_TEMP/GameSettings.mjs"
           cp src/audio/AudioSystem.js "$RUNNER_TEMP/AudioSystem.mjs"
           cp src/data/DungeonSystem.js "$RUNNER_TEMP/DungeonSystem.mjs"
+          cp src/data/BossEncounter.js "$RUNNER_TEMP/BossEncounter.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AudioSystem.mjs"
           node --check "$RUNNER_TEMP/DungeonSystem.mjs"
+          node --check "$RUNNER_TEMP/BossEncounter.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -189,6 +191,20 @@ jobs:
           assert.equal(audio.musicNodes.length, 0, "mute must stop current music voices");
           assert.equal(audio.play("attack"), false, "mute must block effects");
           audio.dispose();
+          JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const { BOSS_PHASES, resolveBossPhase, getBossPhaseStats } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/BossEncounter.mjs"));
+          assert.equal(resolveBossPhase(180, 180), "guardian");
+          assert.equal(resolveBossPhase(126, 180), "awakened", "boss enters awakening at 70% HP");
+          assert.equal(resolveBossPhase(63, 180), "enraged", "boss enters rage at 35% HP");
+          assert.equal(resolveBossPhase(0, 180), "enraged");
+          assert.equal(getBossPhaseStats("guardian").damage, 15);
+          assert.equal(getBossPhaseStats("awakened").damage, 20);
+          assert.equal(getBossPhaseStats("enraged").damage, 28);
+          assert.ok(getBossPhaseStats("enraged").attackInterval < getBossPhaseStats("guardian").attackInterval);
+          assert.equal(BOSS_PHASES.enraged.projectileColor, 0xf06b54);
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
@@ -574,6 +590,16 @@ jobs:
               "if(dungeonRun.active){player.position.set(18.5,0,31.2)",
               "m.dungeonMob",
               "dungeonRun,exploredRegions",
+              "import { BOSS_PHASES, resolveBossPhase, getBossPhaseStats } from './src/data/BossEncounter.js'",
+              "function ensureBossSpawned()",
+              "function syncBossPhase(mob)",
+              "bossDefeated=saved.bossDefeated===true",
+              "bossDefeated=false;attributes=normalizeAttributes()",
+              "if(m.type==='boss')bossDefeated=true",
+              "resolveBossPhase(m.hp,m.maxHp)",
+              "id=\"bossEncounter\"",
+              "id=\"bossHpProgress\"",
+              "getBossPhaseStats(m.bossPhase).attackInterval",
               "playSfx('skill')",
               "normalizeGameSettings(JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}'))",
               "gameSettings.joystickSensitivity",
