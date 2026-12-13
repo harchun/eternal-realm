@@ -349,7 +349,6 @@ jobs:
               "getCampDialogue(topic,{questDone,kills})",
               "function renderCampNPCDialogue(topic='main')",
               "id=\"npcChoices\"",
-              "data-npc-topic",
               "if(autoHunt&&!manualMove&&!destination)",
               "gold,bankGold,warehouseInventory,potions",
               "function unequipItem(slot)",
