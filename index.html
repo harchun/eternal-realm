@@ -258,7 +258,7 @@
 <div id="flowScreen"><div class="flowCard" id="loginStep">
 <div class="brand">ACCOUNT ACCESS</div><h2>登入冒險者</h2>
 <p>目前版本提供本機離線體驗。正式帳號驗證與雲端角色同步尚未接上伺服器。</p>
-<label class="muted">冒險者名稱</label><input id="playerAlias" class="flowField" maxlength="16" placeholder="輸入角色識別名稱" autocomplete="nickname">
+<p class="flowNote">繼續旅程會直接載入本機已儲存的角色，不需要重新輸入名稱。</p>
 <button id="offlineLogin" class="flowPrimary">進入離線測試</button>
 <button id="loginBack" class="flowBack" style="width:100%">返回標題</button>
 <p class="flowNote">此處不會收集或儲存密碼；帳號系統將於伺服器階段接入。</p>
@@ -529,7 +529,7 @@ async function requestLandscape(){try{if(screen.orientation?.lock)await screen.o
 function openNewGame(){if($('#classSelect').style.display==='flex')return;flowIntent='new';requestLandscape();$('#titleScreen').style.display='none';$('#flowScreen').style.display='none';$('#loginStep').style.display='none';$('#serverStep').style.display='none';$('#classSelect').style.display='flex';const savedAlias=localStorage.getItem('eternal_realm_alias')||'';$('#characterName').value=savedAlias;$('#createHint').textContent='名稱只需設定一次；選擇職業後即可進入序章。';if(!savedAlias)$('#characterName').focus({preventScroll:true});say('選擇職業並設定一次冒險者名稱。')}
 $('#newGameBtn').onclick=openNewGame;
 let selectedServer='local',flowIntent='new';
-$('#continueBtn').onclick=()=>{if(!hasLocalSave)return;flowIntent='continue';$('#titleScreen').style.display='none';$('#flowScreen').style.display='flex';$('#loginStep').style.display='block';$('#serverStep').style.display='none';};
+$('#continueBtn').onclick=()=>{if(!hasLocalSave)return;flowIntent='continue';$('#titleScreen').style.display='none';$('#flowScreen').style.display='none';$('#classSelect').style.display='none';$('#openingStory').style.display='none';$('#worldTransition').style.display='none';const savedAlias=localStorage.getItem('eternal_realm_alias')||characterName||'冒險者';characterName=savedAlias;gameStarted=true;paused=false;player.position.set(0,0,0);target=null;destination=null;updateHud();say('歡迎回到黎明之境，'+savedAlias+'。');};
 $('#loginBack').onclick=()=>{$('#flowScreen').style.display='none';$('#titleScreen').style.display='flex';};
 $('#offlineLogin').onclick=()=>{const alias=$('#playerAlias').value.trim();if(!alias){say('請輸入冒險者名稱。');$('#playerAlias').focus();return;}localStorage.setItem('eternal_realm_alias',alias);$('#loginStep').style.display='none';$('#serverStep').style.display='block';};
 $('#serverLocal').onclick=()=>{selectedServer='local';$('#serverLocal').style.borderColor='#f1ce7b';};
