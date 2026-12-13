@@ -357,7 +357,13 @@ function makeMob(type,x,z){let g=new THREE.Group(),color=type==='wolf'?0x858d8d:
  let base=type==='boss'?180:type==='orc'?75:type==='wolf'?48:38;
  return{g,type,name:type==='boss'?'森林巨獸':type==='orc'?'森林獸人':type==='wolf'?'灰狼':'森林史萊姆',hp:base,maxHp:base,damage:type==='boss'?15:type==='orc'?9:type==='wolf'?7:5,range:type==='boss'?2.3:1.6,speed:type==='boss'?1.25:type==='orc'?1.6:type==='wolf'?2.4:1.15,alive:true,respawn:0,phase:Math.random()*6,attack:0,bar,baseX:x,baseZ:z,aggro:false,aiState:'patrol',patrolAngle:Math.random()*Math.PI*2,patrolTimer:.5+Math.random()*2,hitFlash:0,hitStun:0,attackWindup:0,dying:false,deathTimer:0,respawnDelay:9};
 }
-const mobs=[];function spawnInitial(){for(let i=0;i<8;i++)mobs.push(makeMob('slime',(Math.random()-.5)*14,(Math.random()-.5)*20-4));for(let i=0;i<3;i++)mobs.push(makeMob('wolf',(Math.random()-.5)*18,-12-Math.random()*10));for(let i=0;i<2;i++)mobs.push(makeMob('orc',(Math.random()-.5)*18,13+Math.random()*8))}
+const mobs=[];
+const REGION_SPAWNS={
+ dawn_camp:{type:'slime',points:[[-8,-5],[-4,-5],[4,-5],[8,-4],[-8,5],[7,5],[0,6],[10,1]]},
+ wolf_woods:{type:'wolf',points:[[-9,-12],[-4,-17],[4,-13],[9,-19],[-8,-21]]},
+ orc_grove:{type:'orc',points:[[-9,13],[-3,17],[4,14],[9,20]]}
+};
+function spawnInitial(){for(const region of Object.values(REGION_SPAWNS)){for(const [x,z] of region.points)mobs.push(makeMob(region.type,x,z))}}
 spawnInitial();let boss=null;
 const projectiles=[],drops=[],effects=[];
 const floatingTexts=[];
