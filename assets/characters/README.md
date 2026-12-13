@@ -78,3 +78,27 @@ Meshy 已生成的騎士模型目前受方案限制，無法免費匯出 GLB。�
 - 確認角色風格與《永恆領域：黎明之境》美術方向相容，再決定是否作為正式資產。
 - 若使用外部免費素材，保留原作者、來源網址、授權版本與取得日期。
 - 未下載及實測前，角色仍維持 placeholder；B01 不得標記完成。
+
+
+## 2026-12-14：四職業 CC0 角色素材導入（建置流程）
+
+本專案現採用 **Gobkit Free Character Pack Vol.3** 作為免費角色資產來源。官方 pack manifest 標示 CC0 1.0、rigged GLB、30 FPS，四職業對應如下：
+
+| 遊戲職業 | 素材角色 | 專案部署路徑 |
+|---|---|---|
+| 騎士 | KnightCaptain | `assets/characters/knight/knight.glb` |
+| 弓箭手 | Archer | `assets/characters/archer/archer.glb` |
+| 法師 | Priestess | `assets/characters/mage/mage.glb` |
+| 王子 | King | `assets/characters/prince/prince.glb` |
+
+官方 pack 列出的動畫片段為 Idle、Walk、Run、Death、Hit、Attack、Special。模型為同一角色包的低多邊形人物，並非先前 Meshy 概念圖的寫實外觀；目前作為可運作的正式 rigged 角色素材基礎，後續仍可依美術方向替換或客製化。
+
+**資產取得方式：** `.github/workflows/pages.yml` 在 GitHub Pages 建置時讀取 Gobkit 官方 manifest，只接受 manifest 中標示 CC0 1.0、rigged 且格式為 GLB 的指定角色，再下載至部署 artifact 的上述路徑。下載後會驗證 GLB v2 標頭、檔案長度、skin 與 animation 區塊。二進位檔目前不直接提交到 Git repository，避免把部署來源與程式碼檔案混在一起；GitHub Pages 產物會包含這些同源模型。
+
+- 官方素材庫與授權說明：https://gobkit.com/freebies
+- 官方清單（唯一下載 URL 來源）：https://gobkit.com/api/free
+- 角色包頁面：https://gobkit.itch.io/gobkit-free-character-pack-vol-3
+- 授權：CC0 1.0；來源頁面聲明可商用、修改與再散布，免署名。
+- 檢視日期：2026-12-14。
+
+**驗收狀態：** 目前已完成職業資料路徑與 Pages 建置下載／檢查程式。仍須確認 GitHub Actions 首次成功下載四個模型，並在瀏覽器驗證模型外觀、比例、朝向、材質、骨架及動畫播放；在此之前 B01 不標記為已驗收。
