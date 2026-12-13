@@ -15,7 +15,8 @@ const SOUND_PRESETS = Object.freeze({
   death: Object.freeze({ frequency: 190, endFrequency: 55, duration: 0.46, type: "triangle", volume: 0.45 }),
   quest: Object.freeze({ frequency: 587, endFrequency: 880, duration: 0.26, type: "sine", volume: 0.48 }),
   ui: Object.freeze({ frequency: 420, endFrequency: 520, duration: 0.07, type: "sine", volume: 0.2 }),
-  click: Object.freeze({ frequency: 420, endFrequency: 340, duration: 0.045, type: "sine", volume: 0.12 })
+  click: Object.freeze({ frequency: 420, endFrequency: 340, duration: 0.045, type: "sine", volume: 0.12 }),
+  footstep: Object.freeze({ frequency: 92, endFrequency: 48, duration: 0.055, type: "triangle", volume: 0.18 })
 });
 
 function unit(value, fallback) {
@@ -34,6 +35,9 @@ export class AudioSystem {
     this.music = null;
     this.sfx = null;
     this.musicNodes = [];
+    this.ambientNodes = [];
+    this.ambientTimer = null;
+    this.ambientMode = "off";
     this.musicTimer = null;
     this.musicRunning = false;
     this.musicPhrase = 0;
@@ -148,6 +152,61 @@ export class AudioSystem {
     this.musicNodes = [];
   }
 
+  stopAmbient() {
+    if (this.ambientTimer !== null) { clearTimeout(this.ambientTimer); this.ambientTimer = null; }
+    for (const node of this.ambientNodes) {
+      try { node.stop?.(); } catch (error) {}
+      try { node.disconnect?.(); } catch (error) {}
+    }
+    this.ambientNodes = [];
+    this.ambientMode = "off";
+  }
+
+  setAmbient(mode = "day") {
+    const nextMode = ["day", "night", "rain"].includes(mode) ? mode : "day";
+    if (this.ambientMode === nextMode || !this.context || this.context.state !== "running" || !this.settings.soundEnabled) return;
+    this.stopAmbient();
+    this.ambientMode = nextMode;
+    try {
+      const duration = 2;
+      const buffer = this.context.createBuffer(1, Math.floor(this.context.sampleRate * duration), this.context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * .22;
+      const noise = this.context.createBufferSource();
+      noise.buffer = buffer; noise.loop = true;
+      const filter = this.context.createBiquadFilter();
+      filter.type = nextMode === "rain" ? "lowpass" : "bandpass";
+      filter.frequency.value = nextMode === "rain" ? 1050 : 520;
+      const gain = this.context.createGain();
+      gain.gain.value = nextMode === "rain" ? .20 : nextMode === "night" ? .035 : .018;
+      noise.connect(filter); filter.connect(gain); gain.connect(this.music); noise.start();
+      this.ambientNodes.push(noise, filter, gain);
+      if (nextMode === "night") {
+        const insect = this.context.createOscillator(), insectGain = this.context.createGain();
+        insect.type = "sine"; insect.frequency.value = 470; insectGain.gain.value = .012;
+        insect.connect(insectGain); insectGain.connect(this.music); insect.start();
+        this.ambientNodes.push(insect, insectGain);
+      }
+      if (nextMode === "day") {
+        const chirp = () => {
+          if (this.ambientMode !== "day" || !this.context || this.context.state !== "running") return;
+          const now = this.context.currentTime;
+          try {
+            const osc = this.context.createOscillator(), env = this.context.createGain();
+            osc.type = "sine"; osc.frequency.setValueAtTime(1500 + Math.random() * 500, now);
+            osc.frequency.exponentialRampToValueAtTime(2300 + Math.random() * 700, now + .09);
+            env.gain.setValueAtTime(.0001, now); env.gain.linearRampToValueAtTime(.025, now + .025);
+            env.gain.exponentialRampToValueAtTime(.0001, now + .16);
+            osc.connect(env); env.connect(this.music); osc.start(now); osc.stop(now + .18);
+            osc.onended = () => { try { osc.disconnect(); env.disconnect(); } catch (error) {} };
+          } catch (error) {}
+          this.ambientTimer = setTimeout(chirp, 3200 + Math.random() * 4200);
+        };
+        this.ambientTimer = setTimeout(chirp, 900);
+      }
+    } catch (error) { this.stopAmbient(); }
+  }
+
   tone({ frequency, endFrequency, duration, type, volume }, delay = 0) {
     if (!this.context || !this.sfx || !this.settings.soundEnabled) return false;
     try {
@@ -188,6 +247,7 @@ export class AudioSystem {
 
   dispose() {
     this.stopMusic();
+    this.stopAmbient();
     try { this.context?.close?.(); } catch (error) {}
     this.context = null;
     this.master = this.music = this.sfx = null;
