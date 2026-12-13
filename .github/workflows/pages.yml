@@ -34,6 +34,7 @@ jobs:
           cp src/data/AttributeProgression.js "$RUNNER_TEMP/AttributeProgression.mjs"
           cp src/data/InventoryStacks.js "$RUNNER_TEMP/InventoryStacks.mjs"
           cp src/data/EquipmentEnhancement.js "$RUNNER_TEMP/EquipmentEnhancement.mjs"
+          cp src/data/EquipmentSystem.js "$RUNNER_TEMP/EquipmentSystem.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -65,6 +66,39 @@ jobs:
           node --check "$RUNNER_TEMP/AttributeProgression.mjs"
           node --check "$RUNNER_TEMP/InventoryStacks.mjs"
           node --check "$RUNNER_TEMP/EquipmentEnhancement.mjs"
+          node --check "$RUNNER_TEMP/EquipmentSystem.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            normalizeEquipment, calculateEquipmentBonuses,
+            equipInventoryStack, unequipEquipmentSlot
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/EquipmentSystem.mjs"));
+          const items = {
+            sword: { slot: "weapon", attack: 4, defense: 0, hp: 2 },
+            bow: { slot: "weapon", attack: 8, defense: 0, hp: 0 },
+            armor: { slot: "armor", attack: 0, defense: 3, hp: 10 },
+            ring: { slot: "accessory", attack: 1, defense: 1, hp: 3 }
+          };
+          const equipped = normalizeEquipment({ weapon: "sword", armor: "sword", accessory: "ring" }, items);
+          assert.deepEqual(equipped, { weapon: "sword", armor: null, accessory: "ring" }, "equipment must match its slot");
+          assert.deepEqual(calculateEquipmentBonuses(equipped, items), { attack: 5, defense: 1, hp: 5, mp: 0, speed: 0 });
+          const result = equipInventoryStack(equipped, [
+            { id: "bow", quantity: 2 }, { id: "armor", quantity: 1 }
+          ], 0, items);
+          assert.equal(result.equipped, true);
+          assert.deepEqual(result.equipment, { weapon: "bow", armor: null, accessory: "ring" });
+          assert.equal(result.replacedId, "sword");
+          assert.equal(result.inventory.find((stack) => stack.id === "bow").quantity, 1);
+          assert.equal(result.inventory.find((stack) => stack.id === "sword").quantity, 1);
+          const removed = unequipEquipmentSlot(result.equipment, result.inventory, "weapon", items);
+          assert.equal(removed.unequipped, true);
+          assert.equal(removed.equipment.weapon, null);
+          assert.equal(removed.inventory.find((stack) => stack.id === "bow").quantity, 2);
+          const invalid = equipInventoryStack(removed.equipment, removed.inventory, 99, items);
+          assert.equal(invalid.equipped, false);
+          assert.equal(unequipEquipmentSlot(removed.equipment, removed.inventory, "weapon", items).unequipped, false);
+          JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -249,6 +283,11 @@ jobs:
               "consumeInventoryItem(inventory,i,1)",
               "function unequipItem(slot)",
               "data-unequip",
+              "normalizeEquipment, calculateEquipmentBonuses, equipInventoryStack, unequipEquipmentSlot",
+              "equipment=normalizeEquipment(saved.equipment,ITEMS)",
+              "const out=calculateEquipmentBonuses(equipment,ITEMS)",
+              "const result=equipInventoryStack(equipment,inventory,i,ITEMS)",
+              "const result=unequipEquipmentSlot(equipment,inventory,slot,ITEMS)",
               "inventory=addInventoryItem(inventory,id,1,ITEMS);equipment[slot]=null",
               "if(old)inventory=addInventoryItem(inventory,old,1,ITEMS)",
               "normalizeEnhancements(saved.enhancements)",
