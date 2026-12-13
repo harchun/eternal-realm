@@ -129,6 +129,13 @@ export function createAccountApi({
     archiveCharacter: (characterId) => request(
       "/api/v1/characters/" + encodeURIComponent(characterId),
       { method: "DELETE" }
+    ),
+    getCharacterState: (characterId) => request(
+      "/api/v1/characters/" + encodeURIComponent(characterId) + "/state"
+    ),
+    saveCharacterState: (characterId, version, saveData) => request(
+      "/api/v1/characters/" + encodeURIComponent(characterId) + "/state",
+      { method: "PUT", body: { version, saveData } }
     )
   });
 }
