@@ -130,7 +130,13 @@ export function buildTalkingIslandVillage(THREE, scene) {
     const staffBody=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,.92,9),mat(staffSpec.color));staffBody.position.y=.68;staffBody.castShadow=true;staff.add(staffBody);
     const staffHead=new THREE.Mesh(new THREE.SphereGeometry(.235,12,10),mat(0xd8ad88));staffHead.position.y=1.34;staffHead.castShadow=true;staff.add(staffHead);
     const staffBelt=new THREE.Mesh(new THREE.BoxGeometry(.58,.12,.4),gold);staffBelt.position.y=.55;staff.add(staffBelt);
+    const staffApron=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.045),mat(staffId==="general"?0x385d48:staffId==="inn"?0x6d3f43:staffId==="warehouse"?0x43566a:0x5a3829));staffApron.position.set(0,.82,.19);staff.add(staffApron);
+    if(staffId==="weapon"){const hammer=new THREE.Mesh(new THREE.BoxGeometry(.12,.42,.12),darkWood);hammer.position.set(.39,.88,-.02);hammer.rotation.z=-.35;staff.add(hammer)}
+    if(staffId==="general"){const pouch=new THREE.Mesh(new THREE.BoxGeometry(.24,.25,.2),gold);pouch.position.set(-.34,.65,.04);staff.add(pouch)}
+    if(staffId==="warehouse"){const strap=new THREE.Mesh(new THREE.BoxGeometry(.12,.72,.08),gold);strap.position.set(.13,.94,.22);strap.rotation.z=-.28;staff.add(strap)}
+    if(staffId==="inn"){const bow=new THREE.Mesh(new THREE.TorusGeometry(.22,.035,6,12,Math.PI),gold);bow.position.set(0,1.62,.02);staff.add(bow)}
     const staffMarker=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xf2d17a}));staffMarker.position.y=1.95;staff.add(staffMarker);
+    staff.userData.animationParts={body:staffBody,head:staffHead,marker:staffMarker};
     const staffCanvas=document.createElement("canvas");staffCanvas.width=256;staffCanvas.height=64;
     const staffCtx=staffCanvas.getContext("2d");staffCtx.fillStyle="#f3dfb2";staffCtx.font="bold 24px sans-serif";staffCtx.textAlign="center";staffCtx.fillText(staffSpec.name,128,42);
     const staffTexture=new THREE.CanvasTexture(staffCanvas);staffTexture.colorSpace=THREE.SRGBColorSpace;
@@ -176,12 +182,14 @@ export function buildTalkingIslandVillage(THREE, scene) {
     const body=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,.92,9),mat(spec.color));body.position.y=.68;body.castShadow=true;g.add(body);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.235,12,10),mat(0xd8ad88));head.position.y=1.34;head.castShadow=true;g.add(head);
     const belt=new THREE.Mesh(new THREE.BoxGeometry(.58,.12,.4),gold);belt.position.y=.55;g.add(belt);
+    const workApron=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.045),mat(spec.id==="weapon"?0x5a3829:spec.id==="general"?0x385d48:spec.id==="warehouse"?0x43566a:spec.id==="inn"?0x6d3f43:0x68633a));workApron.position.set(0,.82,.19);g.add(workApron);
     const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xf2d17a}));marker.position.y=1.95;g.add(marker);
     const nameCanvas=document.createElement("canvas");nameCanvas.width=256;nameCanvas.height=64;
     const ctx=nameCanvas.getContext("2d");ctx.fillStyle="#f3dfb2";ctx.font="bold 24px sans-serif";ctx.textAlign="center";ctx.fillText(spec.name,128,42);
     const tex=new THREE.CanvasTexture(nameCanvas);tex.colorSpace=THREE.SRGBColorSpace;
     const label=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
     label.position.y=2.35;label.scale.set(2.4,.6,1);g.add(label);
+    g.userData.animationParts={body,head,marker};
     root.add(g);npcs.push(g);
   }
   scene.add(root);
