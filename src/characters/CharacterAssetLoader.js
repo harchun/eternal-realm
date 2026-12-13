@@ -1,3 +1,4 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
 import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/loaders/GLTFLoader.js";
 import { getCharacterDefinition } from "../data/CharacterCatalog.js";
 
@@ -17,18 +18,21 @@ export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => 
           }
         });
 
-        const bounds = new (model.constructor === Object ? Object : globalThis.THREE?.Box3 ?? class {})();
-        // Model scale is normalized by the caller when THREE is provided.
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const height = Math.max(size.y, 0.001);
+        const scale = definition.fallbackHeight / height;
+        model.scale.setScalar(scale);
+        const scaledBounds = new THREE.Box3().setFromObject(model);
+        model.position.y -= scaledBounds.min.y;
+
         target.remove(fallbackGroup);
         target.add(model);
-        const mixer = gltf.animations?.length && globalThis.THREE?.AnimationMixer
-          ? new globalThis.THREE.AnimationMixer(model)
-          : null;
+        const mixer = gltf.animations?.length ? new THREE.AnimationMixer(model) : null;
         const clips = gltf.animations ?? [];
-        const aliases = definition.animationAliases;
         const actions = {};
         if (mixer) {
-          for (const [state, names] of Object.entries(aliases)) {
+          for (const [state, names] of Object.entries(definition.animationAliases)) {
             const clip = clips.find((item) => names.some((name) => item.name.toLowerCase() === name.toLowerCase()));
             if (clip) actions[state] = mixer.clipAction(clip);
           }
