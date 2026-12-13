@@ -968,6 +968,7 @@ function tick(dt){if(paused||playerDead)return;hudMapTimer+=dt;hudStatusTimer+=d
  if(Math.random()<dt*.16){updateHud()}
 }
 let townNpcAnimationClock=0;
+// C18_NPC_SCHEDULE_SOCIAL: NPC behavior responds to night, rain, and nearby pedestrians.
 function updateTownNpcAnimations(dt){
   townNpcAnimationClock+=dt;
   for(const npc of npcInteractables){
@@ -983,16 +984,19 @@ function updateTownNpcAnimations(dt){
       npc.rotation.y+=delta*Math.min(1,dt*3.2);
     }
     const phase=townNpcAnimationClock*1.65+(data.id.length*.7);
-    parts.body.rotation.z=Math.sin(phase)*.025;
+    const night=dayNightState.night;
+    const resting=night>.68&&activeTalkingNpc!==npc;
+    parts.body.rotation.z=Math.sin(phase)*(.025+night*.012);
     parts.body.scale.y=1+Math.sin(phase*2)*.008;
     parts.head.rotation.y=Math.sin(phase*.55)*.08;
-    parts.head.rotation.x=Math.sin(phase*.8)*.025;
+    parts.head.rotation.x=Math.sin(phase*.8)*.025+night*.10;
     parts.marker.position.y=1.95+Math.sin(townNpcAnimationClock*2.4+data.id.length)*.075;
-    parts.marker.rotation.y+=dt*.9;
+    parts.marker.rotation.y+=dt*(resting?.35:.9);
     const isTalking=activeTalkingNpc===npc&&$('#npcDialog').style.display!=='none';
     const wave=isTalking?Math.sin(townNpcAnimationClock*9)*.48:0;
-    if(parts.leftArm){parts.leftArm.rotation.z=-.12-wave*.18;parts.leftArm.rotation.x=wave*.72}
-    if(parts.rightArm){parts.rightArm.rotation.z=.12+wave*.18;parts.rightArm.rotation.x=-wave*.12}
+    const armRest=resting?.20:0;
+    if(parts.leftArm){parts.leftArm.rotation.z=-.12-wave*.18;parts.leftArm.rotation.x=wave*.72+armRest}
+    if(parts.rightArm){parts.rightArm.rotation.z=.12+wave*.18;parts.rightArm.rotation.x=-wave*.12+armRest}
   }
   if(activeTalkingNpc&&$('#npcDialog').style.display==='none')activeTalkingNpc=null;
 }
@@ -1009,9 +1013,13 @@ function updateVillagePedestrians(dt){
   if(activeInterior||!talkingIslandVillage.group.visible)return;
   const crowd=villagePedestrians.map(npc=>({npc,pos:npc.position}));
   const townNpcPositions=(talkingIslandVillage.npcs||[]).map(npc=>npc.getWorldPosition(new THREE.Vector3()));
+  const raining=weatherSystem.state.intensity>.18;
+  const night=dayNightState.night>.68;
   for(let i=0;i<villagePedestrians.length;i++){
     const civilian=villagePedestrians[i],p=civilian.userData.patrol;if(!p)continue;
     p.phase+=dt;
+    p.socialCooldown=Math.max(0,(p.socialCooldown||0)-dt);
+    p.socialTimer=Math.max(0,(p.socialTimer||0)-dt);
     const playerDistance=Math.hypot(player.position.x-civilian.position.x,player.position.z-civilian.position.z);
     if(playerDistance<4.2){
       const face=Math.atan2(player.position.x-civilian.position.x,player.position.z-civilian.position.z);
@@ -1019,6 +1027,33 @@ function updateVillagePedestrians(dt){
       civilian.rotation.y+=angleDelta*Math.min(1,dt*3.5);
       p.lookTimer=Math.max(p.lookTimer||0,.7);
     }else if(p.lookTimer>0)p.lookTimer=Math.max(0,p.lookTimer-dt);
+
+    // Nearby pedestrians occasionally stop for a brief face-to-face greeting.
+    if(!p.socialTimer&&p.socialCooldown<=0){
+      for(let j=i+1;j<villagePedestrians.length;j++){
+        const other=villagePedestrians[j],op=other.userData.patrol;
+        if(!op||op.socialTimer>0||(op.socialCooldown||0)>0)continue;
+        const separation=Math.hypot(civilian.position.x-other.position.x,civilian.position.z-other.position.z);
+        if(separation<1.12){
+          p.socialTimer=1.35;op.socialTimer=1.35;
+          p.socialPartner=other;op.socialPartner=civilian;
+          p.socialCooldown=10+((i+j)%4)*2;op.socialCooldown=p.socialCooldown;
+          break;
+        }
+      }
+    }
+    if(p.socialTimer>0&&p.socialPartner){
+      const partner=p.socialPartner;
+      const face=Math.atan2(partner.position.x-civilian.position.x,partner.position.z-civilian.position.z);
+      let delta=((face-civilian.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+      civilian.rotation.y+=delta*Math.min(1,dt*5);
+      const gesture=Math.sin(p.phase*8)*.32;
+      p.leftArm.rotation.x=gesture;p.rightArm.rotation.x=-gesture;
+      p.head.rotation.y=Math.sin(p.phase*4)*.12;
+      if(p.socialTimer<=0)p.socialPartner=null;
+      continue;
+    }
+
     if(p.wait>0){
       p.wait=Math.max(0,p.wait-dt);
       p.leftArm.rotation.x=Math.sin(p.phase*2)*.06;p.rightArm.rotation.x=-p.leftArm.rotation.x;
@@ -1056,15 +1091,18 @@ function updateVillagePedestrians(dt){
     let steerX=vx+avoidX*1.8,steerZ=vz+avoidZ*1.8;
     const steerLength=Math.hypot(steerX,steerZ)||1;steerX/=steerLength;steerZ/=steerLength;
     const crowding=Math.min(1,Math.hypot(avoidX,avoidZ));
-    const speed=p.speed*(crowding>.5?.55:1);
+    const weatherFactor=raining?.72:1;
+    const scheduleFactor=night?.82:1;
+    const speed=p.speed*weatherFactor*scheduleFactor*(crowding>.5?.55:1);
     const step=Math.min(distance,speed*dt);
     civilian.position.x+=steerX*step;civilian.position.z+=steerZ*step;
     const targetYaw=Math.atan2(steerX,steerZ);
     let yawDelta=((targetYaw-civilian.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
     if(p.lookTimer<=0)civilian.rotation.y+=yawDelta*Math.min(1,dt*7);
     const gait=Math.sin(p.phase*7*(crowding>.5?.65:1));
-    p.torso.rotation.z=Math.sin(p.phase*2)*.018;p.head.rotation.y=Math.sin(p.phase*1.3)*.045;
-    p.leftArm.rotation.x=gait*.42;p.rightArm.rotation.x=-gait*.42;
+    p.torso.rotation.z=Math.sin(p.phase*2)*(.018+(raining?.008:0));
+    p.head.rotation.y=Math.sin(p.phase*1.3)*(.045+(night?.035:0));
+    p.leftArm.rotation.x=gait*.42*(raining?.72:1);p.rightArm.rotation.x=-p.leftArm.rotation.x;
   }
 }
 function updateTownNpcInteractionHint(){
