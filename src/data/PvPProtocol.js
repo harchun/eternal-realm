@@ -7,6 +7,8 @@ export const PVP_MESSAGE_TYPES = Object.freeze([
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,48}$/;
 const JOBS = new Set(["knight", "archer", "mage", "prince"]);
 const END_REASONS = new Set(["knockout", "time", "forfeit", "disconnect", "server"]);
+export const CLIENT_PVP_MESSAGE_TYPES = Object.freeze(["join", "ready", "move", "attack", "skill", "leave"]);
+export const SERVER_PVP_MESSAGE_TYPES = Object.freeze(["snapshot", "match_end", "error"]);
 const MAX_PACKET_LENGTH = 8192;
 const WORLD_BOUND = 50;
 
@@ -77,11 +79,14 @@ function normalizePayload(type, payload) {
   }
 }
 
-export function validatePvPMessage(value) {
+export function validatePvPMessage(value, direction = "both") {
   const message = value && typeof value === "object" ? value : null;
   if (!message) return { ok: false, reason: "invalid_message" };
   if (message.version !== PVP_PROTOCOL_VERSION) return { ok: false, reason: "unsupported_version" };
   if (!PVP_MESSAGE_TYPES.includes(message.type)) return { ok: false, reason: "unknown_type" };
+  if (!["both", "client", "server"].includes(direction)) return { ok: false, reason: "invalid_direction" };
+  if (direction === "client" && !CLIENT_PVP_MESSAGE_TYPES.includes(message.type)) return { ok: false, reason: "server_message_forbidden" };
+  if (direction === "server" && !SERVER_PVP_MESSAGE_TYPES.includes(message.type)) return { ok: false, reason: "client_message_forbidden" };
   if (!isId(message.matchId) || !isId(message.senderId)) return { ok: false, reason: "invalid_identity" };
   const sequence = Number(message.sequence);
   if (!Number.isSafeInteger(sequence) || sequence < 1) return { ok: false, reason: "invalid_sequence" };
@@ -100,7 +105,7 @@ export function validatePvPMessage(value) {
   };
 }
 
-export function createPvPMessage(type, { matchId, senderId, sequence, payload } = {}) {
+export function createPvPMessage(type, { matchId, senderId, sequence, payload } = {}, direction = "both") {
   return validatePvPMessage({
     version: PVP_PROTOCOL_VERSION,
     type,
@@ -108,10 +113,10 @@ export function createPvPMessage(type, { matchId, senderId, sequence, payload } 
     senderId,
     sequence,
     payload
-  });
+  }, direction);
 }
 
-export function parsePvPMessage(raw) {
+export function parsePvPMessage(raw, direction = "both") {
   if (typeof raw !== "string" || raw.length > MAX_PACKET_LENGTH) {
     return { ok: false, reason: "invalid_packet_size" };
   }
@@ -121,11 +126,11 @@ export function parsePvPMessage(raw) {
   } catch (error) {
     return { ok: false, reason: "invalid_json" };
   }
-  return validatePvPMessage(value);
+  return validatePvPMessage(value, direction);
 }
 
-export function serializePvPMessage(message) {
-  const validated = validatePvPMessage(message);
+export function serializePvPMessage(message, direction = "both") {
+  const validated = validatePvPMessage(message, direction);
   if (!validated.ok) return validated;
   const serialized = JSON.stringify(validated.message);
   if (serialized.length > MAX_PACKET_LENGTH) return { ok: false, reason: "invalid_packet_size" };
