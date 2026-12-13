@@ -91,7 +91,7 @@ function useSkill(){if(paused||playerDead||skillCd>0||mp<stats.skillCost)return;
  updateHud()}
 function usePotion(){if(paused||playerDead||potions<=0||hp>=maxHp)return;potions--;let heal=Math.min(55,maxHp-hp);hp+=heal;say('使用生命藥水，恢復 '+heal+' HP。');updateHud()}
 $('#attack').onclick=attack;$('#skill').onclick=useSkill;$('#potion').onclick=usePotion;
-document.querySelectorAll('.classChoice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.classChoice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');job=b.dataset.job;stats=JOBS[job];maxHp=stats.hp;maxMp=stats.mp;hp=maxHp;mp=maxMp;buildPlayer()}));
+document.querySelectorAll('.classChoice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.classChoice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');job=b.dataset.job;stats=JOBS[job];maxHp=stats.hp+(lv-1)*8;maxMp=stats.mp+(lv-1)*4;hp=maxHp;mp=maxMp;buildPlayer();updateHud()}));
 $('#classStart').onclick=()=>{paused=false;gameStarted=true;$('#classSelect').style.display='none';say(stats.name+'，晨曦森林的試煉開始了。');updateHud()};
 function togglePause(){if(!gameStarted)return;paused=!paused;$('#pause').style.display=paused?'flex':'none';if(playerDead){$('#pause h2').textContent='你已倒下';$('#pause p').textContent='返回營地後可繼續冒險。'}else{$('#pause h2').textContent='冒險暫停';$('#pause p').textContent='目前進度會自動保存在這台裝置。'}}
 $('#pauseBtn').onclick=togglePause;$('#resume').onclick=()=>{if(playerDead){playerDead=false;hp=maxHp;mp=maxMp;player.position.set(0,0,0);if(target)selectTarget(null);say('你已返回營地，重新整裝出發。')}paused=false;$('#pause').style.display='none';updateHud()};$('#restart').onclick=()=>location.reload();
