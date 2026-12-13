@@ -1,0 +1,11 @@
+{
+  "name": "eternal-realm-game",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:client": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
