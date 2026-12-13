@@ -272,7 +272,7 @@ import { loadCharacterModel } from './src/characters/CharacterAssetLoader.js';
 import { AnimationController } from './src/characters/AnimationController.js';
 import { deriveJobProgression, applyExperience } from './src/data/JobProgression.js';
 import { normalizePlanarInput, stepPlanarPosition } from './src/data/PlayerMovement.js';
-import { calculateAttackPower, calculateBasicAttackDamage, calculateArcherArrowDamage, calculateMageSkillDamage, canTargetMonster } from './src/data/CombatMath.js';
+import { calculateBasicAttackDamage, calculateArcherArrowDamage, calculateMageSkillDamage, canTargetMonster } from './src/data/CombatMath.js';
 import { loadMonsterModel } from './src/characters/MonsterAssetLoader.js';
 const $=s=>document.querySelector(s),say=t=>$('#log').textContent=t;
 const JOBS={
@@ -473,7 +473,7 @@ function tick(dt){if(paused||playerDead)return;autoSaveTimer+=dt;if(autoSaveTime
  if(manualMove)destination=null;
  if(autoHunt&&!manualMove){
    if((!target||!target.alive)&&autoAcquireTimer<=0){
-     const candidates=mobs.filter(m=>m.alive&&(m.type!=='boss'||questDone));
+     const candidates=mobs.filter(m=>m.alive&&canTargetMonster(m.type,questDone));
      candidates.sort((a,b)=>a.g.position.distanceToSquared(player.position)-b.g.position.distanceToSquared(player.position));
      if(candidates.length){target=candidates[0];say('自動鎖定：'+target.name);updateHud()}
      autoAcquireTimer=.45;
