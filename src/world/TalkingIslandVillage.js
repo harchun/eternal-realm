@@ -7,12 +7,14 @@ export function buildTalkingIslandVillage(THREE, scene) {
   const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
   const stone=mat(0x77766a), paleStone=mat(0x9b927d), plaster=mat(0xc8b995),
     timber=mat(0x60452e), darkWood=mat(0x392c23), roof=mat(0x55443a),
-    roofBlue=mat(0x405b60), glass=new THREE.MeshStandardMaterial({color:0x8eb9bd,roughness:.28,metalness:.12}),
+    roofBlue=mat(0x405b60), glass=new THREE.MeshStandardMaterial({color:0x8eb9bd,roughness:.28,metalness:.12,emissive:0xffa45c,emissiveIntensity:0}),
     grass=mat(0x536b4b), gold=mat(0xd9b66e);
   const root=new THREE.Group();root.name="talking-island-village";
   const colliders=[];
   const buildingEntrances=[];
   const buildingDoors=[];
+  const outdoorLights=[];
+  const windowMaterials=[];
   const addBox=(parent,w,h,d,material,x,y,z,shadow=true)=>{
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);
     m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m;
@@ -34,7 +36,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
     addBox(g,1.34,.18,.22,timber,0,2.42,d/2+.02);
     for(const wx of [-w*.29,w*.29]){
       addBox(g,1.05,.9,.13,timber,wx,1.85,d/2+.08);
-      addBox(g,.82,.68,.05,glass,wx,1.85,d/2+.16,false);
+      const windowPane=addBox(g,.82,.68,.05,glass,wx,1.85,d/2+.16,false);windowMaterials.push(windowPane.material);
       addBox(g,.055,.76,.06,darkWood,wx,1.85,d/2+.2,false);
     }
     for(const side of [-1,1]){
@@ -87,6 +89,20 @@ export function buildTalkingIslandVillage(THREE, scene) {
   addBuilding("general-store", 10.2,-8.3,6.2,5.6,3.1);
   addBuilding("warehouse", -10.2,8.3,6.2,5.6,3.1);
   addBuilding("inn", 10.2,8.3,6.2,5.6,3.1,roofBlue);
+
+  // Warm street lamps are kept dim by day and enabled by the day/night controller.
+  const lampPositions=[[-6.8,-15.5],[6.8,-15.5],[-15.2,-3.8],[15.2,-3.8],[-6.8,15.5],[6.8,15.5]];
+  for(let i=0;i<lampPositions.length;i++){
+    const [x,z]=lampPositions[i],lamp=new THREE.Group();lamp.name="village-street-lamp-"+i;lamp.position.set(x,0,z);
+    const poleMat=mat(0x493c2d),metalMat=mat(0x78654b);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,3.25,8),poleMat);pole.position.y=1.62;pole.castShadow=true;lamp.add(pole);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.62,.09,.09),metalMat);arm.position.set(.24,3.12,0);lamp.add(arm);
+    const housing=new THREE.Mesh(new THREE.BoxGeometry(.38,.32,.38),metalMat);housing.position.set(.48,2.91,0);lamp.add(housing);
+    const bulbMat=new THREE.MeshStandardMaterial({color:0xffd49a,emissive:0xffa84c,emissiveIntensity:0});
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),bulbMat);bulb.position.set(.48,2.69,0);lamp.add(bulb);
+    const glow=new THREE.PointLight(0xffb968,0,9,2);glow.position.set(.48,2.62,0);lamp.add(glow);
+    root.add(lamp);outdoorLights.push({light:glow,bulb:bulbMat});
+  }
 
   // Instanced indoor rooms are staged away from the outdoor map and enabled only while entered.
   const interiorRooms=[];
@@ -225,7 +241,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
     civilian.userData.patrol={route,index:1,speed:.72+index*.06,phase:index*1.7,wait:0,torso,head,leftArm,rightArm};
     root.add(civilian);pedestrians.push(civilian);
   });
-  return {group:root,npcs,colliders,buildingEntrances,buildingDoors,pedestrians,interiorRooms,interiorNpcs,interiorColliders};
+  return {group:root,npcs,colliders,buildingEntrances,buildingDoors,pedestrians,interiorRooms,interiorNpcs,interiorColliders,outdoorLights,windowMaterials};
 }
 
 /** Returns true when the candidate point overlaps a building footprint. */
