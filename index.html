@@ -322,7 +322,7 @@ function makeMob(type,x,z){let g=new THREE.Group(),color=type==='wolf'?0x858d8d:
  if(type==='orc'){let a=box(g,.15,.55,.15,0x6c9b55,.55,-.48);box(g,.15,.55,.15,0x6c9b55,.55,.48)}
  let bar=makeBar(type==='boss'?0xe55e4f:0x6cdb70);g.add(bar.group);g.position.set(x,0,z);scene.add(g);
  let base=type==='boss'?180:type==='orc'?75:type==='wolf'?48:38;
- return{g,type,name:type==='boss'?'森林巨獸':type==='orc'?'森林獸人':type==='wolf'?'灰狼':'森林史萊姆',hp:base,maxHp:base,damage:type==='boss'?15:type==='orc'?9:type==='wolf'?7:5,range:type==='boss'?2.3:1.6,speed:type==='boss'?1.25:type==='orc'?1.6:type==='wolf'?2.4:1.15,alive:true,respawn:0,phase:Math.random()*6,attack:0,bar,baseX:x,baseZ:z,aggro:false};
+ return{g,type,name:type==='boss'?'森林巨獸':type==='orc'?'森林獸人':type==='wolf'?'灰狼':'森林史萊姆',hp:base,maxHp:base,damage:type==='boss'?15:type==='orc'?9:type==='wolf'?7:5,range:type==='boss'?2.3:1.6,speed:type==='boss'?1.25:type==='orc'?1.6:type==='wolf'?2.4:1.15,alive:true,respawn:0,phase:Math.random()*6,attack:0,bar,baseX:x,baseZ:z,aggro:false,aiState:'patrol',patrolAngle:Math.random()*Math.PI*2,patrolTimer:.5+Math.random()*2,hitFlash:0};
 }
 const mobs=[];function spawnInitial(){for(let i=0;i<8;i++)mobs.push(makeMob('slime',(Math.random()-.5)*14,(Math.random()-.5)*20-4));for(let i=0;i<3;i++)mobs.push(makeMob('wolf',(Math.random()-.5)*18,-12-Math.random()*10));for(let i=0;i<2;i++)mobs.push(makeMob('orc',(Math.random()-.5)*18,13+Math.random()*8))}
 spawnInitial();let boss=null;
@@ -407,11 +407,33 @@ function tick(dt){if(paused)return;autoAcquireTimer-=dt;attackAnimationLock=Math
  if(move.lengthSq()>.01){move.normalize();player.position.addScaledVector(move,dt*stats.speed);player.rotation.y=Math.atan2(move.x,move.z)}
  const nextAnimation=attackAnimationLock>0?'attack':move.lengthSq()>.01?'walk':'idle';if(nextAnimation!==animationState){animationState=nextAnimation;characterAnimations.play(animationState)}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-23,23);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34);
- for(let m of mobs){if(!m.alive){m.respawn-=dt;if(m.respawn<=0&&m.type!=='boss'){m.alive=true;m.hp=m.maxHp;m.bar.fg.scale.x=1;m.bar.fg.position.x=0;m.g.visible=true;m.g.position.set(m.baseX+(Math.random()-.5)*3,0,m.baseZ+(Math.random()-.5)*3);m.aggro=false}continue}
- m.phase+=dt;m.g.position.y=Math.abs(Math.sin(m.phase*2))*.045;
- let dist=m.g.position.distanceTo(player.position),aggro=m.aggro||dist<(m.type==='boss'?12:7);
- if(aggro&&dist>m.range){let dir=player.position.clone().sub(m.g.position);dir.y=0;dir.normalize();m.g.position.addScaledVector(dir,dt*m.speed);m.g.rotation.y=Math.atan2(dir.x,dir.z)}
- if(aggro&&dist<=m.range){m.attack-=dt;if(m.attack<=0){m.attack=m.type==='boss'?1.4:1.8;if(m.type==='boss')projectile(m.g.position.clone().add(new THREE.Vector3(0,.9,0)),player.position.clone().add(new THREE.Vector3(0,.8,0)),0x78b7e8,m.damage,'enemy');else hurtPlayer(m.damage)}}
+ for(let m of mobs){
+   if(!m.alive){m.respawn-=dt;if(m.respawn<=0&&m.type!=='boss'){m.alive=true;m.hp=m.maxHp;m.bar.fg.scale.x=1;m.bar.fg.position.x=0;m.g.visible=true;m.g.position.set(m.baseX+(Math.random()-.5)*3,0,m.baseZ+(Math.random()-.5)*3);m.aggro=false;m.aiState='patrol';m.patrolTimer=.4}continue}
+   m.phase+=dt;m.patrolTimer-=dt;m.attack-=dt;m.hitFlash=Math.max(0,m.hitFlash-dt);
+   const toPlayer=player.position.clone().sub(m.g.position);toPlayer.y=0;
+   let dist=toPlayer.length();
+   const aggroRadius=m.type==='boss'?14:(m.type==='wolf'?9:7);
+   if(m.aggro||dist<aggroRadius){m.aggro=true;m.aiState=dist<=m.range?'attack':'chase'}
+   else if(dist>aggroRadius+5){m.aggro=false;m.aiState='patrol'}
+   let moveDir=new THREE.Vector3();
+   if(m.aiState==='chase'&&dist>m.range*.88){
+     moveDir.copy(toPlayer).normalize();
+     m.g.position.addScaledVector(moveDir,dt*m.speed);
+   }else if(m.aiState==='patrol'){
+     if(m.patrolTimer<=0){m.patrolTimer=1.2+Math.random()*2.2;m.patrolAngle+=(Math.random()-.5)*2.4}
+     moveDir.set(Math.sin(m.patrolAngle),0,Math.cos(m.patrolAngle));
+     const homeOffset=new THREE.Vector3(m.baseX-m.g.position.x,0,m.baseZ-m.g.position.z);
+     if(homeOffset.length()>4){moveDir.copy(homeOffset.normalize());m.patrolAngle=Math.atan2(moveDir.x,moveDir.z)}
+     m.g.position.addScaledVector(moveDir,dt*m.speed*(m.type==='slime'?.28:.42));
+   }
+   if(moveDir.lengthSq()>.001)m.g.rotation.y=Math.atan2(moveDir.x,moveDir.z);
+   // Visible idle motion: bounce and squash/stretch instead of a nearly static 4 cm bob.
+   const bob=Math.abs(Math.sin(m.phase*(m.aiState==='patrol'?3.2:5.5)));
+   m.g.position.y=bob*(m.aiState==='patrol'?.11:.075);
+   const body=m.g.children[0];if(body){const squash=1+Math.sin(m.phase*4)*.055;body.scale.y=(m.type==='wolf'?.62:.76)*squash;body.scale.x=1+(1-squash)*.35}
+   // Recalculate distance after movement so attacks use the current position.
+   dist=m.g.position.distanceTo(player.position);
+   if(m.aggro&&dist<=m.range){m.aiState='attack';if(m.attack<=0){m.attack=m.type==='boss'?1.4:1.8;m.g.rotation.y=Math.atan2(player.position.x-m.g.position.x,player.position.z-m.g.position.z);if(m.type==='boss')projectile(m.g.position.clone().add(new THREE.Vector3(0,.9,0)),player.position.clone().add(new THREE.Vector3(0,.8,0)),0x78b7e8,m.damage,'enemy');else{burst(player.position.clone().add(new THREE.Vector3(0,.7,0)),0xff675d,.55);hurtPlayer(m.damage)}}}
  }
  updateProjectiles(dt);
  for(let i=drops.length-1;i>=0;i--){let d=drops[i];d.life-=dt;d.mesh.rotation.y+=dt*2;if(d.mesh.position.distanceTo(player.position)<1.2){gold+=d.value;scene.remove(d.mesh);drops.splice(i,1);say('拾取金幣 +'+d.value);updateHud()}else if(d.life<=0){scene.remove(d.mesh);drops.splice(i,1)}}
