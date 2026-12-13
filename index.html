@@ -562,6 +562,7 @@ const eventMarker=new THREE.Mesh(new THREE.OctahedronGeometry(.14),new THREE.Mes
 scene.add(worldEventGate);worldEventGate.visible=false;
 function activateWorldPortal(gate){const data=gate.userData.portal;if(!data)return;if(player.position.distanceTo(gate.position)>5){say('靠近傳送門才能使用。');return}if(lv<data.level){say(data.name+'需要 Lv.'+data.level+'，目前等級不足。');return}if(data.kind==='world_event_boss'){const event=getWorldBossEventStatus(new Date(),worldEventDefeatedIds);if(!event.active||event.defeated){say('目前沒有可挑戰的世界首領活動。');return}player.position.set(data.destX,0,data.destZ);destination=null;target=null;activeRegionId='';updateWorldLocation();updateHud();say('進入世界首領戰場！活動剩餘 '+Math.ceil(event.remainingSeconds/60)+' 分鐘。');return}if(data.kind==='dungeon'){enterDungeon(data);return}player.position.set(data.destX,0,data.destZ);destination=null;attackCd=0;if(target)selectTarget(null);activeRegionId='';updateWorldLocation();say('已傳送至 '+data.name+'。');updateHud();}
 const npcInteractables=[campNPC,...talkingIslandVillage.npcs,...talkingIslandVillage.interiorNpcs,...talkingIslandVillage.buildingEntrances.map(x=>x.entrance),...talkingIslandVillage.interiorRooms.map(x=>x.exit),...portalGroups,worldEventGate];
+const villagePedestrians=talkingIslandVillage.pedestrians||[];
 let activeInterior=null,exteriorReturnPosition=null;
 function enterTownBuilding(id){
  const room=talkingIslandVillage.interiorRooms.find(x=>x.id===id),door=talkingIslandVillage.buildingEntrances.find(x=>x.id===id);
@@ -964,6 +965,32 @@ function updateTownNpcAnimations(dt){
   }
   if(activeTalkingNpc&&$('#npcDialog').style.display==='none')activeTalkingNpc=null;
 }
+function updateTownBuildingDoors(dt){
+  for(const door of talkingIslandVillage.buildingDoors||[]){
+    const entrance=talkingIslandVillage.buildingEntrances.find(x=>x.id===door.id);
+    if(!entrance)continue;
+    const near=Math.hypot(player.position.x-entrance.spawn.x,player.position.z-entrance.spawn.z)<3.15;
+    const target=near?door.openAngle:0,delta=target-door.pivot.rotation.y;
+    door.pivot.rotation.y+=delta*Math.min(1,dt*4.5);
+  }
+}
+function updateVillagePedestrians(dt){
+  if(activeInterior||!talkingIslandVillage.group.visible)return;
+  for(const civilian of villagePedestrians){
+    const p=civilian.userData.patrol;if(!p)continue;
+    p.phase+=dt;
+    if(p.wait>0){p.wait=Math.max(0,p.wait-dt);continue}
+    const waypoint=p.route[p.index],dx=waypoint.x-civilian.position.x,dz=waypoint.z-civilian.position.z;
+    const distance=Math.hypot(dx,dz);
+    if(distance<.16){p.index=(p.index+1)%p.route.length;p.wait=.25+((p.index*37)%5)*.12;continue}
+    const step=Math.min(distance,p.speed*dt),nx=dx/distance,nz=dz/distance;
+    civilian.position.x+=nx*step;civilian.position.z+=nz*step;
+    civilian.rotation.y=Math.atan2(nx,nz);
+    const gait=Math.sin(p.phase*7);
+    p.torso.rotation.z=Math.sin(p.phase*2)*.018;p.head.rotation.y=Math.sin(p.phase*1.3)*.045;
+    p.leftArm.rotation.x=gait*.42;p.rightArm.rotation.x=-gait*.42;
+  }
+}
 function updateTownNpcInteractionHint(){
   const hint=$('#npcProximityHint');if(!hint)return;
   let nearest=null,nearestDistance=Infinity;
@@ -981,7 +1008,7 @@ function updateTownNpcInteractionHint(){
     hint.style.display='block';
   }else hint.style.display='none';
 }
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);updateTownNpcAnimations(dt);updateTownNpcInteractionHint();if(gameStarted){worldEventSyncTimer+=dt;if(worldEventSyncTimer>=5){worldEventSyncTimer=0;syncWorldBossEvent()}}tick(dt);characterAnimations.update(dt);if(debugPanel){const moving=Math.hypot(stickX,stickZ)>.05;debugPanel.textContent=`遊戲：${gameStarted?'已開始':'尚未開始'} / ${paused?'暫停':'運行'}\n職業：${job}｜模型：${modelDiagnostic.split('\n')[0]}\n玩家座標：X ${player.position.x.toFixed(2)} / Y ${player.position.y.toFixed(2)} / Z ${player.position.z.toFixed(2)}\n搖桿：${stickX.toFixed(2)}, ${stickZ.toFixed(2)}${moving?'（有輸入）':''}\n移動目標：${destination?destination.x.toFixed(1)+', '+destination.z.toFixed(1):'無'}\n觸控：${lastPointerDiagnostic}`;}const cameraHeight=(activeInterior?7.2:12)*gameSettings.cameraZoom,cameraDepth=(activeInterior?8.2:14)*gameSettings.cameraZoom;camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+cameraHeight,player.position.z+cameraDepth),1-Math.pow(.001,dt));camera.lookAt(player.position.x,0,player.position.z);for(let f of floatingTexts){f.life-=dt;f.sprite.position.y+=dt*f.velocity;f.sprite.material.opacity=Math.max(0,f.life/f.maxLife);f.sprite.scale.multiplyScalar(1+dt*.12)}for(let i=floatingTexts.length-1;i>=0;i--)if(floatingTexts[i].life<=0){scene.remove(floatingTexts[i].sprite);floatingTexts[i].texture.dispose();floatingTexts[i].sprite.material.dispose();floatingTexts.splice(i,1)}for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*e.size);e.mesh.material.opacity=Math.max(0,e.life/e.max*.8)}for(let i=effects.length-1;i>=0;i--)if(effects[i].life<=0){scene.remove(effects[i].mesh);effects.splice(i,1)}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);updateTownNpcAnimations(dt);updateTownBuildingDoors(dt);updateVillagePedestrians(dt);updateTownNpcInteractionHint();if(gameStarted){worldEventSyncTimer+=dt;if(worldEventSyncTimer>=5){worldEventSyncTimer=0;syncWorldBossEvent()}}tick(dt);characterAnimations.update(dt);if(debugPanel){const moving=Math.hypot(stickX,stickZ)>.05;debugPanel.textContent=`遊戲：${gameStarted?'已開始':'尚未開始'} / ${paused?'暫停':'運行'}\n職業：${job}｜模型：${modelDiagnostic.split('\n')[0]}\n玩家座標：X ${player.position.x.toFixed(2)} / Y ${player.position.y.toFixed(2)} / Z ${player.position.z.toFixed(2)}\n搖桿：${stickX.toFixed(2)}, ${stickZ.toFixed(2)}${moving?'（有輸入）':''}\n移動目標：${destination?destination.x.toFixed(1)+', '+destination.z.toFixed(1):'無'}\n觸控：${lastPointerDiagnostic}`;}const cameraHeight=(activeInterior?7.2:12)*gameSettings.cameraZoom,cameraDepth=(activeInterior?8.2:14)*gameSettings.cameraZoom;camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+cameraHeight,player.position.z+cameraDepth),1-Math.pow(.001,dt));camera.lookAt(player.position.x,0,player.position.z);for(let f of floatingTexts){f.life-=dt;f.sprite.position.y+=dt*f.velocity;f.sprite.material.opacity=Math.max(0,f.life/f.maxLife);f.sprite.scale.multiplyScalar(1+dt*.12)}for(let i=floatingTexts.length-1;i>=0;i--)if(floatingTexts[i].life<=0){scene.remove(floatingTexts[i].sprite);floatingTexts[i].texture.dispose();floatingTexts[i].sprite.material.dispose();floatingTexts.splice(i,1)}for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*e.size);e.mesh.material.opacity=Math.max(0,e.life/e.max*.8)}for(let i=effects.length-1;i>=0;i--)if(effects[i].life<=0){scene.remove(effects[i].mesh);effects.splice(i,1)}renderer.render(scene,camera)}
 addEventListener('keydown',e=>{if(e.key==='F3'){document.body.classList.toggle('debug-mode');}});if(new URLSearchParams(location.search).has('debug'))document.body.classList.add('debug-mode');addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 addEventListener('pagehide',saveGame);addEventListener('beforeunload',saveGame);
 /* Entry gate: show the landscape prompt first; reveal the title menu only after confirmation. */
