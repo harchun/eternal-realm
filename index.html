@@ -438,6 +438,7 @@ import { SHOP_STOCK, CRAFT_RECIPES, buyShopItem, sellInventoryItem, craftInvento
 import { SIDE_QUESTS, DAILY_QUEST, createQuestProgress, recordMonsterKill, getNewlyCompletedQuests, claimQuestReward, cycleTrackedQuest, getTrackedQuest } from './src/data/QuestSystem.js';
 import { DEFAULT_GAME_SETTINGS, normalizeGameSettings } from './src/data/GameSettings.js';
 import { AudioSystem } from './src/audio/AudioSystem.js';
+import { DUNGEONS, createDungeonState, normalizeDungeonState, startDungeon, getDungeonStatus, getDungeonSpawnTypes, recordDungeonKill, leaveDungeon } from './src/data/DungeonSystem.js';
 const $=s=>document.querySelector(s),say=t=>$('#log').textContent=t;
 function readGameSettings(){try{return normalizeGameSettings(JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}'))}catch(e){return normalizeGameSettings()}}
 let gameSettings=readGameSettings();
@@ -472,9 +473,10 @@ const ITEMS={
 };
 let inventory=[],warehouseInventory=[],bankGold=0,equipment={weapon:null,armor:null,accessory:null},enhancements=normalizeEnhancements(),characterName='';
 let attributes=normalizeAttributes();
+let dungeonRun=createDungeonState();
 let autoHunt=true,autoAcquireTimer=0,autoPotionTimer=0,autoSkillTimer=0;let autoSaveTimer=0;let reviveShield=0;let job='knight',stats=JOBS[job],maxHp=stats.hp,maxMp=stats.mp,hp=maxHp,mp=maxMp,lv=1,exp=0,gold=0,potions=5,kills=0,questDone=false,questProgress=createQuestProgress(),exploredRegions=[],skillCd=0,attackCd=0,playerDead=false,paused=true,gameStarted=false,buffTime=0,guardTime=0,target=null,destination=null,stickX=0,stickZ=0;
-try{const saved=JSON.parse(localStorage.getItem('eternal_realm_save')||'null');if(saved&&JOBS[saved.job]){inventory=normalizeInventory(saved.inventory,ITEMS);warehouseInventory=normalizeWarehouse(saved.warehouseInventory,ITEMS);bankGold=Math.max(0,Math.floor(Number(saved.bankGold)||0));equipment=normalizeEquipment(saved.equipment,ITEMS);enhancements=normalizeEnhancements(saved.enhancements);attributes=normalizeAttributes(saved.attributes);job=saved.job;stats=JOBS[job];lv=Math.max(1,saved.lv||1);const restoredStats=deriveJobProgression(stats,lv,gearStats());maxHp=restoredStats.maxHp;maxMp=restoredStats.maxMp;hp=Math.min(maxHp,saved.hp??maxHp);mp=Math.min(maxMp,saved.mp??maxMp);exp=Math.max(0,saved.exp||0);gold=Math.max(0,saved.gold||0);potions=Math.max(0,saved.potions??5);kills=Math.max(0,saved.kills||0);questDone=!!saved.questDone;questProgress=createQuestProgress(saved.questProgress);exploredRegions=Array.isArray(saved.exploredRegions)?saved.exploredRegions.filter(id=>['beast_lair','wolf_woods','dawn_camp','orc_grove'].includes(id)):[];characterName=saved.characterName||''}}catch(e){}
-function saveGame(){if(!gameStarted)return;try{localStorage.setItem('eternal_realm_save',JSON.stringify({job,characterName,lv,hp,mp,exp,gold,bankGold,warehouseInventory,potions,kills,questDone,questProgress,exploredRegions,inventory,equipment,attributes,enhancements}))}catch(e){}}
+try{const saved=JSON.parse(localStorage.getItem('eternal_realm_save')||'null');if(saved&&JOBS[saved.job]){inventory=normalizeInventory(saved.inventory,ITEMS);warehouseInventory=normalizeWarehouse(saved.warehouseInventory,ITEMS);bankGold=Math.max(0,Math.floor(Number(saved.bankGold)||0));equipment=normalizeEquipment(saved.equipment,ITEMS);enhancements=normalizeEnhancements(saved.enhancements);attributes=normalizeAttributes(saved.attributes);job=saved.job;stats=JOBS[job];lv=Math.max(1,saved.lv||1);const restoredStats=deriveJobProgression(stats,lv,gearStats());maxHp=restoredStats.maxHp;maxMp=restoredStats.maxMp;hp=Math.min(maxHp,saved.hp??maxHp);mp=Math.min(maxMp,saved.mp??maxMp);exp=Math.max(0,saved.exp||0);gold=Math.max(0,saved.gold||0);potions=Math.max(0,saved.potions??5);kills=Math.max(0,saved.kills||0);questDone=!!saved.questDone;questProgress=createQuestProgress(saved.questProgress);dungeonRun=normalizeDungeonState(saved.dungeonRun);exploredRegions=Array.isArray(saved.exploredRegions)?saved.exploredRegions.filter(id=>['beast_lair','wolf_woods','dawn_camp','orc_grove','ruins_dungeon'].includes(id)):[];characterName=saved.characterName||''}}catch(e){}
+function saveGame(){if(!gameStarted)return;try{localStorage.setItem('eternal_realm_save',JSON.stringify({job,characterName,lv,hp,mp,exp,gold,bankGold,warehouseInventory,potions,kills,questDone,questProgress,dungeonRun,exploredRegions,inventory,equipment,attributes,enhancements}))}catch(e){}}
 function gearStats(){const out=calculateEquipmentBonuses(equipment,ITEMS);for(const slot of ['weapon','armor','accessory']){const it=ITEMS[equipment[slot]];if(!it)continue;const enhanced=calculateEnhancedStats(it,enhancements[slot]);out.attack+=enhanced.attack-(Number(it.attack)||0);out.defense+=enhanced.defense-(Number(it.defense)||0);out.hp+=enhanced.hp-(Number(it.hp)||0)}const bonus=deriveAttributeBonuses(attributes);out.attack+=bonus.attack;out.defense+=bonus.defense;out.hp+=bonus.hp;out.mp+=bonus.mp;out.speed=bonus.speed;return out}
 function refreshDerived(){const g=gearStats(),oldHp=maxHp,oldMp=maxMp,derived=deriveJobProgression(stats,lv,g);maxHp=derived.maxHp;maxMp=derived.maxMp;hp=Math.min(maxHp,hp+(maxHp-oldHp));mp=Math.min(maxMp,mp+(maxMp-oldMp));}
 
@@ -588,6 +590,7 @@ const WORLD_REGIONS=[
  {id:'beast_lair',name:'森林巨獸巢穴',minZ:-45,maxZ:-19,minX:-45,maxX:45,level:8},
  {id:'wolf_woods',name:'灰狼林地',minZ:-19,maxZ:-8,minX:-45,maxX:45,level:4},
  {id:'dawn_camp',name:'晨曦營地',minZ:-8,maxZ:8,minX:-45,maxX:45,level:1},
+ {id:'ruins_dungeon',name:'晨曦遺跡',minZ:21,maxZ:34,minX:14,maxX:23,level:3},
  {id:'orc_grove',name:'獸人林地',minZ:8,maxZ:45,minX:-45,maxX:45,level:5}
 ];
 let activeRegionId='';
