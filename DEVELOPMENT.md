@@ -123,6 +123,8 @@
 - 2026-12-13：A09 世界進入轉場、場景首幀渲染與進入遊戲流程已提交。
 - 最新程式語法檢查通過；尚未完成最新版本瀏覽器實測。
 - 2026-12-13：B01 騎士模型已由 Meshy 生成成功（SUCCEEDED，100%；模型包圍尺寸約 0.884 × 0.951 × 0.323）。嘗試匯出 GLB 時，Meshy 回覆需升級方案才能下載；因此尚未取得 GLB、未匯入遊戲，B01 維持未完成。任務 ID：01a27018-f9a8-771a-bdea-1d86bc282573。
-- 下一個里程碑：取得可下載的 GLB（或改用可合法匯出的替代建模流程），檢查模型並導入遊戲；B01 驗證完成後再依序處理 B02 動畫。
+- 2026-12-14：角色載入器新增 `modelUrl` 選項，可由職業資料指定外部 GLB 網址；未設定時仍使用 repository 內的本機 GLB 路徑。此為載入能力準備，不代表已取得或載入正式模型。
+- Gobkit 官方資料確認提供 CC0 角色 GLB、CORS 開放，且 `/api/pick` 回傳每個模型的授權與動畫合約；正式出貨仍應將檔案下載並打包進 repository，避免依賴外部服務。
+- 下一個里程碑：取得並實際檢查 Knight Captain GLB，確認可載入後才設定正式 `modelUrl` 或納入本機資產；B01 驗證完成後再依序處理 B02 動畫。
 
 - 2026-12-14：替代素材研究：找到 Kitpile/Kay Lousberg 騎士 GLB（CC0 1.0、約 5,800 triangles、25 動畫）及 Gobkit 角色套件（CC0 1.0、含 Knight Captain、Archer 等角色與 Idle/Walk/Run/Death/Hit/Attack clips）。尚未下載或整合，不能標記 B01 完成。來源見 assets/characters/README.md。
