@@ -89,6 +89,8 @@ jobs:
           assert.equal(full.ok, false);
           assert.equal(full.reason, "warehouse_full");
           assert.equal(full.source[0].quantity, 1, "failed transfers must not consume source items");
+          const invalidIndex = transferItem([{ id: "core", quantity: 1 }], [], -1, 1, items);
+          assert.equal(invalidIndex.ok, false, "negative source indexes must be rejected");
           assert.deepEqual(depositCurrency(250, 100, 200), { ok: true, reason: "deposited", wallet: 50, vault: 300, amount: 200 });
           assert.deepEqual(withdrawCurrency(50, 300, 120), { ok: true, reason: "withdrawn", wallet: 170, vault: 180, amount: 120 });
           assert.equal(depositCurrency(0, 0, 100).reason, "insufficient_funds");
