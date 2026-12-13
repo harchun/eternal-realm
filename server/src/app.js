@@ -88,7 +88,7 @@ function validateAccountInput(body) {
   const displayName = typeof body?.displayName === "string" ? body.displayName.trim() : (username || "");
   const password = typeof body?.password === "string" ? body.password : "";
   if (!username) return { error: "invalid_username" };
-  if (displayName.length < 1 || displayName.length > 32 || /[\\u0000-\\u001f\\u007f]/.test(displayName)) {
+  if (displayName.length < 1 || displayName.length > 32 || /[\u0000-\u001f\u007f]/.test(displayName)) {
     return { error: "invalid_display_name" };
   }
   if (!validatePassword(password)) return { error: "invalid_password" };
