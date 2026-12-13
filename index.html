@@ -273,6 +273,7 @@ import { AnimationController } from './src/characters/AnimationController.js';
 import { deriveJobProgression, applyExperience } from './src/data/JobProgression.js';
 import { normalizePlanarInput, stepPlanarPosition } from './src/data/PlayerMovement.js';
 import { calculateBasicAttackDamage, calculateArcherArrowDamage, calculateMageSkillDamage, canTargetMonster } from './src/data/CombatMath.js';
+import { resolveMonsterIntent } from './src/data/MonsterAI.js';
 import { loadMonsterModel } from './src/characters/MonsterAssetLoader.js';
 const $=s=>document.querySelector(s),say=t=>$('#log').textContent=t;
 const JOBS={
@@ -522,10 +523,10 @@ function tick(dt){if(paused||playerDead)return;autoSaveTimer+=dt;if(autoSaveTime
    const toPlayer=player.position.clone().sub(m.g.position);toPlayer.y=0;
    let dist=toPlayer.length();
    const inCampSafeZone=Math.hypot(player.position.x,player.position.z)<7;
-   if(inCampSafeZone){m.aggro=false;m.aiState='patrol';m.attackWindup=0;m.attack= Math.max(m.attack,0);}
    const aggroRadius=m.type==='boss'?14:(m.type==='wolf'?9:7);
-   if(!inCampSafeZone&&(m.aggro||dist<aggroRadius)){m.aggro=true;m.aiState=dist<=m.range?'attack':'chase'}
-   else if(dist>aggroRadius+5){m.aggro=false;m.aiState='patrol'}
+   if(inCampSafeZone){m.attackWindup=0;m.attack=Math.max(m.attack,0);}
+   const intent=resolveMonsterIntent({distance:dist,attackRange:m.range,aggroRadius,wasAggro:m.aggro,inSafeZone:inCampSafeZone});
+   m.aggro=intent.aggro;m.aiState=intent.state;
    let moveDir=new THREE.Vector3();
    if(m.aiState==='chase'&&dist>m.range*.88&&m.hitStun<=0&&m.hitAnimationLock<=0){
      moveDir.copy(toPlayer).normalize();
