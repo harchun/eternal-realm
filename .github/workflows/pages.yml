@@ -48,6 +48,9 @@ jobs:
           assert.equal(animation.play("attack", 0.8), true, "a repeated attack must restart its one-shot clip");
           assert.equal(calls.filter((call) => call.state === "attack").length, 2);
           assert.equal(animation.duration("attack"), 0.9);
+          assert.equal(animation.play("special", 1.1), true);
+          assert.equal(animation.play("special", 1.1), true, "repeated skill casts must restart the special clip");
+          assert.equal(calls.filter((call) => call.state === "special").length, 2);
           JS
           node --check "$RUNNER_TEMP/CharacterCatalog.mjs"
           node --check "$RUNNER_TEMP/JobProgression.mjs"
@@ -96,6 +99,17 @@ jobs:
           html = Path("index.html").read_text(encoding="utf-8")
           if "if(manualMove)destination=null;" not in html:
               raise SystemExit("Manual movement must cancel any stale tap-to-move destination")
+          required_game_wiring = [
+              "deriveJobProgression, applyExperience",
+              "refreshDerived();hp=maxHp;mp=maxMp;buildPlayer()",
+              "specialAnimationLock>0?'special'",
+              "characterAnimations.play('special',specialAnimationLock)",
+          ]
+          missing_wiring = [item for item in required_game_wiring if item not in html]
+          if missing_wiring:
+              raise SystemExit("Missing progression/skill animation wiring: " + ", ".join(missing_wiring))
+          if "maxMp=stats.mp+(lv-1)*4" in html or "maxHp=stats.hp+(lv-1)*8" in html:
+              raise SystemExit("Old fixed class growth formula must not return")
           tag = '<script type="module">'
           start = html.find(tag)
           if start < 0:
