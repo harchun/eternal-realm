@@ -27,3 +27,14 @@
 src/characters/CharacterAssetLoader.js 會嘗試載入對應 GLB。檔案不存在或載入失敗時，保留遊戲內的幾何替代模型，不會阻止遊戲啟動。
 
 目前尚未提供正式角色 GLB，因此畫面仍會使用 placeholder。匯入正式模型後，還需要逐一驗收比例、朝向、材質、骨架與動畫。
+
+
+## 2026-12-13 角色資產製作紀錄
+
+- 首個製作角色：騎士（作為四職業共用美術品質基準）。
+- 概念圖：Meshy Nano Banana 2 Lite 生成，完整全身 T-Pose、灰色背景、深鋼色與金色裝甲、森林綠披風。
+- 概念圖來源：`https://api.meshy.ai/misc/cdn-images/ea24d95e-cb5b-4f77-924c-8150f4c662ee/uploads/image_01a27018-94b5-72e1-b1b7-80488115a895_0.png`
+- 3D 任務：Meshy `meshy-t2.5`，目標 15,000 faces，T-Pose，使用 `meshy-n1` 貼圖。
+- 任務 ID：`01a27018-f9a8-771a-bdea-1d86bc282573`
+- 目前狀態：PENDING；尚未取得模型檔，不能視為完成或匯入遊戲。
+- 模型成功後：檢查網格、材質、方向、比例與可綁骨架性，再下載 GLB 放入 `assets/characters/knight/knight.glb`。
