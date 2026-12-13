@@ -34,7 +34,7 @@ The API listens on port 8080. Put it behind an HTTPS reverse proxy and expose on
 - `PATCH /api/v1/characters/:characterId` — body: `{ "name" }`
 - `DELETE /api/v1/characters/:characterId` — archives the character
 
-Account username: 3–24 ASCII lowercase letters, digits, underscores or hyphens (input is normalized to lowercase). Password: 12–128 UTF-8 bytes. Character name: 2–12 Unicode letters, digits or underscores. Each account may have up to four active characters.
+Account username: 3–24 ASCII letters, digits or underscores (input is normalized to lowercase). Password: 12–128 UTF-8 bytes. Character name: 2–12 Unicode letters, digits or underscores. Each account may have up to four active characters.
 
 Passwords are checked and hashed through the shared scrypt security module with a per-account random salt. Access tokens expire after 12 hours. Logging out increments the account token version and revokes all tokens issued before that point.
 
