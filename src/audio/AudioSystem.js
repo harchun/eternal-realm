@@ -1,7 +1,7 @@
 const DEFAULT_AUDIO = Object.freeze({
-  masterVolume: 0.85,
-  musicVolume: 0.18,
-  sfxVolume: 0.62,
+  masterVolume: 0.7,
+  musicVolume: 0.22,
+  sfxVolume: 0.7,
   musicEnabled: true,
   soundEnabled: true
 });
@@ -34,6 +34,9 @@ export class AudioSystem {
     this.music = null;
     this.sfx = null;
     this.musicNodes = [];
+    this.musicTimer = null;
+    this.musicRunning = false;
+    this.musicPhrase = 0;
     this.settings = { ...DEFAULT_AUDIO };
   }
 
@@ -94,34 +97,53 @@ export class AudioSystem {
   }
 
   startMusic() {
-    if (!this.context || !this.music || !this.settings.musicEnabled || this.musicNodes.length) return;
-    const layers = [
-      { frequency: 110, type: "sine", volume: 0.34 },
-      { frequency: 164.81, type: "sine", volume: 0.22 },
-      { frequency: 220, type: "triangle", volume: 0.09 }
-    ];
-    for (const layer of layers) {
+    if (!this.context || !this.music || !this.settings.musicEnabled || this.settings.muted || this.musicRunning) return;
+    this.musicRunning = true;
+    const schedule = () => {
+      if (!this.musicRunning || !this.context || this.context.state !== "running") return;
+      this.playMusicPhrase();
+      this.musicTimer = setTimeout(schedule, 8000);
+    };
+    schedule();
+  }
+
+  playMusicPhrase() {
+    if (!this.context || !this.music || !this.musicRunning) return;
+    const notes = [110, 130.81, 146.83, 130.81];
+    const base = notes[this.musicPhrase % notes.length];
+    this.musicPhrase += 1;
+    const now = this.context.currentTime || 0;
+    for (const [frequency, offset] of [[base, 0], [base * 1.5, 2.65], [base * 2, 5.3]]) {
       try {
         const oscillator = this.context.createOscillator();
         const envelope = this.context.createGain();
-        oscillator.type = layer.type;
-        oscillator.frequency.value = layer.frequency;
-        envelope.gain.value = layer.volume;
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        envelope.gain.setValueAtTime(0.0001, now + offset);
+        envelope.gain.linearRampToValueAtTime(0.13, now + offset + 0.8);
+        envelope.gain.setTargetAtTime(0.0001, now + offset + 2.1, 0.7);
         oscillator.connect(envelope);
         envelope.connect(this.music);
-        oscillator.start();
-        this.musicNodes.push({ oscillator, envelope });
-      } catch (error) {
-        this.stopMusic();
-        return;
-      }
+        oscillator.start(now + offset);
+        oscillator.stop(now + offset + 4.5);
+        this.musicNodes.push(oscillator);
+        oscillator.onended = () => {
+          try { oscillator.disconnect(); envelope.disconnect(); } catch (error) {}
+          this.musicNodes = this.musicNodes.filter((node) => node !== oscillator);
+        };
+      } catch (error) {}
     }
   }
 
   stopMusic() {
-    for (const node of this.musicNodes) {
-      try { node.oscillator.stop(); } catch (error) {}
-      try { node.oscillator.disconnect(); node.envelope.disconnect(); } catch (error) {}
+    this.musicRunning = false;
+    if (this.musicTimer !== null) {
+      clearTimeout(this.musicTimer);
+      this.musicTimer = null;
+    }
+    for (const oscillator of this.musicNodes) {
+      try { oscillator.stop(); } catch (error) {}
+      try { oscillator.disconnect(); } catch (error) {}
     }
     this.musicNodes = [];
   }
