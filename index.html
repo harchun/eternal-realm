@@ -531,7 +531,7 @@ function updateDayNight(dt){
   const sky=nightSkyColor.clone().lerp(daySkyColor,daylight).lerp(dawnSkyColor,twilight*.34);
   scene.background.copy(sky);scene.fog.color.copy(sky);
   scene.fog.near=night?18:25;scene.fog.far=night?48:62;
-  const villageLights=window.talkingIslandVillage;
+  const villageLights=talkingIslandVillage;
   if(villageLights?.outdoorLights)for(const fixture of villageLights.outdoorLights){
     fixture.light.intensity=night*.95;fixture.bulb.emissiveIntensity=night*1.8;
   }
