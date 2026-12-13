@@ -89,7 +89,7 @@ export class AudioSystem {
     if (!this.ensureGraph()) return false;
     try {
       if (this.context.state === "suspended") await this.context.resume();
-      if (this.settings.musicEnabled && !this.settings.muted) this.startMusic();
+      if (this.settings.musicEnabled && !this.settings.muted) { this.stopMusic(); this.startMusic(); }
       return this.context.state === "running" || !this.context.state;
     } catch (error) {
       return false;
