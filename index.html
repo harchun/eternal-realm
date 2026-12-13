@@ -283,7 +283,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.m
 import { loadCharacterModel } from './src/characters/CharacterAssetLoader.js';
 import { AnimationController } from './src/characters/AnimationController.js';
 import { deriveJobProgression, applyExperience } from './src/data/JobProgression.js';
-import { normalizeInventory, addInventoryItem, consumeInventoryItem, countInventoryItems } from './src/data/InventoryStacks.js';
+import { normalizeInventory, addInventoryItem, countInventoryItems } from './src/data/InventoryStacks.js';
+import { normalizeEquipment, calculateEquipmentBonuses, equipInventoryStack, unequipEquipmentSlot } from './src/data/EquipmentSystem.js';
 import { normalizeEnhancements, getEnhancementCost, calculateEnhancedStats, attemptEnhancement } from './src/data/EquipmentEnhancement.js';
 import { normalizeAttributes, availableAttributePoints, allocateAttributePoint, deriveAttributeBonuses } from './src/data/AttributeProgression.js';
 import { normalizePlanarInput, stepPlanarPosition } from './src/data/PlayerMovement.js';
@@ -308,9 +309,9 @@ const ITEMS={
 let inventory=[],equipment={weapon:null,armor:null,accessory:null},enhancements=normalizeEnhancements(),characterName='';
 let attributes=normalizeAttributes();
 let autoHunt=true,autoAcquireTimer=0,autoPotionTimer=0,autoSkillTimer=0;let autoSaveTimer=0;let reviveShield=0;let job='knight',stats=JOBS[job],maxHp=stats.hp,maxMp=stats.mp,hp=maxHp,mp=maxMp,lv=1,exp=0,gold=0,potions=5,kills=0,questDone=false,exploredRegions=[],skillCd=0,attackCd=0,playerDead=false,paused=true,gameStarted=false,buffTime=0,guardTime=0,target=null,destination=null,stickX=0,stickZ=0;
-try{const saved=JSON.parse(localStorage.getItem('eternal_realm_save')||'null');if(saved&&JOBS[saved.job]){inventory=normalizeInventory(saved.inventory,ITEMS);equipment={weapon:ITEMS[saved.equipment?.weapon]?saved.equipment.weapon:null,armor:ITEMS[saved.equipment?.armor]?saved.equipment.armor:null,accessory:ITEMS[saved.equipment?.accessory]?saved.equipment.accessory:null};enhancements=normalizeEnhancements(saved.enhancements);attributes=normalizeAttributes(saved.attributes);job=saved.job;stats=JOBS[job];lv=Math.max(1,saved.lv||1);const restoredStats=deriveJobProgression(stats,lv,gearStats());maxHp=restoredStats.maxHp;maxMp=restoredStats.maxMp;hp=Math.min(maxHp,saved.hp??maxHp);mp=Math.min(maxMp,saved.mp??maxMp);exp=Math.max(0,saved.exp||0);gold=Math.max(0,saved.gold||0);potions=Math.max(0,saved.potions??5);kills=Math.max(0,saved.kills||0);questDone=!!saved.questDone;exploredRegions=Array.isArray(saved.exploredRegions)?saved.exploredRegions.filter(id=>['beast_lair','wolf_woods','dawn_camp','orc_grove'].includes(id)):[];characterName=saved.characterName||''}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('eternal_realm_save')||'null');if(saved&&JOBS[saved.job]){inventory=normalizeInventory(saved.inventory,ITEMS);equipment=normalizeEquipment(saved.equipment,ITEMS);enhancements=normalizeEnhancements(saved.enhancements);attributes=normalizeAttributes(saved.attributes);job=saved.job;stats=JOBS[job];lv=Math.max(1,saved.lv||1);const restoredStats=deriveJobProgression(stats,lv,gearStats());maxHp=restoredStats.maxHp;maxMp=restoredStats.maxMp;hp=Math.min(maxHp,saved.hp??maxHp);mp=Math.min(maxMp,saved.mp??maxMp);exp=Math.max(0,saved.exp||0);gold=Math.max(0,saved.gold||0);potions=Math.max(0,saved.potions??5);kills=Math.max(0,saved.kills||0);questDone=!!saved.questDone;exploredRegions=Array.isArray(saved.exploredRegions)?saved.exploredRegions.filter(id=>['beast_lair','wolf_woods','dawn_camp','orc_grove'].includes(id)):[];characterName=saved.characterName||''}}catch(e){}
 function saveGame(){if(!gameStarted)return;try{localStorage.setItem('eternal_realm_save',JSON.stringify({job,characterName,lv,hp,mp,exp,gold,potions,kills,questDone,exploredRegions,inventory,equipment,attributes,enhancements}))}catch(e){}}
-function gearStats(){let out={attack:0,defense:0,hp:0,mp:0,speed:0};for(const slot of ['weapon','armor','accessory']){const it=ITEMS[equipment[slot]];if(it){const enhanced=calculateEnhancedStats(it,enhancements[slot]);out.attack+=enhanced.attack;out.defense+=enhanced.defense;out.hp+=enhanced.hp}}const bonus=deriveAttributeBonuses(attributes);out.attack+=bonus.attack;out.defense+=bonus.defense;out.hp+=bonus.hp;out.mp+=bonus.mp;out.speed=bonus.speed;return out}
+function gearStats(){const out=calculateEquipmentBonuses(equipment,ITEMS);for(const slot of ['weapon','armor','accessory']){const it=ITEMS[equipment[slot]];if(!it)continue;const enhanced=calculateEnhancedStats(it,enhancements[slot]);out.attack+=enhanced.attack-(Number(it.attack)||0);out.defense+=enhanced.defense-(Number(it.defense)||0);out.hp+=enhanced.hp-(Number(it.hp)||0)}const bonus=deriveAttributeBonuses(attributes);out.attack+=bonus.attack;out.defense+=bonus.defense;out.hp+=bonus.hp;out.mp+=bonus.mp;out.speed=bonus.speed;return out}
 function refreshDerived(){const g=gearStats(),oldHp=maxHp,oldMp=maxMp,derived=deriveJobProgression(stats,lv,g);maxHp=derived.maxHp;maxMp=derived.maxMp;hp=Math.min(maxHp,hp+(maxHp-oldHp));mp=Math.min(maxMp,mp+(maxMp-oldMp));}
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aafa4);scene.fog=new THREE.Fog(0x9aafa4,25,62);
@@ -464,15 +465,17 @@ function renderInventory(){
 }
 function allocateAttribute(key){const result=allocateAttributePoint(lv,attributes,key);if(!result.allocated)return;attributes=result.attributes;refreshDerived();renderInventory();updateHud();saveGame();say('能力點數已分配並儲存。');}
 function equipItem(i){
- const stack=inventory[i];const id=stack?.id;const it=ITEMS[id];if(!it||!stack||stack.quantity<1||!['weapon','armor','accessory'].includes(it.slot))return;
- const consumed=consumeInventoryItem(inventory,i,1);
- if(consumed.consumed!==1)return;
- inventory=consumed.inventory;
- const old=equipment[it.slot];equipment[it.slot]=id;
- if(old)inventory=addInventoryItem(inventory,old,1,ITEMS);
- refreshDerived();saveGame();say('已裝備：'+it.name);renderInventory();updateHud();
+ const result=equipInventoryStack(equipment,inventory,i,ITEMS);
+ if(!result.equipped)return;
+ equipment=result.equipment;inventory=result.inventory;
+ refreshDerived();saveGame();say('已裝備：'+ITEMS[result.equippedId].name);renderInventory();updateHud();
 }
-function unequipItem(slot){if(!['weapon','armor','accessory'].includes(slot))return;const id=equipment[slot];if(!id||!ITEMS[id])return;inventory=addInventoryItem(inventory,id,1,ITEMS);equipment[slot]=null;refreshDerived();saveGame();say('已卸下：'+ITEMS[id].name);renderInventory();updateHud();}
+function unequipItem(slot){
+ const result=unequipEquipmentSlot(equipment,inventory,slot,ITEMS);
+ if(!result.unequipped)return;
+ equipment=result.equipment;inventory=result.inventory;
+ refreshDerived();saveGame();say('已卸下：'+ITEMS[result.unequippedId].name);renderInventory();updateHud();
+}
 function enhanceEquipment(slot){if(!['weapon','armor','accessory'].includes(slot))return;const id=equipment[slot],item=ITEMS[id];if(!item)return;const result=attemptEnhancement({gold,currentLevel:enhancements[slot],roll:Math.random()});if(result.reason==='max_level'){say('裝備已達最高強化等級。');return;}if(result.reason==='insufficient_gold'){say('金幣不足，需要 '+result.cost+' G。');return;}gold=result.gold;if(result.success){enhancements[slot]=result.level;say(item.name+' 強化成功！目前 +'+result.level);}else{say(item.name+' 強化失敗，裝備保留，金幣不退還。');}refreshDerived();saveGame();renderInventory();updateHud();}
 $('#inventoryBtn').onclick=()=>{renderInventory();$('#inventoryPanel').style.display='flex';};$('#closeInventory').onclick=()=>$('#inventoryPanel').style.display='none';
 const CLASS_ROLES={knight:'重裝近戰／前線防禦',archer:'遠程物理／高速機動',mage:'元素魔法／範圍輸出',prince:'攻守均衡／自我支援'};
