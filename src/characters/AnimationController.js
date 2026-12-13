@@ -10,7 +10,7 @@ export class AnimationController {
   }
 
   play(state, playbackDuration = 0) {
-    if (!this.active || !state || this.state === state) return false;
+    if (!this.active || !state) return false;
     const started = this.active.play(state, playbackDuration);
     if (started) this.state = state;
     return started;
