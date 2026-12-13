@@ -48,6 +48,7 @@ jobs:
           cp src/data/BossEncounter.js "$RUNNER_TEMP/BossEncounter.mjs"
           cp src/data/WorldEventSystem.js "$RUNNER_TEMP/WorldEventSystem.mjs"
           cp src/world/TalkingIslandVillage.js "$RUNNER_TEMP/TalkingIslandVillage.mjs"
+          cp src/world/WeatherSystem.js "$RUNNER_TEMP/WeatherSystem.mjs"
           cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
           cp src/data/PvPProtocol.js "$RUNNER_TEMP/PvPProtocol.mjs"
           node --check "$RUNNER_TEMP/AccountApi.mjs"
@@ -59,6 +60,7 @@ jobs:
           node --check "$RUNNER_TEMP/BossEncounter.mjs"
           node --check "$RUNNER_TEMP/WorldEventSystem.mjs"
           node --check "$RUNNER_TEMP/TalkingIslandVillage.mjs"
+          node --check "$RUNNER_TEMP/WeatherSystem.mjs"
           node --check "$RUNNER_TEMP/PvPCombat.mjs"
           node --check "$RUNNER_TEMP/PvPProtocol.mjs"
           node --input-type=module <<'JS'
