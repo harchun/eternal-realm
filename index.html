@@ -285,7 +285,7 @@ const ITEMS={
  courageRing:{name:'勇氣戒指',slot:'accessory',attack:2,defense:1,hp:8,price:220,desc:'提升戰鬥能力的戒指'}
 };
 let inventory=[],equipment={weapon:null,armor:null,accessory:null},characterName='';
-let autoHunt=true,autoAcquireTimer=0;let job='knight',stats=JOBS[job],maxHp=stats.hp,maxMp=stats.mp,hp=maxHp,mp=maxMp,lv=1,exp=0,gold=0,potions=5,kills=0,questDone=false,skillCd=0,attackCd=0,playerDead=false,paused=true,gameStarted=false,buffTime=0,guardTime=0,target=null,destination=null,stickX=0,stickZ=0;
+let autoHunt=true,autoAcquireTimer=0,autoPotionTimer=0,autoSkillTimer=0;let job='knight',stats=JOBS[job],maxHp=stats.hp,maxMp=stats.mp,hp=maxHp,mp=maxMp,lv=1,exp=0,gold=0,potions=5,kills=0,questDone=false,skillCd=0,attackCd=0,playerDead=false,paused=true,gameStarted=false,buffTime=0,guardTime=0,target=null,destination=null,stickX=0,stickZ=0;
 try{const saved=JSON.parse(localStorage.getItem('eternal_realm_save')||'null');if(saved&&JOBS[saved.job]){inventory=Array.isArray(saved.inventory)?saved.inventory.filter(x=>ITEMS[x]):[];equipment={weapon:ITEMS[saved.equipment?.weapon]?saved.equipment.weapon:null,armor:ITEMS[saved.equipment?.armor]?saved.equipment.armor:null,accessory:ITEMS[saved.equipment?.accessory]?saved.equipment.accessory:null};job=saved.job;stats=JOBS[job];lv=Math.max(1,saved.lv||1);maxHp=stats.hp+(lv-1)*8;maxMp=stats.mp+(lv-1)*4;hp=Math.min(maxHp,saved.hp??maxHp);mp=Math.min(maxMp,saved.mp??maxMp);exp=Math.max(0,saved.exp||0);gold=Math.max(0,saved.gold||0);potions=Math.max(0,saved.potions??5);kills=Math.max(0,saved.kills||0);questDone=!!saved.questDone;characterName=saved.characterName||''}}catch(e){}
 function saveGame(){if(!gameStarted)return;try{localStorage.setItem('eternal_realm_save',JSON.stringify({job,characterName,lv,hp,mp,exp,gold,potions,kills,questDone,inventory,equipment}))}catch(e){}}
 function gearStats(){let out={attack:0,defense:0,hp:0};for(const id of Object.values(equipment)){const it=ITEMS[id];if(it){out.attack+=it.attack;out.defense+=it.defense;out.hp+=it.hp}}return out}
@@ -386,7 +386,7 @@ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THRE
 $('#game').addEventListener('pointerdown',e=>{if(paused)return;let r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);let clickable=[];mobs.filter(m=>m.alive).forEach(m=>clickable.push(m.g));let hit=ray.intersectObjects(clickable,true)[0];if(hit){let m=mobs.find(x=>x.alive&&(x.g===hit.object||x.g.children.includes(hit.object)||x.g.children.some(c=>c===hit.object.parent)));if(!m){let obj=hit.object;while(obj.parent&&!m){m=mobs.find(x=>x.g===obj);obj=obj.parent}}if(m){selectTarget(m);return}}let p=new THREE.Vector3();if(ray.ray.intersectPlane(groundPlane,p)){destination=p;lastPointerDiagnostic=`點地成功 (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`;selectTarget(null)}else{lastPointerDiagnostic='點擊未命中地面'}});
 const stick=$('#stick'),knob=$('#knob');let stickId=null;function moveStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),max=42;if(l>max){dx*=max/l;dy*=max/l}stickX=dx/max;stickZ=dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)'}function resetStick(){stickId=null;stickX=stickZ=0;knob.style.transform=''}stick.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(stickId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId){e.preventDefault();moveStick(e)}});stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);stick.addEventListener('lostpointercapture',resetStick);
 const clock=new THREE.Clock();function updateProjectiles(dt){for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i],dir=p.to.clone().sub(p.mesh.position),len=dir.length();p.life-=dt;if(len<.35||p.life<=0){if(p.owner==='player'&&p.targetMob?.alive)damageMob(p.targetMob,p.damage);else if(p.owner==='player'){let near=mobs.filter(m=>m.alive&&m.g.position.distanceTo(p.to)<.8).sort((a,b)=>a.g.position.distanceTo(p.to)-b.g.position.distanceTo(p.to))[0];if(near)damageMob(near,p.damage)}else hurtPlayer(p.damage);scene.remove(p.mesh);projectiles.splice(i,1);continue}dir.normalize();p.mesh.position.addScaledVector(dir,Math.min(len,p.speed*dt))}}
-function tick(dt){if(paused)return;autoAcquireTimer-=dt;attackAnimationLock=Math.max(0,attackAnimationLock-dt);attackCd=Math.max(0,attackCd-dt);skillCd=Math.max(0,skillCd-dt);buffTime=Math.max(0,buffTime-dt);guardTime=Math.max(0,guardTime-dt);mp=Math.min(maxMp,mp+dt*(job==='mage'?2.2:1.2));
+function tick(dt){if(paused)return;autoAcquireTimer-=dt;autoPotionTimer=Math.max(0,autoPotionTimer-dt);autoSkillTimer=Math.max(0,autoSkillTimer-dt);attackAnimationLock=Math.max(0,attackAnimationLock-dt);attackCd=Math.max(0,attackCd-dt);skillCd=Math.max(0,skillCd-dt);buffTime=Math.max(0,buffTime-dt);guardTime=Math.max(0,guardTime-dt);mp=Math.min(maxMp,mp+dt*(job==='mage'?2.2:1.2));
  let ix=stickX+(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0),iz=stickZ+(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0),move=new THREE.Vector3(ix,0,iz);
  const manualMove=move.lengthSq()>.01;
  if(autoHunt&&!manualMove){
@@ -397,6 +397,13 @@ function tick(dt){if(paused)return;autoAcquireTimer-=dt;attackAnimationLock=Math
      autoAcquireTimer=.45;
    }
    if(target?.alive){
+     // Automatic skill use: heal/support jobs prioritize survival; damage jobs use skills near a target.
+     const targetDistance=player.position.distanceTo(target.g.position);
+     if(autoSkillTimer<=0&&skillCd<=0&&mp>=stats.skillCost){
+       const survivalJob=job==='knight'||job==='prince';
+       const shouldCast=survivalJob?hp<=maxHp*.68:(targetDistance<=6.5);
+       if(shouldCast){useSkill();autoSkillTimer=1.0}
+     }
      const toTarget=target.g.position.clone().sub(player.position);toTarget.y=0;
      const distance=toTarget.length();
      if(distance>stats.range*.82){destination=null;move.copy(toTarget.normalize())}
@@ -406,6 +413,7 @@ function tick(dt){if(paused)return;autoAcquireTimer-=dt;attackAnimationLock=Math
  if(destination&&move.lengthSq()<.01){move.copy(destination).sub(player.position);move.y=0;if(move.length()<.35){destination=null;move.set(0,0,0)}}
  if(move.lengthSq()>.01){move.normalize();player.position.addScaledVector(move,dt*stats.speed);player.rotation.y=Math.atan2(move.x,move.z)}
  const nextAnimation=attackAnimationLock>0?'attack':move.lengthSq()>.01?'walk':'idle';if(nextAnimation!==animationState){animationState=nextAnimation;characterAnimations.play(animationState)}
+ if(autoHunt&&hp<=maxHp*.38&&potions>0&&autoPotionTimer<=0){usePotion();autoPotionTimer=1.25}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-23,23);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34);
  for(let m of mobs){
    if(!m.alive){
