@@ -16,7 +16,11 @@ const SOUND_PRESETS = Object.freeze({
   quest: Object.freeze({ frequency: 587, endFrequency: 880, duration: 0.26, type: "sine", volume: 0.48 }),
   ui: Object.freeze({ frequency: 420, endFrequency: 520, duration: 0.07, type: "sine", volume: 0.2 }),
   click: Object.freeze({ frequency: 420, endFrequency: 340, duration: 0.045, type: "sine", volume: 0.12 }),
-  footstep: Object.freeze({ frequency: 92, endFrequency: 48, duration: 0.055, type: "triangle", volume: 0.18 })
+  footstep: Object.freeze({ frequency: 92, endFrequency: 48, duration: 0.055, type: "triangle", volume: 0.18 }),
+  footstep_grass: Object.freeze({ frequency: 72, endFrequency: 38, duration: 0.075, type: "sine", volume: 0.13 }),
+  footstep_dirt: Object.freeze({ frequency: 105, endFrequency: 52, duration: 0.065, type: "triangle", volume: 0.17 }),
+  footstep_stone: Object.freeze({ frequency: 155, endFrequency: 78, duration: 0.045, type: "square", volume: 0.12 }),
+  footstep_wood: Object.freeze({ frequency: 118, endFrequency: 66, duration: 0.06, type: "triangle", volume: 0.15 })
 });
 
 function unit(value, fallback) {
