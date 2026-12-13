@@ -18,10 +18,14 @@ export function buildTalkingIslandVillage(THREE, scene) {
   const addBuilding=(name,x,z,w=6,d=5,wallH=3,roofMat=roof)=>{
     const g=new THREE.Group();g.name=name;g.position.set(x,0,z);
     addBox(g,w+.35,.22,d+.35,stone,0,.11,0);
-    addBox(g,w,wallH,d,plaster,0,.22+wallH/2,0);
+    addBox(g,w,wallH,.18,plaster,0,.22+wallH/2,-d/2+.09);
+    addBox(g,.18,wallH,d,plaster,-w/2+.09,.22+wallH/2,0);
+    addBox(g,.18,wallH,d,plaster,w/2-.09,.22+wallH/2,0);
+    addBox(g,(w-1.15)/2,wallH,.18,plaster,-(w+1.15)/4,.22+wallH/2,d/2-.09);
+    addBox(g,(w-1.15)/2,wallH,.18,plaster,(w+1.15)/4,.22+wallH/2,d/2-.09);
     // Front door and lintel; facade is decorative in this blockout.
-    addBox(g,1.05,2.12,.14,darkWood,0,1.28,d/2+.075);
-    addBox(g,1.34,.18,.22,timber,0,2.42,d/2+.08);
+    addBox(g,1.05,2.12,.14,darkWood,0,1.28,d/2-.23);
+    addBox(g,1.34,.18,.22,timber,0,2.42,d/2+.02);
     for(const wx of [-w*.29,w*.29]){
       addBox(g,1.05,.9,.13,timber,wx,1.85,d/2+.08);
       addBox(g,.82,.68,.05,glass,wx,1.85,d/2+.16,false);
@@ -79,11 +83,11 @@ export function buildTalkingIslandVillage(THREE, scene) {
   }
   // NPCs are independent clickable groups, with a floating service marker.
   const npcSpecs=[
-    {id:"weapon",name:"武器商人・羅伊",role:"武器商店",x:-6.7,z:-8.3,color:0x8b6542,desc:"販售新手用的長劍、短弓與法杖。先整理裝備，再到村外迎戰魔物。"},
-    {id:"general",name:"雜貨商・莉娜",role:"雜貨商店",x:6.7,z:-8.3,color:0x668b75,desc:"村莊補給品都在這裡。出發狩獵前，記得確認藥水與背包空間。"},
-    {id:"warehouse",name:"倉庫管理員・班",role:"倉庫",x:-6.7,z:8.3,color:0x667b91,desc:"倉庫可保管冒險途中取得的素材與裝備。靠近晨曦營地守衛隊長也能使用現有倉庫功能。"},
-    {id:"inn",name:"旅店老闆・瑪莎",role:"旅店",x:6.7,z:8.3,color:0x8b6b82,desc:"旅店是冒險者休息與交換情報的地方。更多休息與旅館功能將在後續版本開放。"},
-    {id:"guide",name:"新手嚮導・艾文",role:"新手指引",x:0,z:5.5,color:0x8a8b56,desc:"沿著石板大道前往村外。先熟悉戰鬥、補給與裝備，再挑戰更危險的區域。"}
+    {id:"weapon",name:"武器商人・羅伊",role:"武器商店",x:-5.8,z:-8.3,color:0x8b6542,desc:"販售新手用的長劍、短弓與法杖。先整理裝備，再到村外迎戰魔物。"},
+    {id:"general",name:"雜貨商・莉娜",role:"雜貨商店",x:5.8,z:-8.3,color:0x668b75,desc:"村莊補給品都在這裡。出發狩獵前，記得確認藥水與背包空間。"},
+    {id:"warehouse",name:"倉庫管理員・班",role:"倉庫",x:-5.8,z:8.3,color:0x667b91,desc:"倉庫可保管冒險途中取得的素材與裝備。靠近晨曦營地守衛隊長也能使用現有倉庫功能。"},
+    {id:"inn",name:"旅店老闆・瑪莎",role:"旅店",x:5.8,z:8.3,color:0x8b6b82,desc:"旅店是冒險者休息與交換情報的地方。更多休息與旅館功能將在後續版本開放。"},
+    {id:"guide",name:"新手嚮導・艾文",role:"新手指引",x:-2.8,z:5.8,color:0x8a8b56,desc:"沿著石板大道前往村外。先熟悉戰鬥、補給與裝備，再挑戰更危險的區域。"}
   ];
   const npcs=[];
   for(const spec of npcSpecs){
