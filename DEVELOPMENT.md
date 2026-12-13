@@ -376,3 +376,11 @@
 - GitHub Actions run `49140358869` 成功；JavaScript 語法檢查、動畫控制器 smoke test、四個 CC0 GLB 下載與結構驗證、Pages artifact 上傳及部署全部通過。
 - 最新通過的程式提交為 `73f5eb30a1b5570649578d4d7ce7ec95dd4c932f`。
 - 自動測試只驗證控制器呼叫邏輯，不模擬 Three.js 真實骨架、皮膚變形或瀏覽器 WebGL 畫面；B01／B02 仍需視覺與操作驗收。
+
+
+## 2026-12-14 B02 動畫重播自動測試通過
+
+- 新增 CI smoke test，實際呼叫 AnimationController，確認相同 Attack 狀態連續觸發兩次時會各自呼叫底層播放，避免連續普攻只播放第一段動畫。
+- 最新 workflow run `49140358869` 完成且成功：內嵌遊戲模組與角色 ES modules 語法檢查、動畫控制器 smoke test、四職業 GLB 下載及動畫／骨架結構檢查、Pages artifact 與部署均成功。
+- 最新通過版本：`73f5eb30a1b5570649578d4d7ce7ec95dd4c932f`。
+- 目前仍無自動化真實瀏覽器 WebGL 視覺測試；模型朝向、人物比例、動作自然度與觸控流程列為人工驗收項目。
