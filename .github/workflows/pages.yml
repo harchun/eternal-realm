@@ -37,6 +37,7 @@ jobs:
           printf '{"type":"module"}\n' > "$RUNNER_TEMP/package.json"
           cp src/data/EquipmentEnhancement.js "$RUNNER_TEMP/EquipmentEnhancement.mjs"
           cp src/data/EquipmentSystem.js "$RUNNER_TEMP/EquipmentSystem.mjs"
+          cp src/data/EconomyStorage.js "$RUNNER_TEMP/EconomyStorage.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -69,6 +70,31 @@ jobs:
           node --check "$RUNNER_TEMP/InventoryStacks.mjs"
           node --check "$RUNNER_TEMP/EquipmentEnhancement.mjs"
           node --check "$RUNNER_TEMP/EquipmentSystem.mjs"
+          node --check "$RUNNER_TEMP/EconomyStorage.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            normalizeWarehouse, transferItem, depositCurrency, withdrawCurrency, rollMonsterDrops
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/EconomyStorage.mjs"));
+          const items = { sword: { slot: "weapon" }, core: { kind: "material" } };
+          assert.deepEqual(normalizeWarehouse(["sword", { id: "sword", quantity: 100 }, "missing"], items), [
+            { id: "sword", quantity: 99 }, { id: "sword", quantity: 2 }
+          ]);
+          const stored = transferItem([{ id: "core", quantity: 3 }], [], 0, 3, items);
+          assert.equal(stored.ok, true);
+          assert.deepEqual(stored.source, []);
+          assert.deepEqual(stored.destination, [{ id: "core", quantity: 3 }]);
+          const full = transferItem([{ id: "sword", quantity: 1 }], [{ id: "core", quantity: 1 }], 0, 1, items, { maxSlots: 1 });
+          assert.equal(full.ok, false);
+          assert.equal(full.reason, "warehouse_full");
+          assert.equal(full.source[0].quantity, 1, "failed transfers must not consume source items");
+          assert.deepEqual(depositCurrency(250, 100, 200), { ok: true, reason: "deposited", wallet: 50, vault: 300, amount: 200 });
+          assert.deepEqual(withdrawCurrency(50, 300, 120), { ok: true, reason: "withdrawn", wallet: 170, vault: 180, amount: 120 });
+          assert.equal(depositCurrency(0, 0, 100).reason, "insufficient_funds");
+          assert.deepEqual(rollMonsterDrops("boss", () => 0).map((drop) => drop.id), ["beastHeart", "courageRing"]);
+          assert.equal(rollMonsterDrops("unknown", () => 0).length, 0);
+          JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -281,7 +307,13 @@ jobs:
               'id="attributePanel"',
               "attributes=normalizeAttributes();inventory=[];equipment={weapon:null,armor:null,accessory:null}",
               "inventory=normalizeInventory(saved.inventory,ITEMS)",
-              "inventory=addInventoryItem(inventory,loot,1,ITEMS)",
+              "rollMonsterDrops(m.type)",
+              "warehouseInventory=normalizeWarehouse(saved.warehouseInventory,ITEMS)",
+              "bankGold=Math.max(0,Math.floor(Number(saved.bankGold)||0))",
+              "function moveWarehouseItem(direction,index)",
+              "function moveWarehouseGold(direction)",
+              "if(d.itemId){inventory=addInventoryItem(inventory,d.itemId,d.quantity,ITEMS)",
+              "gold,bankGold,warehouseInventory,potions",
               "function unequipItem(slot)",
               "data-unequip",
               "normalizeEquipment, calculateEquipmentBonuses, equipInventoryStack, unequipEquipmentSlot",
