@@ -1,16 +1,11 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
-import { randomBytes, randomUUID, scrypt as scryptCallback, createHmac, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
+import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { openDatabase } from "./database.js";
+import { createPasswordSalt, hashPassword, verifyPassword, validatePassword } from "./security.js";
+import { normalizeUsername, normalizeCharacterName, normalizeCharacterCreate } from "./validation.js";
 
-const scrypt = promisify(scryptCallback);
-const JOBS = new Set(["knight", "archer", "mage", "prince"]);
-const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,24}$/;
-const CHARACTER_NAME_PATTERN = /^[\p{L}\p{N}_]{2,12}$/u;
-const PASSWORD_MIN_BYTES = 12;
-const PASSWORD_MAX_BYTES = 128;
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
 function publicUser(row) {
@@ -20,17 +15,6 @@ function publicUser(row) {
     displayName: row.display_name,
     createdAt: row.created_at
   };
-}
-
-function safeEqualText(left, right) {
-  const a = Buffer.from(String(left));
-  const b = Buffer.from(String(right));
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-async function hashPassword(password, salt) {
-  const derived = await scrypt(password, salt, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
-  return Buffer.from(derived).toString("hex");
 }
 
 function signToken(user, secret, nowSeconds) {
@@ -100,22 +84,21 @@ function makeRateLimiter({ windowMs, max, now }) {
 }
 
 function validateAccountInput(body) {
-  const username = typeof body?.username === "string" ? body.username.trim().toLowerCase() : "";
-  const displayName = typeof body?.displayName === "string" ? body.displayName.trim() : username;
+  const username = normalizeUsername(body?.username);
+  const displayName = typeof body?.displayName === "string" ? body.displayName.trim() : (username || "");
   const password = typeof body?.password === "string" ? body.password : "";
-  if (!USERNAME_PATTERN.test(username)) return { error: "invalid_username" };
-  if (displayName.length < 1 || displayName.length > 32 || /[\u0000-\u001f\u007f]/.test(displayName)) return { error: "invalid_display_name" };
-  const bytes = Buffer.byteLength(password, "utf8");
-  if (bytes < PASSWORD_MIN_BYTES || bytes > PASSWORD_MAX_BYTES) return { error: "invalid_password" };
+  if (!username) return { error: "invalid_username" };
+  if (displayName.length < 1 || displayName.length > 32 || /[\\u0000-\\u001f\\u007f]/.test(displayName)) {
+    return { error: "invalid_display_name" };
+  }
+  if (!validatePassword(password)) return { error: "invalid_password" };
   return { value: { username, displayName, password } };
 }
 
 function validateCharacterInput(body) {
-  const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const job = body?.job;
-  if (!CHARACTER_NAME_PATTERN.test(name)) return { error: "invalid_character_name" };
-  if (!JOBS.has(job)) return { error: "invalid_job" };
-  return { value: { name, job } };
+  const result = normalizeCharacterCreate(body);
+  if (!result.ok) return { error: "invalid_character_name_or_job" };
+  return { value: result.value };
 }
 
 export function createApp({
@@ -167,7 +150,7 @@ export function createApp({
       if (parsed.error) return res.status(400).json({ error: parsed.error });
       const { username, displayName, password } = parsed.value;
       const id = randomUUID();
-      const salt = randomBytes(16).toString("hex");
+      const salt = createPasswordSalt();
       const passwordHash = await hashPassword(password, salt);
       const createdAt = new Date(now()).toISOString();
       try {
@@ -193,13 +176,12 @@ export function createApp({
     try {
       const username = typeof req.body?.username === "string" ? req.body.username.trim().toLowerCase() : "";
       const password = typeof req.body?.password === "string" ? req.body.password : "";
-      if (!USERNAME_PATTERN.test(username) || Buffer.byteLength(password) > PASSWORD_MAX_BYTES) {
+      if (!normalizeUsername(username) || Buffer.byteLength(password) > PASSWORD_MAX_BYTES) {
         return res.status(401).json({ error: "invalid_credentials" });
       }
       const user = db.prepare("SELECT id, username, display_name, password_hash, password_salt, token_version, created_at FROM users WHERE username = ?").get(username);
       if (!user) return res.status(401).json({ error: "invalid_credentials" });
-      const candidate = await hashPassword(password, user.password_salt);
-      if (!safeEqualText(candidate, user.password_hash)) return res.status(401).json({ error: "invalid_credentials" });
+      if (!await verifyPassword(password, user.password_salt, user.password_hash)) return res.status(401).json({ error: "invalid_credentials" });
       const token = signToken(user, jwtSecret, Math.floor(now() / 1000));
       return res.json({ user: publicUser(user), token, tokenType: "Bearer", expiresIn: TOKEN_TTL_SECONDS });
     } catch (error) {
@@ -269,8 +251,8 @@ export function createApp({
   });
 
   app.patch("/api/v1/characters/:characterId", authenticate, (req, res) => {
-    const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
-    if (!CHARACTER_NAME_PATTERN.test(name)) return res.status(400).json({ error: "invalid_character_name" });
+    const name = normalizeCharacterName(req.body?.name);
+    if (!name) return res.status(400).json({ error: "invalid_character_name" });
     const timestamp = new Date(now()).toISOString();
     try {
       const result = db.prepare(`
