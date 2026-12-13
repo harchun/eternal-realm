@@ -40,7 +40,7 @@ export function normalizeInventory(value, itemDefinitions, maxStackSize = DEFAUL
 
 export function addInventoryItem(inventory, id, quantity = 1, itemDefinitions, maxStackSize = DEFAULT_MAX_STACK) {
   const maximum = Math.max(1, Math.floor(Number(maxStackSize) || DEFAULT_MAX_STACK));
-  if (!isValidItem(itemDefinitions, id)) return normalizeInventory(inventory, itemDefinitions, maximum);
+  if (!isValidItem(itemDefinitions, id)) return Array.isArray(inventory) ? inventory.map((stack) => ({ id: stack.id, quantity: safeQuantity(stack.quantity, maximum) })) : [];
   const result = normalizeInventory(inventory, itemDefinitions, maximum);
   const amount = safeQuantity(quantity, Number.MAX_SAFE_INTEGER);
   if (amount > 0) appendStack(result, id, amount, maximum);
