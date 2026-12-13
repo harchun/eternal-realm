@@ -32,6 +32,7 @@ jobs:
           cp src/data/CombatMath.js "$RUNNER_TEMP/CombatMath.mjs"
           cp src/data/MonsterAI.js "$RUNNER_TEMP/MonsterAI.mjs"
           cp src/data/AttributeProgression.js "$RUNNER_TEMP/AttributeProgression.mjs"
+          cp src/data/InventoryStacks.js "$RUNNER_TEMP/InventoryStacks.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -61,6 +62,33 @@ jobs:
           node --check "$RUNNER_TEMP/CombatMath.mjs"
           node --check "$RUNNER_TEMP/MonsterAI.mjs"
           node --check "$RUNNER_TEMP/AttributeProgression.mjs"
+          node --check "$RUNNER_TEMP/InventoryStacks.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            normalizeInventory, addInventoryItem, consumeInventoryItem, countInventoryItems
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/InventoryStacks.mjs"));
+          const items = { sword: {}, armor: {} };
+          const legacy = normalizeInventory(["sword", "sword", { id: "sword", quantity: 100 }, { id: "armor", quantity: 2 }, "missing"], items);
+          assert.deepEqual(legacy, [
+            { id: "sword", quantity: 99 },
+            { id: "sword", quantity: 3 },
+            { id: "armor", quantity: 2 }
+          ], "legacy item IDs and oversized quantities migrate into capped stacks");
+          assert.equal(countInventoryItems(legacy, "sword"), 102);
+          const added = addInventoryItem(legacy, "sword", 3, items);
+          assert.equal(added[0].quantity, 99);
+          assert.equal(added[1].quantity, 6, "new loot should fill an existing stack first");
+          assert.equal(countInventoryItems(added, "sword"), 105);
+          const consumed = consumeInventoryItem(added, 0, 1);
+          assert.equal(consumed.id, "sword");
+          assert.equal(consumed.consumed, 1);
+          assert.equal(consumed.inventory[0].quantity, 98);
+          assert.equal(countInventoryItems(consumed.inventory, "sword"), 104);
+          const invalidAdd = addInventoryItem(consumed.inventory, "missing", 5, items);
+          assert.deepEqual(invalidAdd, consumed.inventory, "unknown item IDs must be rejected");
+          JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -186,6 +214,10 @@ jobs:
               "stepPlanarPosition(player.position,movement,dt,stats.speed+gearStats().speed)",
               "能力點數 +'+levelsGained",
               'id="attributePanel"',
+              "attributes=normalizeAttributes();inventory=[];equipment={weapon:null,armor:null,accessory:null}",
+              "inventory=normalizeInventory(saved.inventory,ITEMS)",
+              "inventory=addInventoryItem(inventory,loot,1,ITEMS)",
+              "consumeInventoryItem(inventory,i,1)",
 
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
