@@ -89,10 +89,14 @@ export function normalizePvPMatch(value) {
   const createdAt = Math.max(0, finite(source.createdAt, 0));
   const endsAt = Math.max(0, finite(source.endsAt, 0));
   if (endsAt <= createdAt) return null;
-  const status = ["active", "finished", "draw"].includes(source.status) ? source.status : "active";
-  const winnerId = validId(source.winnerId) ? source.winnerId : null;
-  if (status === "active" && players.some((player) => player.hp <= 0)) return null;
+  const status = source.status;
+  if (!["active", "finished", "draw"].includes(status)) return null;
+  const winnerId = source.winnerId == null ? null : validId(source.winnerId) ? source.winnerId : null;
+  if (source.winnerId != null && winnerId === null) return null;
   if (winnerId && !players.some((player) => player.id === winnerId)) return null;
+  if (status === "active" && (players.some((player) => player.hp <= 0) || winnerId !== null)) return null;
+  if (status === "finished" && winnerId === null) return null;
+  if (status === "draw" && winnerId !== null) return null;
   return {
     id: source.id,
     status,
