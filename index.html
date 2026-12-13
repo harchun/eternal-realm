@@ -455,7 +455,7 @@ import { SHOP_STOCK, CRAFT_RECIPES, buyShopItem, sellInventoryItem, craftInvento
 import { SIDE_QUESTS, DAILY_QUEST, createQuestProgress, recordMonsterKill, getNewlyCompletedQuests, claimQuestReward, cycleTrackedQuest, getTrackedQuest } from './src/data/QuestSystem.js';
 import { DEFAULT_GAME_SETTINGS, normalizeGameSettings } from './src/data/GameSettings.js';
 import { AudioSystem } from './src/audio/AudioSystem.js';
-import { buildTalkingIslandVillage, isVillagePositionBlocked } from './src/world/TalkingIslandVillage.js';
+import { buildTalkingIslandVillage, isVillagePositionBlocked, isInteriorPositionBlocked } from './src/world/TalkingIslandVillage.js';
 import { DUNGEONS, createDungeonState, normalizeDungeonState, startDungeon, getDungeonStatus, getDungeonSpawnTypes, recordDungeonKill, leaveDungeon } from './src/data/DungeonSystem.js';
 import { BOSS_PHASES, resolveBossPhase, getBossPhaseStats } from './src/data/BossEncounter.js';
 import { getWorldBossEventStatus, claimWorldBossReward } from './src/data/WorldEventSystem.js';
@@ -870,7 +870,7 @@ function tick(dt){if(paused||playerDead)return;hudMapTimer+=dt;hudStatusTimer+=d
    }
  }
  if(destination&&move.lengthSq()<.01){move.copy(destination).sub(player.position);move.y=0;if(move.length()<.35){destination=null;move.set(0,0,0)}}
- const movement=normalizePlanarInput(move.x,move.z);if(movement.moving){const nextPosition=stepPlanarPosition(player.position,movement,dt,stats.speed+gearStats().speed);if(dungeonRun.active){nextPosition.x=Math.max(15,Math.min(22,nextPosition.x));nextPosition.z=Math.max(22.2,Math.min(32.8,nextPosition.z));}if(activeInterior){nextPosition.x=Math.max(-3.35,Math.min(3.35,nextPosition.x));nextPosition.z=Math.max(-2.9,Math.min(2.65,nextPosition.z));player.position.x=nextPosition.x;player.position.z=nextPosition.z;}else{if(!isVillagePositionBlocked(nextPosition.x,player.position.z,talkingIslandVillage.colliders))player.position.x=nextPosition.x;if(!isVillagePositionBlocked(player.position.x,nextPosition.z,talkingIslandVillage.colliders))player.position.z=nextPosition.z;}player.rotation.y=Math.atan2(movement.x,movement.z)}
+ const movement=normalizePlanarInput(move.x,move.z);if(movement.moving){const nextPosition=stepPlanarPosition(player.position,movement,dt,stats.speed+gearStats().speed);if(dungeonRun.active){nextPosition.x=Math.max(15,Math.min(22,nextPosition.x));nextPosition.z=Math.max(22.2,Math.min(32.8,nextPosition.z));}if(activeInterior){nextPosition.x=Math.max(-3.35,Math.min(3.35,nextPosition.x));nextPosition.z=Math.max(-2.9,Math.min(2.65,nextPosition.z));if(!isInteriorPositionBlocked(nextPosition.x,player.position.z,activeInterior,talkingIslandVillage.interiorColliders))player.position.x=nextPosition.x;if(!isInteriorPositionBlocked(player.position.x,nextPosition.z,activeInterior,talkingIslandVillage.interiorColliders))player.position.z=nextPosition.z;}else{if(!isVillagePositionBlocked(nextPosition.x,player.position.z,talkingIslandVillage.colliders))player.position.x=nextPosition.x;if(!isVillagePositionBlocked(player.position.x,nextPosition.z,talkingIslandVillage.colliders))player.position.z=nextPosition.z;}player.rotation.y=Math.atan2(movement.x,movement.z)}
  const nextAnimation=hitAnimationLock>0?'hit':specialAnimationLock>0?'special':attackAnimationLock>0?'attack':move.lengthSq()>.01?'walk':'idle';if(nextAnimation!==animationState){animationState=nextAnimation;characterAnimations.play(animationState)}
  if(autoHunt&&hp<=maxHp*.38&&potions>0&&autoPotionTimer<=0){usePotion();autoPotionTimer=1.25}
  
