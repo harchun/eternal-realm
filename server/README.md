@@ -1,6 +1,6 @@
 # Eternal Realm Account Service
 
-This is the first server-side account and character metadata service for the game. It is separate from the GitHub Pages frontend and must be deployed to a Node.js host or Docker-capable server.
+This is the server-side account, character metadata, and versioned cloud-save service for the game. It is separate from the GitHub Pages frontend and must be deployed to a Node.js host or Docker-capable server.
 
 ## Requirements
 
@@ -31,6 +31,8 @@ The API listens on port 8080. Put it behind an HTTPS reverse proxy and expose on
 - `GET /api/v1/characters`
 - `POST /api/v1/characters` — body: `{ "name", "job" }`
 - `GET /api/v1/characters/:characterId`
+- `GET /api/v1/characters/:characterId/state` — returns the saved game state and current version
+- `PUT /api/v1/characters/:characterId/state` — body: `{ "version", "saveData" }`; saves only when the supplied version is current
 - `PATCH /api/v1/characters/:characterId` — body: `{ "name" }`
 - `DELETE /api/v1/characters/:characterId` — archives the character
 
@@ -38,8 +40,8 @@ Account username: 3–24 ASCII letters, digits or underscores (input is normaliz
 
 Passwords are checked and hashed through the shared scrypt security module with a per-account random salt. Access tokens expire after 12 hours. Logging out increments the account token version and revokes all tokens issued before that point.
 
-The server test suite covers the HTTP account/character flows, password hash verification, name/job allowlists and generic JSON save-payload sanitation. The generic save validator is not a save endpoint and does not make client-submitted progression trustworthy.
+The server test suite covers account registration/login/logout, character ownership and limits, password hashing, save-data sanitation, cloud save/load, and concurrent-write conflicts. Character state is limited to 64 KB of JSON data and is updated using `state_version` optimistic locking. A stale write returns `409 version_conflict` with `currentVersion`; clients must fetch the newest state and resolve the conflict rather than blindly retrying an older snapshot.
 
 ## Security boundary
 
-This service stores account credentials and character identity metadata only. It does **not** yet accept client-submitted level, experience, gold, inventory, equipment, HP/MP, or combat results. Those values must move to server-authoritative game logic before cloud saves or competitive PvP are enabled. The browser-only game remains the current playable version until the client is explicitly integrated with a deployed API.
+Cloud saves currently store a sanitized client-provided snapshot. The API validates ownership, JSON shape, payload size, and write version, but it does **not** yet authoritatively calculate level, experience, gold, inventory, equipment, HP/MP, or combat results. A modified client can still submit manipulated progression data. Do not use this save endpoint as an anti-cheat boundary or for competitive PvP until game progression and combat are moved to server-authoritative services. The browser-only game still uses localStorage: the frontend has not yet been switched to a deployed API. No public API host or production secret is configured by this repository.
