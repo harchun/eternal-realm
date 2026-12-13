@@ -440,6 +440,15 @@ jobs:
               "id=\"regionLevelStatus\"",
               "id=\"sideQuestProgress\"",
               "hudMapTimer>=.22",
+              "function renderInfoPanel(page='character')",
+              "function openInfoPanel(page)",
+              "id=\"infoPanel\"",
+              "id=\"infoPanelContent\"",
+              "id=\"characterOpenBtn\"",
+              "id=\"skillOpenBtn\"",
+              "id=\"questOpenBtn\"",
+              "data-info-tab=\"map\"",
+              "useSkill();renderInfoPanel('skill')",
 
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
