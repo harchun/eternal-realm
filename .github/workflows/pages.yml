@@ -520,12 +520,9 @@ jobs:
               "normalizeGameSettings(JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}'))",
               "gameSettings.joystickSensitivity",
               "gameSettings.cameraZoom",
-              "gameSettings.tapToMove",,
-              "const audioSystem=new AudioSystem()",
+              "gameSettings.tapToMove",
               "function unlockGameAudio(){audioSystem.unlock()}",
-              "function playSfx(name){audioSystem.play(name)}",
               "entryNotice.hidden=true;unlockGameAudio();",
-              "playSfx('attack')"
               "id=\"settingsPanel\"",
               "id=\"controlsPanel\"",
               "id=\"settingsOpenBtn\"",
