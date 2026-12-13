@@ -102,3 +102,12 @@ Meshy 已生成的騎士模型目前受方案限制，無法免費匯出 GLB。�
 - 檢視日期：2026-12-14。
 
 **驗收狀態：** 目前已完成職業資料路徑與 Pages 建置下載／檢查程式。仍須確認 GitHub Actions 首次成功下載四個模型，並在瀏覽器驗證模型外觀、比例、朝向、材質、骨架及動畫播放；在此之前 B01 不標記為已驗收。
+
+
+## 2026-12-14：首次 Pages 模型下載與打包驗證結果
+
+- GitHub Actions run：`49138339078`，整體部署成功；模型下載與驗證、Pages artifact 上傳、Pages deploy 六個主要步驟均成功。
+- 建置 log 實際回報四個模型均為 1 mesh、1 skin、7 animations：KnightCaptain 441,204 bytes、Archer 429,336 bytes、Priestess 417,972 bytes、King 442,936 bytes。
+- 已下載該次 `github-pages` artifact 並檢查內層 TAR，確認四個 GLB 都實際存在於各職業路徑；不是僅有遠端 URL 或僅通過 manifest 查詢。
+- GLB 內動畫片段實際名稱：Attack、Death、Hit、Idle、Run、Walk、Special（不同檔案排序可能不同）。弓箭手 Attack 約 1.767 秒，其餘職業約 0.9 秒；Death 約 1.367 秒、Hit 約 0.533 秒。
+- B01 素材下載與部署打包驗證已完成；仍需遊戲瀏覽器中的人物視覺、比例、面向與材質驗收，故不標記為已驗收。
