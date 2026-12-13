@@ -1,5 +1,5 @@
 const JOBS = new Set(["knight", "archer", "mage", "prince"]);
-const USERNAME_PATTERN = /^[a-z0-9_-]{3,24}$/;
+const USERNAME_PATTERN = /^[a-z0-9_]{3,24}$/;
 const CHARACTER_NAME_PATTERN = /^[\p{L}\p{N}_]{2,12}$/u;
 const MAX_SAVE_BYTES = 64 * 1024;
 
