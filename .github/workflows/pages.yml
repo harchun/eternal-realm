@@ -40,6 +40,7 @@ jobs:
           cp src/data/EconomyStorage.js "$RUNNER_TEMP/EconomyStorage.mjs"
           cp src/data/CampNPCDialogue.js "$RUNNER_TEMP/CampNPCDialogue.mjs"
           cp src/data/QuestSystem.js "$RUNNER_TEMP/QuestSystem.mjs"
+          cp src/network/AccountApi.js "$RUNNER_TEMP/AccountApi.mjs"
           cp src/data/ShopCrafting.js "$RUNNER_TEMP/ShopCrafting.mjs"
           cp src/data/GameSettings.js "$RUNNER_TEMP/GameSettings.mjs"
           cp src/audio/AudioSystem.js "$RUNNER_TEMP/AudioSystem.mjs"
@@ -48,6 +49,7 @@ jobs:
           cp src/data/WorldEventSystem.js "$RUNNER_TEMP/WorldEventSystem.mjs"
           cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
           cp src/data/PvPProtocol.js "$RUNNER_TEMP/PvPProtocol.mjs"
+          node --check "$RUNNER_TEMP/AccountApi.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -793,6 +795,7 @@ jobs:
           PY
           node --check game-inline-check.mjs
           rm game-inline-check.mjs
+          npm run test:client
       - name: Download and validate CC0 character models
         shell: bash
         run: |
