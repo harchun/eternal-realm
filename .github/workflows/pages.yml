@@ -23,78 +23,58 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          manifest="$RUNNER_TEMP/gobkit-free.json"
-          curl --fail --show-error --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 120 https://gobkit.com/api/free -o "$manifest"
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          import json, struct
 
-          # Resolve model URLs from the provider's live manifest; do not construct asset URLs.
-          python3 - "$manifest" <<'PY' > "$RUNNER_TEMP/character-assets.tsv"
-          import json, sys
-          data = json.load(open(sys.argv[1], encoding="utf-8"))
+          headers = {"User-Agent": "eternal-realm-game-build"}
+          def get_bytes(url):
+              request = Request(url, headers=headers)
+              with urlopen(request, timeout=120) as response:
+                  return response.read()
+
+          manifest = json.loads(get_bytes("https://gobkit.com/api/free"))
           wanted = {
               "KnightCaptain": "assets/characters/knight/knight.glb",
               "Archer": "assets/characters/archer/archer.glb",
               "Priestess": "assets/characters/mage/mage.glb",
               "King": "assets/characters/prince/prince.glb",
           }
-          found = {}
-          for pack in data.get("packs", []):
+          resolved = {}
+          for pack in manifest.get("packs", []):
               for model in pack.get("models", []):
                   name = model.get("name")
                   if name in wanted:
                       if "CC0 1.0" not in pack.get("license", ""):
-                          raise SystemExit(f"License check failed for {name}")
-                      if not model.get("rigged") or model.get("format") != "glb":
-                          raise SystemExit(f"Rig/format check failed for {name}")
-                      found[name] = (wanted[name], model["url"])
-          missing = set(wanted) - set(found)
+                          raise SystemExit(f"CC0 license check failed: {name}")
+                      if model.get("format") != "glb" or not model.get("rigged"):
+                          raise SystemExit(f"Rigged GLB check failed: {name}")
+                      resolved[name] = model["url"]
+
+          missing = set(wanted) - set(resolved)
           if missing:
-              raise SystemExit("Models missing from official manifest: " + ", ".join(sorted(missing)))
-          for name in wanted:
-              print(found[name][0] + "\t" + found[name][1])
-          PY
+              raise SystemExit("Official manifest missing: " + ", ".join(sorted(missing)))
 
-          while IFS=        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-\t' read -r target url; do
-            mkdir -p "$(dirname "$target")"
-            curl --fail --show-error --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 "$url" -o "$target"
-            echo "Downloaded $target ($(wc -c < "$target") bytes)"
-          done < "$RUNNER_TEMP/character-assets.tsv"
-
-          # Reject HTML error pages, truncated downloads, non-GLB files, or files without skins/animation clips.
-          python3 - <<'PY'
-          from pathlib import Path
-          import json, struct
-          files = [
-              Path("assets/characters/knight/knight.glb"),
-              Path("assets/characters/archer/archer.glb"),
-              Path("assets/characters/mage/mage.glb"),
-              Path("assets/characters/prince/prince.glb"),
-          ]
-          for path in files:
-              raw = path.read_bytes()
+          for name, relative_path in wanted.items():
+              url = resolved[name]
+              raw = get_bytes(url)
+              path = Path(relative_path)
+              path.parent.mkdir(parents=True, exist_ok=True)
               if len(raw) < 20 or raw[:4] != b"glTF":
-                  raise SystemExit(f"Invalid GLB signature: {path}")
+                  raise SystemExit(f"Invalid GLB signature: {name}")
               version, declared_length = struct.unpack_from("<II", raw, 4)
               if version != 2 or declared_length != len(raw):
-                  raise SystemExit(f"Invalid GLB v2 length/version: {path}")
+                  raise SystemExit(f"Invalid GLB v2 length/version: {name}")
               json_length, json_type = struct.unpack_from("<II", raw, 12)
               if json_type != 0x4E4F534A:
-                  raise SystemExit(f"Missing GLB JSON chunk: {path}")
-              document = json.loads(raw[20:20 + json_length].decode("utf-8").rstrip(" \x00"))
+                  raise SystemExit(f"Missing glTF JSON chunk: {name}")
+              document = json.loads(raw[20:20 + json_length].decode("utf-8").rstrip(" \\x00"))
               if not document.get("skins") or not document.get("animations"):
-                  raise SystemExit(f"Model is missing a skin or animation clips: {path}")
-              print(f"Validated {path}: {len(document.get('meshes', []))} meshes, {len(document['skins'])} skins, {len(document['animations'])} animation clips")
+                  raise SystemExit(f"Model missing skeleton or animations: {name}")
+              path.write_bytes(raw)
+              print(f"Validated {name}: {len(raw)} bytes, {len(document.get('meshes', []))} meshes, {len(document['skins'])} skins, {len(document['animations'])} animations")
           PY
-
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
