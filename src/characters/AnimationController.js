@@ -9,9 +9,9 @@ export class AnimationController {
     this.state = "idle";
   }
 
-  play(state) {
+  play(state, playbackDuration = 0) {
     if (!this.active || !state || this.state === state) return false;
-    const started = this.active.play(state);
+    const started = this.active.play(state, playbackDuration);
     if (started) this.state = state;
     return started;
   }
