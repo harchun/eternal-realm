@@ -583,6 +583,36 @@ const REGION_SPAWNS={
 };
 function spawnInitial(){for(const region of Object.values(REGION_SPAWNS)){for(const [x,z] of region.points)mobs.push(makeMob(region.type,x,z))}}
 spawnInitial();let boss=null;
+function spawnDungeonWave(){
+ if(!dungeonRun.active)return;
+ dungeonArena.visible=true;
+ const types=getDungeonSpawnTypes(dungeonRun),spots=[[16.5,25.2],[20.5,25.2],[18.5,27.8]];
+ types.forEach((type,index)=>{const spot=spots[index%spots.length];const mob=makeMob(type,spot[0],spot[1]);mob.dungeonMob=true;mobs.push(mob)});
+}
+function clearDungeonMobs(){
+ for(const mob of mobs){if(!mob.dungeonMob)continue;if(mob.alive){mob.alive=false;mob.dying=false;mob.g.visible=false}mob.respawn=0}
+ if(target?.dungeonMob)selectTarget(null);
+}
+function closeDungeonArena(position){
+ clearDungeonMobs();dungeonArena.visible=false;
+ player.position.set(Number(position?.x)||0,0,Number(position?.z)||0);
+ destination=null;attackCd=0;activeRegionId='';updateWorldLocation();updateHud();saveGame();
+}
+function enterDungeon(data){
+ const started=startDungeon(dungeonRun,data.dungeonId,lv,{x:player.position.x,z:player.position.z});
+ if(!started.ok){say(started.reason==='already_inside'?'目前已在副本內。':'進入副本失敗。');return}
+ dungeonRun=started.state;player.position.set(18.5,0,31.2);destination=null;target=null;dungeonArena.visible=true;spawnDungeonWave();activeRegionId='';updateWorldLocation();saveGame();updateHud();
+ say('進入晨曦遺跡。共 3 波魔物，擊敗全部敵人即可通關。');
+}
+function exitCurrentDungeon(){
+ const result=leaveDungeon(dungeonRun);if(!result.ok){say('目前不在副本內。');return}
+ dungeonRun=result.state;closeDungeonArena(result.returnPosition);say('已離開晨曦遺跡，未完成的副本進度已重置。');
+}
+function completeDungeon(result){
+ dungeonRun=result.state;const reward=result.reward;gold+=reward.gold;addExp(reward.exp);closeDungeonArena(dungeonRun.returnPosition);playSfx('quest');say('副本通關：'+reward.title+'。獲得 '+reward.gold+' 金幣、'+reward.exp+' 經驗。');
+}
+if(dungeonRun.active){player.position.set(18.5,0,31.2);dungeonArena.visible=true;spawnDungeonWave();}
+
 const projectiles=[],drops=[],effects=[];
 const floatingTexts=[];
 function floatText(position,label,color='#fff0b5',scale=1){
