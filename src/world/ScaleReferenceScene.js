@@ -123,7 +123,7 @@ export function buildScaleReferenceScene(THREE, scene) {
   ruler.add(baseMark);
   village.add(ruler);
 
-  // One deliberately placed reference tree, about 3.8 m tall.
+  // One deliberately placed reference tree, about 3.6 m tall.
   const tree = new THREE.Group();
   tree.name = 'scale-reference-tree';
   tree.position.set(5.9, 0, -3.1);
