@@ -33,6 +33,8 @@ jobs:
           cp src/data/MonsterAI.js "$RUNNER_TEMP/MonsterAI.mjs"
           cp src/data/AttributeProgression.js "$RUNNER_TEMP/AttributeProgression.mjs"
           cp src/data/InventoryStacks.js "$RUNNER_TEMP/InventoryStacks.mjs"
+          cp src/data/InventoryStacks.js "$RUNNER_TEMP/InventoryStacks.js"
+          printf '{"type":"module"}\n' > "$RUNNER_TEMP/package.json"
           cp src/data/EquipmentEnhancement.js "$RUNNER_TEMP/EquipmentEnhancement.mjs"
           cp src/data/EquipmentSystem.js "$RUNNER_TEMP/EquipmentSystem.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
