@@ -22,11 +22,17 @@
 - 動畫：Idle 循環；Walk 循環；Attack 單次播放。
 - 優化：控制骨骼數、材質數與貼圖尺寸；避免不必要的隱藏網格。
 
+## 目前資產現況（2026-12-14）
+
+- 四職業角色已配置 CC0 1.0 rigged GLB：騎士 KnightCaptain、弓箭手 Archer、法師 Priestess、王子 King。
+- 角色模型與三種怪物模型由 GitHub Pages workflow 在部署時從 Gobkit 官方 manifest 取得並檢查，再打包到 Pages artifact；GLB 二進位檔目前不直接提交到 Git repository。
+- 角色路徑：`assets/characters/knight/knight.glb`、`archer/archer.glb`、`mage/mage.glb`、`prince/prince.glb`。
+- 這些素材是輕量低多邊形卡通風格，不是 Meshy 原始概念圖的寫實外觀。
+- GLB 下載、結構、骨架與動畫片段已通過 CI；仍需在遊戲瀏覽器驗收人物比例、朝向、材質、貼地、動畫自然度及手機效能。
+
 ## 目前載入策略
 
-src/characters/CharacterAssetLoader.js 會嘗試載入對應 GLB。檔案不存在或載入失敗時，保留遊戲內的幾何替代模型，不會阻止遊戲啟動。
-
-目前尚未提供正式角色 GLB，因此畫面仍會使用 placeholder。匯入正式模型後，還需要逐一驗收比例、朝向、材質、骨架與動畫。
+`src/characters/CharacterAssetLoader.js` 由職業資料讀取同源 GLB 路徑；模型載入失敗時保留幾何替代模型，不會阻止遊戲啟動。正式模型包含 Idle、Walk／Run、Attack、Hit、Death、Special；載入器依職業 alias 對應動畫並建立 mixer。
 
 ## 2026-12-13 角色資產製作紀錄
 
@@ -120,3 +126,10 @@ Meshy 已生成的騎士模型目前受方案限制，無法免費匯出 GLB。�
 - 模型根節點含比例與座標旋轉，載入器會以世界包圍盒高度統一縮放至約 1.9 遊戲單位，並將包圍盒底部對齊玩家根節點。
 - 透過網格與材質資料製作了正面靜態預覽；動畫播放、第三人稱實際畫面與面向仍待瀏覽器驗收。
 - 本次正式模型選擇優先以免費可商用 CC0、已含骨架與動畫、可由 CI 穩定取得為基準。若未來需要更寫實的美術風格，可替換成符合授權且可實際打包的模型，不讓遊戲再次依賴無法匯出的付費生成檔。
+
+
+## 2026-12-14 B03／B04 程式驗證
+
+- 四職業成長統一由 `src/data/JobProgression.js` 計算，包含等級成長與裝備攻擊／防禦／生命加成。
+- 玩家平面移動由 `src/data/PlayerMovement.js` 處理，包含斜向正規化、搖桿死區及場景座標邊界。
+- GitHub Pages workflow 會對兩個純邏輯模組執行 Node.js regression tests；測試通過仍不取代遊戲內角色及觸控驗收。
