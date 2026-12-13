@@ -504,20 +504,30 @@ const npcBody=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,.95,8),mat(0x536
 const npcHead=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),mat(0xd8ad88));npcHead.position.y=1.34;npcHead.castShadow=true;campNPC.add(npcHead);
 const npcCape=new THREE.Mesh(new THREE.BoxGeometry(.58,.72,.08),mat(0x8a6339));npcCape.position.set(0,.72,-.2);campNPC.add(npcCape);
 const npcMarker=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xf2d17a}));npcMarker.position.y=1.85;campNPC.add(npcMarker);
+const dungeonArena=new THREE.Group();
+const dungeonFloor=new THREE.Mesh(new THREE.PlaneGeometry(8.4,12.2),mat(0x333d3b));
+dungeonFloor.rotation.x=-Math.PI/2;dungeonFloor.position.set(18.5,.025,27.5);dungeonFloor.receiveShadow=true;dungeonArena.add(dungeonFloor);
+const dungeonStone=mat(0x4d524b),dungeonTrim=mat(0x786543);
+function dungeonWall(x,y,z,w,h,d){const wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),dungeonStone);wall.position.set(x,y,z);wall.castShadow=true;wall.receiveShadow=true;dungeonArena.add(wall);return wall}
+dungeonWall(14.2,1.7,27.5,.55,3.4,12.4);dungeonWall(22.8,1.7,27.5,.55,3.4,12.4);dungeonWall(18.5,1.7,21.4,8.6,3.4,.55);dungeonWall(18.5,1.7,33.6,8.6,3.4,.55);
+for(const [x,z] of [[14.6,21.8],[22.4,21.8],[14.6,33.2],[22.4,33.2]]){const column=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,3.4,8),dungeonTrim);column.position.set(x,1.7,z);column.castShadow=true;dungeonArena.add(column)}
+for(let i=0;i<5;i++){const inlay=new THREE.Mesh(new THREE.BoxGeometry(.08,.018,1.2),dungeonTrim);inlay.position.set(15.7+i*1.4,.045,27.5);dungeonArena.add(inlay)}
+dungeonArena.visible=false;scene.add(dungeonArena);
 const worldPortals=[
  {id:'wolf_woods',name:'灰狼林地',level:4,x:-4.1,z:0.1,destX:0,destZ:-15.2},
  {id:'orc_grove',name:'獸人林地',level:5,x:0,z:4.7,destX:0,destZ:17.2},
- {id:'beast_lair',name:'森林巨獸巢穴',level:8,x:4.1,z:0.1,destX:0,destZ:-29.2}
+ {id:'beast_lair',name:'森林巨獸巢穴',level:8,x:4.1,z:0.1,destX:0,destZ:-29.2},
+ {id:'dawn_ruins',dungeonId:'dawn_ruins',kind:'dungeon',name:'晨曦遺跡（副本）',level:3,x:-4.7,z:4.9,destX:18.5,destZ:31.2}
 ];
 const portalGroups=[];
 for(const data of worldPortals){const gate=new THREE.Group();gate.position.set(data.x,0,data.z);gate.userData.portal=data;
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.68,.09,10,28),new THREE.MeshStandardMaterial({color:0x9bd8d3,emissive:0x347d8c,emissiveIntensity:.8,metalness:.45,roughness:.3}));ring.position.y=1.05;gate.add(ring);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.68,.09,10,28),new THREE.MeshStandardMaterial({color:data.kind==='dungeon'?0xe4bd73:0x9bd8d3,emissive:data.kind==='dungeon'?0x8b5a25:0x347d8c,emissiveIntensity:.8,metalness:.45,roughness:.3}));ring.position.y=1.05;gate.add(ring);
  const core=new THREE.Mesh(new THREE.CircleGeometry(.52,24),new THREE.MeshBasicMaterial({color:0x6dbdc5,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}));core.position.y=1.05;gate.add(core);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.65,.72,.16,16),new THREE.MeshStandardMaterial({color:0x74664b,metalness:.3,roughness:.7}));base.position.y=.08;gate.add(base);
  const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.12),new THREE.MeshBasicMaterial({color:0xf2d17a}));marker.position.y=2;gate.add(marker);
  scene.add(gate);portalGroups.push(gate);
 }
-function activateWorldPortal(gate){const data=gate.userData.portal;if(!data)return;if(player.position.distanceTo(gate.position)>5){say('靠近傳送門才能使用。');return}if(lv<data.level){say(data.name+'需要 Lv.'+data.level+'，目前等級不足。');return}player.position.set(data.destX,0,data.destZ);destination=null;attackCd=0;if(target)selectTarget(null);activeRegionId='';updateWorldLocation();say('已傳送至 '+data.name+'。');updateHud();}
+function activateWorldPortal(gate){const data=gate.userData.portal;if(!data)return;if(player.position.distanceTo(gate.position)>5){say('靠近傳送門才能使用。');return}if(lv<data.level){say(data.name+'需要 Lv.'+data.level+'，目前等級不足。');return}if(data.kind==='dungeon'){enterDungeon(data);return}player.position.set(data.destX,0,data.destZ);destination=null;attackCd=0;if(target)selectTarget(null);activeRegionId='';updateWorldLocation();say('已傳送至 '+data.name+'。');updateHud();}
 const npcInteractables=[campNPC,...portalGroups];
 function renderCampNPCDialogue(topic='main'){const dialogue=getCampDialogue(topic,{questDone,kills});$('#npcTitle').textContent=dialogue.title;$('#npcText').textContent=dialogue.text;const choices=$('#npcChoices');choices.replaceChildren();for(const choice of dialogue.choices){const button=document.createElement('button');button.type='button';button.textContent=choice.label;button.dataset.npcTopic=choice.id;button.onclick=()=>{if(choice.id==='close'){$('#npcDialog').style.display='none';return;}if(choice.id==='warehouse'){if(player.position.distanceTo(campNPC.position)>5){say('請靠近守衛隊長使用倉庫。');return;}$('#npcDialog').style.display='none';renderInventory();$('#inventoryPanel').style.display='flex';return;}renderCampNPCDialogue(choice.id);};choices.append(button);}$('#npcDialog').style.display='block';}
 function openCampNPC(){const near=player.position.distanceTo(campNPC.position);if(near>5){say('靠近守衛隊長後才能交談。');return;}renderCampNPCDialogue('main');}
