@@ -41,6 +41,7 @@ jobs:
           cp src/data/CampNPCDialogue.js "$RUNNER_TEMP/CampNPCDialogue.mjs"
           cp src/data/QuestSystem.js "$RUNNER_TEMP/QuestSystem.mjs"
           cp src/data/ShopCrafting.js "$RUNNER_TEMP/ShopCrafting.mjs"
+          cp src/data/GameSettings.js "$RUNNER_TEMP/GameSettings.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -90,6 +91,7 @@ jobs:
           node --check "$RUNNER_TEMP/CampNPCDialogue.mjs"
           node --check "$RUNNER_TEMP/QuestSystem.mjs"
           node --check "$RUNNER_TEMP/ShopCrafting.mjs"
+          node --check "$RUNNER_TEMP/GameSettings.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -142,6 +144,15 @@ jobs:
           assert.equal(getTrackedQuest(cycleTrackedQuest(progress, -1, day), day).id, "daily_hunt");
           assert.equal(createQuestProgress(nextTracked, day).trackedQuestId, "wolf_hunt", "selected tracker must persist");
 
+          JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const { normalizeGameSettings, DEFAULT_GAME_SETTINGS } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/GameSettings.mjs"));
+          assert.deepEqual(normalizeGameSettings(), { joystickSensitivity: 1, cameraZoom: 1, tapToMove: true });
+          assert.deepEqual(normalizeGameSettings({ joystickSensitivity: 2, cameraZoom: 0.3, tapToMove: false }), { joystickSensitivity: 1.5, cameraZoom: 0.8, tapToMove: false });
+          assert.deepEqual(normalizeGameSettings({ joystickSensitivity: "bad", cameraZoom: "bad", tapToMove: "false" }), { joystickSensitivity: 1, cameraZoom: 1, tapToMove: true });
+          assert.ok(Object.isFrozen(DEFAULT_GAME_SETTINGS), "default settings must remain immutable");
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
@@ -449,6 +460,14 @@ jobs:
               "id=\"questOpenBtn\"",
               "data-info-tab=\"map\"",
               "useSkill();renderInfoPanel('skill')",
+              "normalizeGameSettings(JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}'))",
+              "gameSettings.joystickSensitivity",
+              "gameSettings.cameraZoom",
+              "gameSettings.tapToMove",
+              "id=\"settingsPanel\"",
+              "id=\"controlsPanel\"",
+              "id=\"settingsOpenBtn\"",
+              "id=\"controlsOpenBtn\"",
 
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
