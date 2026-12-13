@@ -432,6 +432,14 @@ jobs:
               "function enhanceEquipment(slot)",
               "attemptEnhancement({gold,currentLevel:enhancements[slot],roll:Math.random()})",
               "inventory,equipment,attributes,enhancements",
+              "function renderMiniMap()",
+              "function updateDynamicHud()",
+              "id=\"mapMarkers\"",
+              "id=\"buffStatus\"",
+              "id=\"huntStatus\"",
+              "id=\"regionLevelStatus\"",
+              "id=\"sideQuestProgress\"",
+              "hudMapTimer>=.22",
 
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
