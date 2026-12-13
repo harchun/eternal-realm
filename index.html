@@ -298,6 +298,15 @@ const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camer
 scene.add(new THREE.HemisphereLight(0xe9f3ff,0x4c5d40,2));const sun=new THREE.DirectionalLight(0xffe5bd,2.2);sun.position.set(-9,17,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat(0x536b4b));ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
+// Subtle region ground treatments and a visible camp safety boundary.
+const regionGrounds=[
+ {z:-32,depth:26,color:0x344a43},
+ {z:-13.5,depth:11,color:0x52634b},
+ {z:0,depth:16,color:0x8a7950},
+ {z:26.5,depth:37,color:0x4b6540}
+];
+for(const region of regionGrounds){const patch=new THREE.Mesh(new THREE.PlaneGeometry(90,region.depth),new THREE.MeshBasicMaterial({color:region.color,transparent:true,opacity:.10,depthWrite:false}));patch.rotation.x=-Math.PI/2;patch.position.set(0,.018,region.z);scene.add(patch)}
+const campBoundary=new THREE.Mesh(new THREE.TorusGeometry(7,.075,6,80),new THREE.MeshBasicMaterial({color:0xe3c77f,transparent:true,opacity:.5}));campBoundary.rotation.x=Math.PI/2;campBoundary.position.set(0,.045,0);scene.add(campBoundary);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(5,76),mat(0x9a805a));road.rotation.x=-Math.PI/2;road.position.set(0,.012,2);scene.add(road);
 const pathEdge=mat(0x756144);for(let z=-32;z<38;z+=4){for(let x of [-2.8,2.8]){let stone=new THREE.Mesh(new THREE.BoxGeometry(.25,.08,1.2),pathEdge);stone.position.set(x,.02,z);scene.add(stone)}}
 function tree(x,z,s){let g=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.23*s,1.5*s,7),mat(0x59432e));tr.position.y=.75*s;g.add(tr);for(let i=0;i<3;i++){let c=new THREE.Mesh(new THREE.ConeGeometry((1-i*.16)*s,1.75*s,7),mat(i===0?0x244a32:0x315b3a));c.position.y=(1.65+i*.48)*s;c.castShadow=true;g.add(c)}g.position.set(x,0,z);scene.add(g)}
