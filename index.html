@@ -423,7 +423,7 @@ function enterWorld(){if(questDone&&!boss){boss=makeMob('boss',0,-25);mobs.push(
 function beginOpeningStory(){openingIndex=0;renderOpeningChapter();$('#classSelect').style.display='none';$('#openingStory').style.display='flex';}
 $('#storyNext').onclick=()=>{if(openingIndex<openingChapters.length-1){openingIndex++;renderOpeningChapter()}else enterWorld()};
 $('#storySkip').onclick=enterWorld;
-$('#classStart').onclick=()=>{const name=$('#characterName').value.trim();if(!/^[\p{L}\p{N}_]{2,12}$/u.test(name)){ $('#createHint').textContent='名稱格式不正確，請輸入 2–12 個中英文、數字或底線字元。';$('#characterName').focus();return;}characterName=name;localStorage.setItem('eternal_realm_alias',name);if(flowIntent==='new'){lv=1;exp=0;gold=0;potions=5;kills=0;questDone=false;inventory=[];equipment={weapon:null,armor:null,accessory:null};maxHp=stats.hp;maxMp=stats.mp;hp=maxHp;mp=maxMp;}beginOpeningStory();};
+$('#classStart').onclick=()=>{const name=$('#characterName').value.trim();if(!/^[\p{L}\p{N}_]{2,12}$/u.test(name)){ $('#createHint').textContent='名稱格式不正確，請輸入 2–12 個中英文、數字或底線字元。';$('#characterName').focus();return;}characterName=name;localStorage.setItem('eternal_realm_alias',name);if(flowIntent==='new'){lv=1;exp=0;gold=0;potions=5;kills=0;questDone=false;exploredRegions=[];inventory=[];equipment={weapon:null,armor:null,accessory:null};maxHp=stats.hp;maxMp=stats.mp;hp=maxHp;mp=maxMp;}beginOpeningStory();};
 
 const hasLocalSave=(()=>{try{return !!localStorage.getItem('eternal_realm_save')}catch(e){return false}})();
 $('#continueBtn').disabled=!hasLocalSave;
