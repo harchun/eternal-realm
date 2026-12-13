@@ -42,9 +42,11 @@ jobs:
           cp src/data/QuestSystem.js "$RUNNER_TEMP/QuestSystem.mjs"
           cp src/data/ShopCrafting.js "$RUNNER_TEMP/ShopCrafting.mjs"
           cp src/data/GameSettings.js "$RUNNER_TEMP/GameSettings.mjs"
+          cp src/audio/AudioSystem.js "$RUNNER_TEMP/AudioSystem.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
+          node --check "$RUNNER_TEMP/AudioSystem.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -460,15 +462,17 @@ jobs:
               "id=\"questOpenBtn\"",
               "data-info-tab=\"map\"",
               "useSkill();renderInfoPanel('skill')",
-              "function initAudio()",
-              "function startBackgroundMusic()",
-              "function playSfx(name)",
+              "import { AudioSystem } from './src/audio/AudioSystem.js'",
+              "const audioSystem=new AudioSystem()",
+              "audioSystem.configure(audioSettings)",
+              "function playSfx(name){audioSystem.play(name)}",
               "function syncAudioForm()",
               "id=\"masterVolumeSetting\"",
               "id=\"musicVolumeSetting\"",
               "id=\"effectsVolumeSetting\"",
               "id=\"audioMuteSetting\"",
               "localStorage.setItem('eternal_realm_audio'",
+              "audioSystem.unlock()",
               "playSfx('attack')",
               "playSfx('skill')",
               "normalizeGameSettings(JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}'))",
