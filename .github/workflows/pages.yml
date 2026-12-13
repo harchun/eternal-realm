@@ -33,6 +33,7 @@ jobs:
           cp src/data/MonsterAI.js "$RUNNER_TEMP/MonsterAI.mjs"
           cp src/data/AttributeProgression.js "$RUNNER_TEMP/AttributeProgression.mjs"
           cp src/data/InventoryStacks.js "$RUNNER_TEMP/InventoryStacks.mjs"
+          cp src/data/EquipmentEnhancement.js "$RUNNER_TEMP/EquipmentEnhancement.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -63,6 +64,24 @@ jobs:
           node --check "$RUNNER_TEMP/MonsterAI.mjs"
           node --check "$RUNNER_TEMP/AttributeProgression.mjs"
           node --check "$RUNNER_TEMP/InventoryStacks.mjs"
+          node --check "$RUNNER_TEMP/EquipmentEnhancement.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            normalizeEnhancements, getEnhancementCost,
+            calculateEnhancedStats, attemptEnhancement
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/EquipmentEnhancement.mjs"));
+          assert.deepEqual(normalizeEnhancements({ weapon: 9, armor: -2, accessory: "3.8" }), { weapon: 5, armor: 0, accessory: 3 });
+          assert.equal(getEnhancementCost(0), 100);
+          assert.equal(getEnhancementCost(2), 900);
+          assert.equal(getEnhancementCost(5), null);
+          assert.deepEqual(calculateEnhancedStats({ attack: 4, defense: 1, hp: 12 }, 3), { attack: 10, defense: 4, hp: 27 });
+          assert.deepEqual(attemptEnhancement({ gold: 100, currentLevel: 0, roll: 0.2 }), { success: true, reason: "success", gold: 0, level: 1, cost: 100 });
+          assert.deepEqual(attemptEnhancement({ gold: 100, currentLevel: 0, roll: 0.95 }), { success: false, reason: "failed", gold: 0, level: 0, cost: 100 });
+          assert.equal(attemptEnhancement({ gold: 99, currentLevel: 0 }).reason, "insufficient_gold");
+          assert.equal(attemptEnhancement({ gold: 9999, currentLevel: 5 }).reason, "max_level");
+          JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -232,6 +251,11 @@ jobs:
               "data-unequip",
               "inventory=addInventoryItem(inventory,id,1,ITEMS);equipment[slot]=null",
               "if(old)inventory=addInventoryItem(inventory,old,1,ITEMS)",
+              "normalizeEnhancements(saved.enhancements)",
+              "calculateEnhancedStats(it,enhancements[slot])",
+              "function enhanceEquipment(slot)",
+              "attemptEnhancement({gold,currentLevel:enhancements[slot],roll:Math.random()})",
+              "inventory,equipment,attributes,enhancements",
 
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
