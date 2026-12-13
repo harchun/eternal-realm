@@ -39,6 +39,7 @@ jobs:
           cp src/data/EquipmentSystem.js "$RUNNER_TEMP/EquipmentSystem.mjs"
           cp src/data/EconomyStorage.js "$RUNNER_TEMP/EconomyStorage.mjs"
           cp src/data/CampNPCDialogue.js "$RUNNER_TEMP/CampNPCDialogue.mjs"
+          cp src/data/QuestSystem.js "$RUNNER_TEMP/QuestSystem.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -86,6 +87,7 @@ jobs:
           node --check "$RUNNER_TEMP/EquipmentSystem.mjs"
           node --check "$RUNNER_TEMP/EconomyStorage.mjs"
           node --check "$RUNNER_TEMP/CampNPCDialogue.mjs"
+          node --check "$RUNNER_TEMP/QuestSystem.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -101,6 +103,32 @@ jobs:
           assert.match(monster.text, /巨獸之心/);
           assert.ok(getCampDialogue("main").choices.some((choice) => choice.id === "warehouse"));
           assert.equal(getCampDialogue("unknown").title, "守衛隊長・洛恩");
+          JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            SIDE_QUESTS, DAILY_QUEST, createQuestProgress, recordMonsterKill,
+            getNewlyCompletedQuests, claimQuestReward, localQuestDay
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/QuestSystem.mjs"));
+          const day = "2026-12-14";
+          let progress = createQuestProgress({}, day);
+          progress = recordMonsterKill(progress, "slime", day);
+          progress = recordMonsterKill(progress, "slime", day);
+          assert.equal(progress.side.slime_hunt, 2);
+          assert.equal(progress.daily.kills, 2);
+          progress = recordMonsterKill(progress, "slime", day);
+          assert.ok(getNewlyCompletedQuests(progress, day).some((quest) => quest.id === "slime_hunt"));
+          const claim = claimQuestReward(progress, "slime_hunt", day);
+          assert.equal(claim.ok, true);
+          assert.deepEqual(claim.reward, { gold: 45, exp: 55, title: "清理營地周邊" });
+          assert.equal(claimQuestReward(claim.progress, "slime_hunt", day).ok, false);
+          for (let i = 0; i < DAILY_QUEST.target - 3; i++) progress = recordMonsterKill(progress, "wolf", day);
+          assert.ok(getNewlyCompletedQuests(progress, day).some((quest) => quest.id === DAILY_QUEST.id));
+          assert.equal(createQuestProgress(progress, "2026-12-15").daily.kills, 0);
+          assert.equal(createQuestProgress(progress, "2026-12-15").side.slime_hunt, 3);
+          assert.equal(SIDE_QUESTS.length, 3);
+          assert.equal(localQuestDay(new Date(2026, 11, 14)), "2026-12-14");
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
