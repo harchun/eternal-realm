@@ -26,7 +26,7 @@ test("password validation and scrypt hash verification", async () => {
 
 test("account and character input normalization uses explicit allowlists", () => {
   assert.equal(normalizeUsername(" Player_01 "), "player_01");
-  assert.equal(normalizeUsername("Player-01"), "player-01");
+  assert.equal(normalizeUsername("Player-01"), null);
   assert.equal(normalizeUsername("x"), null);
   assert.equal(normalizeUsername("bad user"), null);
 
