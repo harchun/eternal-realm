@@ -51,9 +51,12 @@ export async function loadMonsterModel(type, target, fallbackGroup, onLoaded = (
       node.castShadow = true;
       node.receiveShadow = true;
       if (definition.tint && node.material) {
-        const material = node.material.clone();
-        material.color?.setHex(definition.tint);
-        node.material = material;
+        const tintMaterial = (material) => {
+          const copy = material.clone();
+          copy.color?.setHex(definition.tint);
+          return copy;
+        };
+        node.material = Array.isArray(node.material) ? node.material.map(tintMaterial) : tintMaterial(node.material);
       }
     });
 
@@ -63,6 +66,11 @@ export async function loadMonsterModel(type, target, fallbackGroup, onLoaded = (
     const scale = definition.height / Math.max(size.y, 0.001);
     model.scale.setScalar(scale);
     target.remove(fallbackGroup);
+    fallbackGroup.traverse((node) => {
+      node.geometry?.dispose();
+      const materials = Array.isArray(node.material) ? node.material : [node.material];
+      materials.filter(Boolean).forEach((material) => material.dispose());
+    });
     target.add(model);
 
     model.updateMatrixWorld(true);
