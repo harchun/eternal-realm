@@ -52,3 +52,17 @@ export function equipInventoryStack(equipment, inventory, index, itemDefinitions
     replacedId
   };
 }
+
+export function unequipEquipmentSlot(equipment, inventory, slot, itemDefinitions = {}) {
+  const current = normalizeEquipment(equipment, itemDefinitions);
+  if (!EQUIPMENT_SLOTS.includes(slot) || !current[slot]) {
+    return { unequipped: false, equipment: current, inventory: Array.isArray(inventory) ? inventory.map((entry) => ({ ...entry })) : [], unequippedId: null };
+  }
+  const id = current[slot];
+  return {
+    unequipped: true,
+    equipment: { ...current, [slot]: null },
+    inventory: addInventoryItem(inventory, id, 1, itemDefinitions),
+    unequippedId: id
+  };
+}
