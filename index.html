@@ -924,7 +924,7 @@ function tick(dt){if(paused||playerDead)return;hudMapTimer+=dt;hudStatusTimer+=d
        if(m.respawn<=0&&m.type!=='boss'&&!m.dungeonMob){
          m.alive=true;m.hp=m.maxHp;m.bar.fg.scale.x=1;m.bar.fg.position.x=0;m.g.visible=true;
          m.g.scale.setScalar(.12);m.g.position.set(m.baseX+(Math.random()-.5)*3,0,m.baseZ+(Math.random()-.5)*3);
-         m.aggro=false;m.aiState='patrol';m.patrolTimer=.4;m.dying=false;m.hitStun=0;m.hitAnimationLock=0;m.attackAnimationLock=0;
+         m.aggro=false;m.alertTimer=0;m.aiState='patrol';m.patrolTimer=.4;m.dying=false;m.hitStun=0;m.hitAnimationLock=0;m.attackAnimationLock=0;
          if(m.animation?.play('idle'))m.animationState='idle';
        }
      }
