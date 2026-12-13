@@ -505,10 +505,38 @@ function saveGame(){if(!gameStarted)return;try{localStorage.setItem('eternal_rea
 function gearStats(){const out=calculateEquipmentBonuses(equipment,ITEMS);for(const slot of ['weapon','armor','accessory']){const it=ITEMS[equipment[slot]];if(!it)continue;const enhanced=calculateEnhancedStats(it,enhancements[slot]);out.attack+=enhanced.attack-(Number(it.attack)||0);out.defense+=enhanced.defense-(Number(it.defense)||0);out.hp+=enhanced.hp-(Number(it.hp)||0)}const bonus=deriveAttributeBonuses(attributes);out.attack+=bonus.attack;out.defense+=bonus.defense;out.hp+=bonus.hp;out.mp+=bonus.mp;out.speed=bonus.speed;return out}
 function refreshDerived(){const g=gearStats(),oldHp=maxHp,oldMp=maxMp,derived=deriveJobProgression(stats,lv,g);maxHp=derived.maxHp;maxMp=derived.maxMp;hp=Math.min(maxHp,hp+(maxHp-oldHp));mp=Math.min(maxMp,mp+(maxMp-oldMp));}
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aafa4);scene.fog=new THREE.Fog(0x9aafa4,25,62);
+const scene=new THREE.Scene();const daySkyColor=new THREE.Color(0x9aafa4),nightSkyColor=new THREE.Color(0x111a32),dawnSkyColor=new THREE.Color(0x9c746b);scene.background=daySkyColor.clone();scene.fog=new THREE.Fog(daySkyColor.clone(),25,62);
 const renderer=new THREE.WebGLRenderer({canvas:$('#game'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,13,15);
-scene.add(new THREE.HemisphereLight(0xe9f3ff,0x4c5d40,2));const sun=new THREE.DirectionalLight(0xffe5bd,2.2);sun.position.set(-9,17,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const hemisphere=new THREE.HemisphereLight(0xe9f3ff,0x4c5d40,2);scene.add(hemisphere);const sun=new THREE.DirectionalLight(0xffe5bd,2.2);sun.position.set(-9,17,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const moonFill=new THREE.DirectionalLight(0x7188c4,0);moonFill.position.set(8,10,-8);scene.add(moonFill);
+const dayNightState={elapsed:0,cycleSeconds:600,phase:0.31,night:0};
+function smooth01(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+function updateDayNight(dt){
+  dayNightState.elapsed=(dayNightState.elapsed+dt)%dayNightState.cycleSeconds;
+  dayNightState.phase=(.31+dayNightState.elapsed/dayNightState.cycleSeconds)%1;
+  const angle=dayNightState.phase*Math.PI*2-Math.PI/2;
+  const daylight=Math.max(0,Math.sin(angle));
+  const dawn=1-smooth01(.04,.20,Math.abs(dayNightState.phase-.25));
+  const dusk=1-smooth01(.04,.20,Math.abs(dayNightState.phase-.75));
+  const twilight=Math.max(dawn,dusk),night=1-smooth01(.015,.28,daylight);
+  dayNightState.night=night;
+  hemisphere.intensity=.24+daylight*1.78;
+  hemisphere.color.setRGB(.30+daylight*.62,.38+daylight*.58,.68+daylight*.32);
+  hemisphere.groundColor.setRGB(.045+daylight*.25,.055+daylight*.27,.10+daylight*.16);
+  sun.intensity=.08+daylight*2.12;
+  sun.color.setRGB(1,.62+daylight*.27,.43+daylight*.48);
+  sun.position.set(-9+Math.cos(angle)*8,Math.max(2,4+daylight*19),10+Math.sin(angle)*8);
+  moonFill.intensity=.10+night*.22;
+  const sky=nightSkyColor.clone().lerp(daySkyColor,daylight).lerp(dawnSkyColor,twilight*.34);
+  scene.background.copy(sky);scene.fog.color.copy(sky);
+  scene.fog.near=night?18:25;scene.fog.far=night?48:62;
+  const villageLights=window.talkingIslandVillage;
+  if(villageLights?.outdoorLights)for(const fixture of villageLights.outdoorLights){
+    fixture.light.intensity=night*.95;fixture.bulb.emissiveIntensity=night*1.8;
+  }
+  if(villageLights?.windowMaterials)for(const material of villageLights.windowMaterials)material.emissiveIntensity=night*.72;
+}
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat(0x536b4b));ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
 // Subtle region ground treatments and a visible camp safety boundary.
@@ -1053,7 +1081,7 @@ function updateTownNpcInteractionHint(){
     hint.style.display='block';
   }else hint.style.display='none';
 }
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);updateTownNpcAnimations(dt);updateTownBuildingDoors(dt);updateVillagePedestrians(dt);updateTownNpcInteractionHint();if(gameStarted){worldEventSyncTimer+=dt;if(worldEventSyncTimer>=5){worldEventSyncTimer=0;syncWorldBossEvent()}}tick(dt);characterAnimations.update(dt);if(debugPanel){const moving=Math.hypot(stickX,stickZ)>.05;debugPanel.textContent=`遊戲：${gameStarted?'已開始':'尚未開始'} / ${paused?'暫停':'運行'}\n職業：${job}｜模型：${modelDiagnostic.split('\n')[0]}\n玩家座標：X ${player.position.x.toFixed(2)} / Y ${player.position.y.toFixed(2)} / Z ${player.position.z.toFixed(2)}\n搖桿：${stickX.toFixed(2)}, ${stickZ.toFixed(2)}${moving?'（有輸入）':''}\n移動目標：${destination?destination.x.toFixed(1)+', '+destination.z.toFixed(1):'無'}\n觸控：${lastPointerDiagnostic}`;}const cameraHeight=(activeInterior?7.2:12)*gameSettings.cameraZoom,cameraDepth=(activeInterior?8.2:14)*gameSettings.cameraZoom;camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+cameraHeight,player.position.z+cameraDepth),1-Math.pow(.001,dt));camera.lookAt(player.position.x,0,player.position.z);for(let f of floatingTexts){f.life-=dt;f.sprite.position.y+=dt*f.velocity;f.sprite.material.opacity=Math.max(0,f.life/f.maxLife);f.sprite.scale.multiplyScalar(1+dt*.12)}for(let i=floatingTexts.length-1;i>=0;i--)if(floatingTexts[i].life<=0){scene.remove(floatingTexts[i].sprite);floatingTexts[i].texture.dispose();floatingTexts[i].sprite.material.dispose();floatingTexts.splice(i,1)}for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*e.size);e.mesh.material.opacity=Math.max(0,e.life/e.max*.8)}for(let i=effects.length-1;i>=0;i--)if(effects[i].life<=0){scene.remove(effects[i].mesh);effects.splice(i,1)}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);updateDayNight(dt);updateTownNpcAnimations(dt);updateTownBuildingDoors(dt);updateVillagePedestrians(dt);updateTownNpcInteractionHint();if(gameStarted){worldEventSyncTimer+=dt;if(worldEventSyncTimer>=5){worldEventSyncTimer=0;syncWorldBossEvent()}}tick(dt);characterAnimations.update(dt);if(debugPanel){const moving=Math.hypot(stickX,stickZ)>.05;debugPanel.textContent=`遊戲：${gameStarted?'已開始':'尚未開始'} / ${paused?'暫停':'運行'}\n職業：${job}｜模型：${modelDiagnostic.split('\n')[0]}\n玩家座標：X ${player.position.x.toFixed(2)} / Y ${player.position.y.toFixed(2)} / Z ${player.position.z.toFixed(2)}\n搖桿：${stickX.toFixed(2)}, ${stickZ.toFixed(2)}${moving?'（有輸入）':''}\n移動目標：${destination?destination.x.toFixed(1)+', '+destination.z.toFixed(1):'無'}\n觸控：${lastPointerDiagnostic}`;}const cameraHeight=(activeInterior?7.2:12)*gameSettings.cameraZoom,cameraDepth=(activeInterior?8.2:14)*gameSettings.cameraZoom;camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+cameraHeight,player.position.z+cameraDepth),1-Math.pow(.001,dt));camera.lookAt(player.position.x,0,player.position.z);for(let f of floatingTexts){f.life-=dt;f.sprite.position.y+=dt*f.velocity;f.sprite.material.opacity=Math.max(0,f.life/f.maxLife);f.sprite.scale.multiplyScalar(1+dt*.12)}for(let i=floatingTexts.length-1;i>=0;i--)if(floatingTexts[i].life<=0){scene.remove(floatingTexts[i].sprite);floatingTexts[i].texture.dispose();floatingTexts[i].sprite.material.dispose();floatingTexts.splice(i,1)}for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*e.size);e.mesh.material.opacity=Math.max(0,e.life/e.max*.8)}for(let i=effects.length-1;i>=0;i--)if(effects[i].life<=0){scene.remove(effects[i].mesh);effects.splice(i,1)}renderer.render(scene,camera)}
 addEventListener('keydown',e=>{if(e.key==='F3'){document.body.classList.toggle('debug-mode');}});if(new URLSearchParams(location.search).has('debug'))document.body.classList.add('debug-mode');addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 addEventListener('pagehide',saveGame);addEventListener('beforeunload',saveGame);
 /* Entry gate: show the landscape prompt first; reveal the title menu only after confirmation. */
