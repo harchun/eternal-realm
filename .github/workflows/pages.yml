@@ -23,17 +23,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --check src/characters/CharacterAssetLoader.js
-          node --check src/characters/AnimationController.js
-          node --check src/data/CharacterCatalog.js
+          cp src/characters/CharacterAssetLoader.js "$RUNNER_TEMP/CharacterAssetLoader.mjs"
+          cp src/characters/AnimationController.js "$RUNNER_TEMP/AnimationController.mjs"
+          cp src/data/CharacterCatalog.js "$RUNNER_TEMP/CharacterCatalog.mjs"
+          node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
+          node --check "$RUNNER_TEMP/AnimationController.mjs"
+          node --check "$RUNNER_TEMP/CharacterCatalog.mjs"
           python3 - <<'PY'
           from pathlib import Path
-          import re
           html = Path("index.html").read_text(encoding="utf-8")
-          match = re.search(r'<script\\s+type=["\\']module["\\']\\s*>(.*?)</script>', html, re.I | re.S)
-          if not match:
+          tag = '<script type="module">'
+          start = html.find(tag)
+          if start < 0:
               raise SystemExit("Could not find the game's inline module script")
-          Path("game-inline-check.mjs").write_text(match.group(1), encoding="utf-8")
+          start += len(tag)
+          end = html.find("</script>", start)
+          if end < 0:
+              raise SystemExit("Inline module script is not closed")
+          Path("game-inline-check.mjs").write_text(html[start:end], encoding="utf-8")
           PY
           node --check game-inline-check.mjs
           rm game-inline-check.mjs
