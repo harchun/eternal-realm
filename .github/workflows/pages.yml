@@ -31,6 +31,7 @@ jobs:
           cp src/data/PlayerMovement.js "$RUNNER_TEMP/PlayerMovement.mjs"
           cp src/data/CombatMath.js "$RUNNER_TEMP/CombatMath.mjs"
           cp src/data/MonsterAI.js "$RUNNER_TEMP/MonsterAI.mjs"
+          cp src/data/AttributeProgression.js "$RUNNER_TEMP/AttributeProgression.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -59,6 +60,7 @@ jobs:
           node --check "$RUNNER_TEMP/PlayerMovement.mjs"
           node --check "$RUNNER_TEMP/CombatMath.mjs"
           node --check "$RUNNER_TEMP/MonsterAI.mjs"
+          node --check "$RUNNER_TEMP/AttributeProgression.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -130,6 +132,26 @@ jobs:
           assert.deepEqual(applyExperience(1, 0, 250), { level: 2, experience: 150, levelsGained: 1 });
           assert.deepEqual(applyExperience(10, 950, 1050), { level: 11, experience: 1000, levelsGained: 1 });
           JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            normalizeAttributes, availableAttributePoints,
+            allocateAttributePoint, deriveAttributeBonuses
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/AttributeProgression.mjs"));
+          const empty = normalizeAttributes({ strength: -2, vitality: "2.8", intelligence: "bad" });
+          assert.deepEqual(empty, { strength: 0, vitality: 2, intelligence: 0, agility: 0 });
+          assert.equal(availableAttributePoints(1, empty), 0);
+          assert.equal(availableAttributePoints(5, empty), 2);
+          const first = allocateAttributePoint(5, empty, "strength");
+          assert.equal(first.allocated, true);
+          assert.equal(first.points, 1);
+          assert.equal(first.attributes.strength, 1);
+          const full = allocateAttributePoint(2, first.attributes, "vitality");
+          assert.equal(full.allocated, false, "cannot spend more points than earned");
+          const bonuses = deriveAttributeBonuses({ strength: 2, vitality: 3, intelligence: 1, agility: 4 });
+          assert.deepEqual(bonuses, { hp: 36, mp: 10, attack: 4, defense: 3, speed: 0.32 });
+          JS
           python3 - <<'PY'
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
@@ -154,6 +176,14 @@ jobs:
               "animationState=playerDead?'death':'idle';if(playerDead)characterAnimations.play('death')",
               "const restoredStats=deriveJobProgression(stats,lv,gearStats());maxHp=restoredStats.maxHp;maxMp=restoredStats.maxMp",
               "stats.damage+(lv-1)*stats.damageGrowth+g.attack",
+              "normalizeAttributes(saved.attributes)",
+              "availableAttributePoints(lv,attributes)",
+              "allocateAttributePoint(lv,attributes,key)",
+              "deriveAttributeBonuses(attributes)",
+              "stepPlanarPosition(player.position,movement,dt,stats.speed+gearStats().speed)",
+              "能力點數 +'+levelsGained",
+              'id="attributePanel"',
+
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
           if missing_wiring:
