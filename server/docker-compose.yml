@@ -1,0 +1,24 @@
+services:
+  eternal-realm-api:
+    build: .
+    container_name: eternal-realm-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      DATABASE_PATH: /data/game.sqlite
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://harchun.github.io}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    ports:
+      - "8080:8080"
+    volumes:
+      - eternal_realm_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  eternal_realm_data:
