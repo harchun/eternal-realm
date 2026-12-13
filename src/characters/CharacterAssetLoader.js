@@ -59,13 +59,16 @@ export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => 
           model,
           mixer,
           actions,
-          play(state) {
+          play(state, playbackDuration = 0) {
             const next = actions[state];
             if (!next) return false;
             Object.values(actions).forEach((action) => {
-              if (action !== next && action.isRunning()) action.fadeOut(0.12);
+              if (action !== next) action.fadeOut(0.12);
             });
-            next.reset().fadeIn(0.12).play();
+            next.reset();
+            const clipDuration = next.getClip()?.duration ?? 0;
+            next.timeScale = playbackDuration > 0 && clipDuration > 0 ? clipDuration / playbackDuration : 1;
+            next.fadeIn(0.12).play();
             return true;
           },
           duration(state) { return actions[state]?.getClip()?.duration ?? 0; },
