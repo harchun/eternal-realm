@@ -47,6 +47,24 @@ export function addInventoryItem(inventory, id, quantity = 1, itemDefinitions, m
   return result;
 }
 
+export const MAX_INVENTORY_SLOTS = 60;
+
+export function tryAddInventoryItem(inventory, id, quantity = 1, itemDefinitions, options = {}) {
+  const maxSlots = Math.max(1, Math.floor(Number(options.maxSlots) || MAX_INVENTORY_SLOTS));
+  const maxStack = Math.max(1, Math.floor(Number(options.maxStackSize) || DEFAULT_MAX_STACK));
+  const current = normalizeInventory(inventory, itemDefinitions, maxStack);
+  if (!isValidItem(itemDefinitions, id)) return { ok: false, reason: "invalid_item", inventory: current, added: 0 };
+  const amount = safeQuantity(quantity, Number.MAX_SAFE_INTEGER);
+  if (!amount) return { ok: false, reason: "invalid_quantity", inventory: current, added: 0 };
+  const stackCapacity = current.reduce((total, stack) => stack.id === id ? total + Math.max(0, maxStack - stack.quantity) : total, 0);
+  const remaining = Math.max(0, amount - stackCapacity);
+  const slotsNeeded = Math.ceil(remaining / maxStack);
+  if (slotsNeeded > Math.max(0, maxSlots - current.length)) {
+    return { ok: false, reason: "inventory_full", inventory: current, added: 0 };
+  }
+  return { ok: true, reason: "added", inventory: addInventoryItem(current, id, amount, itemDefinitions, maxStack), added: amount };
+}
+
 export function consumeInventoryItem(inventory, index, quantity = 1, maxStackSize = DEFAULT_MAX_STACK) {
   const result = Array.isArray(inventory)
     ? inventory.map((stack) => ({ id: stack.id, quantity: safeQuantity(stack.quantity, maxStackSize) }))

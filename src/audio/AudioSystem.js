@@ -11,6 +11,7 @@ const SOUND_PRESETS = Object.freeze({
   skill: Object.freeze({ frequency: 330, endFrequency: 660, duration: 0.24, type: "sine", volume: 0.5 }),
   hit: Object.freeze({ frequency: 145, endFrequency: 72, duration: 0.09, type: "square", volume: 0.27 }),
   pickup: Object.freeze({ frequency: 660, endFrequency: 990, duration: 0.14, type: "sine", volume: 0.42 }),
+  equipment_pickup: Object.freeze({ frequency: 740, endFrequency: 1480, duration: 0.28, type: "sine", volume: 0.48 }),
   heal: Object.freeze({ frequency: 440, endFrequency: 740, duration: 0.22, type: "sine", volume: 0.38 }),
   death: Object.freeze({ frequency: 190, endFrequency: 55, duration: 0.46, type: "triangle", volume: 0.45 }),
   quest: Object.freeze({ frequency: 587, endFrequency: 880, duration: 0.26, type: "sine", volume: 0.48 }),
