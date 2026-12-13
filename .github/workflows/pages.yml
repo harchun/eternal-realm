@@ -25,9 +25,11 @@ jobs:
           set -euo pipefail
           cp src/characters/CharacterAssetLoader.js "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           cp src/characters/AnimationController.js "$RUNNER_TEMP/AnimationController.mjs"
+          cp src/characters/MonsterAssetLoader.js "$RUNNER_TEMP/MonsterAssetLoader.mjs"
           cp src/data/CharacterCatalog.js "$RUNNER_TEMP/CharacterCatalog.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
+          node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
