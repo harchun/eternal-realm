@@ -81,8 +81,8 @@ test("browser account adapter validates server responses and encodes character i
 
   storage.setItem("eternal_realm_api_token", "signed-token");
   await api.renameCharacter("id/with slash", "新名字");
-  assert.equal(calls[0].url, "https://api.example.test/api/v1/characters/id%2Fwith%20slash");
-  assert.equal(calls[0].options.headers.Authorization, "Bearer signed-token");
+  assert.equal(calls[1].url, "https://api.example.test/api/v1/characters/id%2Fwith%20slash");
+  assert.equal(calls[1].options.headers.Authorization, "Bearer signed-token");
 });
 
 test("browser account adapter reports unavailable or failed services and clears token after logout failure", async () => {
