@@ -149,6 +149,68 @@
  #log{bottom:55px}
 }
 
+
+/* Screenshot-driven hard overrides: keep top actions and quest in separate rows */
+@media (orientation:landscape){
+ #topActions{
+   position:absolute!important;top:6px!important;right:10px!important;left:auto!important;
+   display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+   gap:6px!important;z-index:8!important;
+ }
+ #topActions button{
+   width:34px!important;height:34px!important;min-width:34px!important;
+   padding:0!important;flex:0 0 34px!important;font-size:14px!important;
+ }
+ #quest{
+   position:absolute!important;top:52px!important;right:10px!important;left:auto!important;
+   width:clamp(175px,18vw,215px)!important;max-width:calc(100vw - 24px)!important;
+   box-sizing:border-box!important;z-index:5!important;
+ }
+ #miniMap{
+   top:clamp(170px,29vh,195px)!important;right:10px!important;z-index:4!important;
+ }
+ #sideInfo{
+   top:clamp(205px,34vh,235px)!important;left:10px!important;z-index:2!important;
+ }
+ #bottom{
+   position:absolute!important;right:12px!important;left:auto!important;bottom:10px!important;
+   display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+   align-items:center!important;justify-content:flex-end!important;gap:7px!important;
+   width:auto!important;max-width:calc(100vw - 150px)!important;
+ }
+ #bottom button{
+   box-sizing:border-box!important;display:flex!important;align-items:center!important;
+   justify-content:center!important;flex:0 0 62px!important;width:62px!important;
+   min-width:62px!important;height:54px!important;padding:4px!important;
+   white-space:nowrap!important;word-break:keep-all!important;overflow:hidden!important;
+   text-align:center!important;line-height:1!important;font-size:12px!important;
+ }
+ #bottom #attack{
+   flex-basis:78px!important;width:78px!important;min-width:78px!important;
+   height:58px!important;font-size:19px!important;gap:4px!important;
+ }
+ #bottom #skill{
+   flex-basis:68px!important;width:68px!important;min-width:68px!important;
+   height:58px!important;font-size:16px!important;flex-direction:column!important;gap:2px!important;
+ }
+ #bottom #skill small{font-size:9px!important;white-space:nowrap!important}
+ #bottom #potion{flex-basis:66px!important;width:66px!important;min-width:66px!important}
+ #bottom #inventoryBtn,#bottom #pauseBtn{flex-basis:58px!important;width:58px!important;min-width:58px!important}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #topActions{top:5px!important}
+ #topActions button{width:30px!important;height:30px!important;min-width:30px!important;flex-basis:30px!important}
+ #quest{top:44px!important}
+ #miniMap{top:150px!important}
+ #sideInfo{top:185px!important}
+ #bottom{gap:5px!important;bottom:8px!important}
+ #bottom button{height:46px!important;flex-basis:54px!important;width:54px!important;min-width:54px!important;font-size:11px!important}
+ #bottom #attack{height:50px!important;flex-basis:70px!important;width:70px!important;min-width:70px!important;font-size:17px!important}
+ #bottom #skill{height:50px!important;flex-basis:60px!important;width:60px!important;min-width:60px!important}
+ #bottom #potion{flex-basis:58px!important;width:58px!important;min-width:58px!important}
+ #bottom #inventoryBtn,#bottom #pauseBtn{flex-basis:50px!important;width:50px!important;min-width:50px!important}
+}
+
 </style>
 </head>
 <body>
