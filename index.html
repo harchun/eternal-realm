@@ -211,6 +211,13 @@
  #bottom #inventoryBtn,#bottom #pauseBtn{flex-basis:50px!important;width:50px!important;min-width:50px!important}
 }
 
+
+#levelUpToast{position:fixed;left:50%;top:34%;z-index:19;width:min(340px,88vw);padding:15px 20px;text-align:center;border:1px solid #e2c276;border-radius:10px;background:linear-gradient(145deg,#29382bfa,#101b17f5);box-shadow:0 14px 55px #000b,inset 0 0 22px #e2c2761a;opacity:0;visibility:hidden;transform:translate(-50%,-12px) scale(.96);transition:opacity .22s ease,transform .22s ease,visibility .22s ease;pointer-events:none}
+#levelUpToast.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
+#levelUpToast .levelKicker{display:block;color:#dfbf70;font-size:10px;letter-spacing:4px;font-weight:900}
+#levelUpToast strong{display:block;margin:5px 0;color:#fff0bd;font-family:Georgia,serif;font-size:32px;letter-spacing:2px;text-shadow:0 2px 14px #d5a84b66}
+#levelUpToast small{display:block;color:#d9cfb3;font-size:12px;line-height:1.6}
+@media(max-height:430px){#levelUpToast{top:31%;padding:10px 16px}#levelUpToast strong{font-size:25px}}
 </style>
 </head>
 <body>
@@ -250,6 +257,11 @@
 <div id="pause"><div class="panelbox"><h2>冒險暫停</h2><p class="muted">進度會保存在這台裝置的瀏覽器。</p><button id="resume">繼續遊戲</button><button id="restart">重新開始</button></div></div>
 <div id="inventoryPanel"><div id="inventoryCard"><div id="inventoryHead"><h2>角色與背包</h2><button id="closeInventory">關閉</button></div><div class="muted" id="characterSummary" style="margin-top:8px"></div><div id="equipmentSlots"></div><h3 style="color:#f2d79f;margin:18px 0 6px">背包物品</h3><div class="muted">裝備會直接影響攻擊、防禦與生命上限。</div><div id="inventoryGrid"></div></div></div>
 <div id="npcDialog" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;width:min(360px,calc(100vw - 32px));padding:20px;background:linear-gradient(145deg,#1b3029,#101b18);border:1px solid #c3a365;border-radius:12px;box-shadow:0 18px 70px #000c;color:#f2e4c4"><div style="font-size:10px;letter-spacing:3px;color:#d8b66c">晨曦營地 · NPC</div><h2 id="npcTitle" style="margin:9px 0;color:#f2d79f">守衛隊長・洛恩</h2><p id="npcText" style="font-size:13px;line-height:1.8;color:#d4d0c3">冒險者，營地以南是史萊姆出沒的地方。</p><button id="npcClose" style="width:100%">離開</button></div>
+<div id="levelUpToast" role="status" aria-live="polite">
+ <span class="levelKicker">LEVEL UP</span>
+ <strong id="levelUpTitle">Lv. 2</strong>
+ <small id="levelUpBenefits">HP +12 · MP +3 · 攻擊 +2.2</small>
+</div>
 <div id="hud">
 <div id="landscapeTop"><div id="characterRibbon">ETERNAL REALM　·　黎明之境</div></div>
 <div id="topActions"><button aria-label="商店">♙</button><button aria-label="技能">✧</button><button aria-label="任務">☷</button><button id="menuPause" aria-label="選單">☰</button></div>
@@ -413,7 +425,9 @@ function getWorldRegion(position){return WORLD_REGIONS.find(r=>position.z>=r.min
 function updateWorldLocation(){const region=getWorldRegion(player.position);if(region.id!==activeRegionId){activeRegionId=region.id;$('#characterRibbon').textContent='ETERNAL REALM　·　'+region.name;say('目前區域：'+region.name+'（建議等級 '+region.level+'）');if(gameStarted&&!exploredRegions.includes(region.id)){exploredRegions.push(region.id);gold+=20;addExp(30);say('探索發現：'+region.name+'，獲得 20 金幣與 30 經驗。')}}const dot=$('#playerMapDot');dot.style.left=Math.max(3,Math.min(97,(player.position.x+45)/90*100))+'%';dot.style.top=Math.max(3,Math.min(97,(player.position.z+45)/90*100))+'%';}
 function updateHud(){updateWorldLocation();saveGame(); $('#className').textContent=stats.name;$('#lv').textContent=lv;$('#hpv').textContent=Math.ceil(hp);$('#hpmax').textContent=maxHp;$('#hp').style.width=Math.max(0,hp/maxHp*100)+'%';$('#mpv').textContent=Math.ceil(mp);$('#mpmax').textContent=maxMp;$('#mp').style.width=Math.max(0,mp/maxMp*100)+'%';$('#exp').textContent=exp;$('#expmax').textContent=lv*100;$('#xp').style.width=exp/(lv*100)*100+'%';$('#gold').textContent=gold;$('#potions').textContent=potions;$('#kills').textContent=kills;$('#skill').innerHTML='✦ '+(stats.skill||'技能')+' <small id="skillCd">'+(skillCd>0?Math.ceil(skillCd)+'s':'')+'</small>';$('#potion').disabled=potions<=0||hp>=maxHp;$('#attack').disabled=playerDead;$('#skill').disabled=skillCd>0||mp<stats.skillCost;$('#target').style.display=target&&target.alive?'block':'none';if(target&&target.alive){$('#targetName').textContent=target.name;$('#targetHp').textContent=Math.ceil(target.hp)+' / '+target.maxHp;$('#targetBar').style.width=target.hp/target.maxHp*100+'%'}$('#questText').textContent=questDone?'試煉完成！前往森林深處挑戰巨獸':'擊敗森林魔物';$('#questReward').textContent=questDone?'已獲得試煉獎勵':'獎勵：經驗 100、金幣 100'}
 function selectTarget(m){if(m&&!canTargetMonster(m.type,questDone)){say('巨獸封印尚未解除。');return}target=m;destination=null;updateHud();if(m)say('鎖定目標：'+m.name)}
-function addExp(n){floatText(player.position.clone().add(new THREE.Vector3(0,1.4,0)),'+'+n+' EXP','#8fe6ff',.78);const result=applyExperience(lv,exp,n);exp=result.experience;if(result.levelsGained>0){lv=result.level;refreshDerived();hp=maxHp;mp=maxMp;say('等級提升！目前 Lv.'+lv)}}
+let levelUpToastTimer=null;
+function showLevelUpToast(levelsGained){$('#levelUpTitle').textContent='Lv. '+lv;$('#levelUpBenefits').textContent='HP +'+(stats.hpGrowth*levelsGained)+'　MP +'+(stats.mpGrowth*levelsGained)+'　攻擊 +'+(stats.damageGrowth*levelsGained).toFixed(1);const toast=$('#levelUpToast');toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');if(levelUpToastTimer!==null)clearTimeout(levelUpToastTimer);levelUpToastTimer=setTimeout(()=>{toast.classList.remove('show');levelUpToastTimer=null},2600)}
+function addExp(n){floatText(player.position.clone().add(new THREE.Vector3(0,1.4,0)),'+'+n+' EXP','#8fe6ff',.78);const result=applyExperience(lv,exp,n);exp=result.experience;if(result.levelsGained>0){lv=result.level;refreshDerived();hp=maxHp;mp=maxMp;showLevelUpToast(result.levelsGained);say('等級提升！目前 Lv.'+lv)}}
 function killMob(m){if(!m.alive)return;m.alive=false;m.dying=true;m.attackAnimationLock=0;m.hitAnimationLock=0;m.deathTimer=m.animation?.duration('death')||.62;m.respawn=m.type==='boss'?0:9.62;m.attackWindup=0;if(m.animation?.play('death'))m.animationState='death';if(target===m)selectTarget(null);kills++;let reward=m.type==='boss'?180:m.type==='orc'?24:m.type==='wolf'?16:10;gold+=reward;floatText(m.g.position.clone().add(new THREE.Vector3(0,1.25,0)),'+'+reward+' G','#ffd66b',.82);
  const loot=m.type==='boss'?'courageRing':m.type==='orc'?'ironArmor':m.type==='wolf'?'leatherArmor':(Math.random()<.16?(job==='archer'?'hunterBow':job==='mage'?'noviceStaff':'rustySword'):null);if(loot){inventory.push(loot);say('獲得物品：'+ITEMS[loot].name);}addExp(m.type==='boss'?180:m.type==='orc'?45:m.type==='wolf'?28:22);let coin=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.055,14),mat(0xe5b94d,.35));coin.position.copy(m.g.position);coin.position.y=.12;scene.add(coin);drops.push({mesh:coin,life:20,value:reward});burst(m.g.position.clone().add(new THREE.Vector3(0,.5,0)),0xffd27a,1.5);
  if(!questDone&&kills>=5){questDone=true;gold+=100;addExp(100);say('新手試煉完成！獲得 100 金幣與 100 經驗。');if(!boss){boss=makeMob('boss',0,-25);mobs.push(boss)}}else say(m.name+' 被擊敗，獲得 '+reward+' 金幣。');updateHud()}
