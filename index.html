@@ -218,6 +218,15 @@
 #levelUpToast strong{display:block;margin:5px 0;color:#fff0bd;font-family:Georgia,serif;font-size:32px;letter-spacing:2px;text-shadow:0 2px 14px #d5a84b66}
 #levelUpToast small{display:block;color:#d9cfb3;font-size:12px;line-height:1.6}
 @media(max-height:430px){#levelUpToast{top:31%;padding:10px 16px}#levelUpToast strong{font-size:25px}}
+
+/* Mobile portrait fallback: do not place a full-screen input-blocking rotation overlay over the game. */
+@media (orientation:portrait) and (max-width:900px){
+  #portraitNotice{display:none!important;pointer-events:none!important}
+  #stick{display:block!important;z-index:15;left:12px;bottom:max(14px,env(safe-area-inset-bottom));width:112px;height:112px;touch-action:none}
+  #knob{left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px}
+  #bottom{z-index:16;right:10px;left:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+  #bottom button{min-width:58px;min-height:48px;padding:8px}
+}
 </style>
 </head>
 <body>
