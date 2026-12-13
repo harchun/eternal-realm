@@ -270,6 +270,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
 import { loadCharacterModel } from './src/characters/CharacterAssetLoader.js';
 import { AnimationController } from './src/characters/AnimationController.js';
+import { loadMonsterModel } from './src/characters/MonsterAssetLoader.js';
 const $=s=>document.querySelector(s),say=t=>$('#log').textContent=t;
 const JOBS={
  knight:{name:'騎士',hp:150,mp:45,hpGrowth:12,mpGrowth:3,damage:24,damageGrowth:2.2,range:2.35,speed:4,interval:.62,skill:'盾陣',skillCost:12,skillDesc:'恢復生命並短暫減傷',color:0x627d8c},
@@ -349,12 +350,32 @@ function buildPlayer(){modelDiagnostic=`載入中：${job}`;while(player.childre
 document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('selected',b.dataset.job===job));
 buildPlayer();
 function makeBar(color=0x6cdb70){let g=new THREE.Group(),bg=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.1),new THREE.MeshBasicMaterial({color:0x321f1f})),fg=new THREE.Mesh(new THREE.PlaneGeometry(1,.065),new THREE.MeshBasicMaterial({color}));bg.position.y=1.22;fg.position.set(0,1.23,.01);g.add(bg,fg);return{group:g,fg}}
-function makeMob(type,x,z){let g=new THREE.Group(),color=type==='wolf'?0x858d8d:type==='orc'?0x6c9b55:type==='boss'?0x548fca:0x70b66c,body=new THREE.Mesh(type==='boss'?new THREE.SphereGeometry(.9,16,12):new THREE.SphereGeometry(type==='orc'?.58:.52,14,10),mat(color));body.scale.y=type==='wolf'?.62:.76;body.position.y=type==='orc'?.58:.42;body.castShadow=true;g.add(body);
- for(let ex of [-.17,.17]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),new THREE.MeshBasicMaterial({color:0x172016}));eye.position.set(ex,type==='orc'?.72:.5,.43);g.add(eye)}
- if(type==='orc'){let a=box(g,.15,.55,.15,0x6c9b55,.55,-.48);box(g,.15,.55,.15,0x6c9b55,.55,.48)}
- let bar=makeBar(type==='boss'?0xe55e4f:0x6cdb70);g.add(bar.group);g.position.set(x,0,z);scene.add(g);
- let base=type==='boss'?180:type==='orc'?75:type==='wolf'?48:38;
- return{g,type,name:type==='boss'?'森林巨獸':type==='orc'?'森林獸人':type==='wolf'?'灰狼':'森林史萊姆',hp:base,maxHp:base,damage:type==='boss'?15:type==='orc'?9:type==='wolf'?7:5,range:type==='boss'?2.3:1.6,speed:type==='boss'?1.25:type==='orc'?1.6:type==='wolf'?2.4:1.15,alive:true,respawn:0,phase:Math.random()*6,attack:0,bar,baseX:x,baseZ:z,aggro:false,aiState:'patrol',patrolAngle:Math.random()*Math.PI*2,patrolTimer:.5+Math.random()*2,hitFlash:0,hitStun:0,attackWindup:0,dying:false,deathTimer:0,respawnDelay:9};
+function makeMob(type,x,z){
+ const g=new THREE.Group(),placeholder=new THREE.Group();
+ const color=type==='wolf'?0x858d8d:type==='orc'?0x6c9b55:type==='boss'?0x548fca:0x70b66c;
+ const body=new THREE.Mesh(type==='boss'?new THREE.SphereGeometry(.9,16,12):new THREE.SphereGeometry(type==='orc'?.58:.52,14,10),mat(color));
+ body.scale.y=type==='wolf'?.62:.76;body.position.y=type==='orc'?.58:.42;body.castShadow=true;placeholder.add(body);
+ for(const ex of [-.17,.17]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),new THREE.MeshBasicMaterial({color:0x172016}));eye.position.set(ex,type==='orc'?.72:.5,.43);placeholder.add(eye)}
+ if(type==='orc'){box(placeholder,.15,.55,.15,0x6c9b55,.55,-.48);box(placeholder,.15,.55,.15,0x6c9b55,.55,.48)}
+ g.add(placeholder);
+ const bar=makeBar(type==='boss'?0xe55e4f:0x6cdb70);
+ bar.group.position.y=type==='boss'?1.22:type==='orc'?.5:0;
+ g.add(bar.group);g.position.set(x,0,z);scene.add(g);
+ const base=type==='boss'?180:type==='orc'?75:type==='wolf'?48:38;
+ const mob={g,type,name:type==='boss'?'森林巨獸':type==='orc'?'森林獸人':type==='wolf'?'灰狼':'森林史萊姆',
+  hp:base,maxHp:base,damage:type==='boss'?15:type==='orc'?9:type==='wolf'?7:5,
+  range:type==='boss'?2.3:1.6,speed:type==='boss'?1.25:type==='orc'?1.6:type==='wolf'?2.4:1.15,
+  alive:true,respawn:0,phase:Math.random()*6,attack:0,bar,bodyMesh:body,placeholder,
+  baseX:x,baseZ:z,aggro:false,aiState:'patrol',patrolAngle:Math.random()*Math.PI*2,
+  patrolTimer:.5+Math.random()*2,hitFlash:0,hitStun:0,hitAnimationLock:0,attackAnimationLock:0,
+  attackWindup:0,dying:false,deathTimer:0,respawnDelay:9,animation:null,animationState:'idle'};
+ if(type!=='slime'){
+  loadMonsterModel(type,g,placeholder,(controller)=>{
+   mob.animation=controller;mob.bodyMesh=null;mob.animationState='idle';
+   if(!mob.alive&&mob.dying)controller.play('death');
+  });
+ }
+ return mob;
 }
 const mobs=[];
 const REGION_SPAWNS={
