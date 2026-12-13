@@ -80,6 +80,67 @@ test("account auth, character ownership, limits, and revocation", async (t) => {
   assert.equal(renamed.body.character.name, "晨星II");
   assert.equal(renamed.body.character.version, 2);
 
+  const stateBeforeSave = await request("/api/v1/characters/" + characterId + "/state", {
+    headers: { authorization: "Bearer " + tokenA }
+  });
+  assert.equal(stateBeforeSave.response.status, 200);
+  assert.equal(stateBeforeSave.body.state.version, 2);
+  assert.deepEqual(stateBeforeSave.body.state.saveData, {});
+
+  const characterSave = {
+    job: "knight",
+    lv: 7,
+    gold: 125,
+    exp: 420,
+    inventory: [{ id: "slimeCore", quantity: 3 }],
+    equipment: { weapon: "rustySword", armor: null, accessory: null }
+  };
+  const savedState = await request("/api/v1/characters/" + characterId + "/state", {
+    method: "PUT",
+    headers: { authorization: "Bearer " + tokenA },
+    body: JSON.stringify({ version: 2, saveData: characterSave })
+  });
+  assert.equal(savedState.response.status, 200);
+  assert.equal(savedState.body.state.version, 3);
+  assert.deepEqual(savedState.body.state.saveData, characterSave);
+
+  const loadedState = await request("/api/v1/characters/" + characterId + "/state", {
+    headers: { authorization: "Bearer " + tokenA }
+  });
+  assert.equal(loadedState.response.status, 200);
+  assert.equal(loadedState.body.state.version, 3);
+  assert.deepEqual(loadedState.body.state.saveData, characterSave);
+
+  const staleSave = await request("/api/v1/characters/" + characterId + "/state", {
+    method: "PUT",
+    headers: { authorization: "Bearer " + tokenA },
+    body: JSON.stringify({ version: 2, saveData: { ...characterSave, gold: 9999 } })
+  });
+  assert.equal(staleSave.response.status, 409);
+  assert.equal(staleSave.body.error, "version_conflict");
+  assert.equal(staleSave.body.currentVersion, 3);
+
+  const stillLatest = await request("/api/v1/characters/" + characterId + "/state", {
+    headers: { authorization: "Bearer " + tokenA }
+  });
+  assert.equal(stillLatest.body.state.saveData.gold, 125, "stale saves must not overwrite newer data");
+
+  const invalidSave = await request("/api/v1/characters/" + characterId + "/state", {
+    method: "PUT",
+    headers: { authorization: "Bearer " + tokenA },
+    body: JSON.stringify({ version: 3, saveData: { invalid: "x".repeat(5000) } })
+  });
+  assert.equal(invalidSave.response.status, 400);
+  assert.equal(invalidSave.body.error, "invalid_save_data");
+
+  const invalidVersion = await request("/api/v1/characters/" + characterId + "/state", {
+    method: "PUT",
+    headers: { authorization: "Bearer " + tokenA },
+    body: JSON.stringify({ version: 0, saveData: characterSave })
+  });
+  assert.equal(invalidVersion.response.status, 400);
+  assert.equal(invalidVersion.body.error, "invalid_save_version");
+
   const otherAccount = await request("/api/v1/auth/register", {
     method: "POST",
     body: JSON.stringify({ username: "adventurer_2", password: "correct-horse-battery-2" })
@@ -90,6 +151,10 @@ test("account auth, character ownership, limits, and revocation", async (t) => {
     headers: { authorization: "Bearer " + tokenB }
   });
   assert.equal(forbiddenRead.response.status, 404);
+  const forbiddenState = await request("/api/v1/characters/" + characterId + "/state", {
+    headers: { authorization: "Bearer " + tokenB }
+  });
+  assert.equal(forbiddenState.response.status, 404);
 
   const jobs = ["archer", "mage", "prince"];
   for (let i = 0; i < jobs.length; i++) {
