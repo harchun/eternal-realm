@@ -46,7 +46,12 @@ export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => 
         if (mixer) {
           for (const [state, names] of Object.entries(definition.animationAliases)) {
             const clip = clips.find((item) => names.some((name) => item.name.toLowerCase() === name.toLowerCase()));
-            if (clip) actions[state] = mixer.clipAction(clip);
+            if (!clip) continue;
+            const action = mixer.clipAction(clip);
+            const oneShot = ["attack", "hit", "death", "special"].includes(state);
+            action.setLoop(oneShot ? THREE.LoopOnce : THREE.LoopRepeat, oneShot ? 1 : Infinity);
+            action.clampWhenFinished = oneShot;
+            actions[state] = action;
           }
           actions.idle?.play();
         }
@@ -56,12 +61,14 @@ export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => 
           actions,
           play(state) {
             const next = actions[state];
-            if (!next) return;
+            if (!next) return false;
             Object.values(actions).forEach((action) => {
-              if (action !== next) action.fadeOut(0.12);
+              if (action !== next && action.isRunning()) action.fadeOut(0.12);
             });
             next.reset().fadeIn(0.12).play();
+            return true;
           },
+          duration(state) { return actions[state]?.getClip()?.duration ?? 0; },
           update(delta) { mixer?.update(delta); }
         };
         onLoaded(controller);
