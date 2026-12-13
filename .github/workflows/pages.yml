@@ -47,6 +47,7 @@ jobs:
           cp src/data/BossEncounter.js "$RUNNER_TEMP/BossEncounter.mjs"
           cp src/data/WorldEventSystem.js "$RUNNER_TEMP/WorldEventSystem.mjs"
           cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
+          cp src/data/PvPProtocol.js "$RUNNER_TEMP/PvPProtocol.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -55,6 +56,7 @@ jobs:
           node --check "$RUNNER_TEMP/BossEncounter.mjs"
           node --check "$RUNNER_TEMP/WorldEventSystem.mjs"
           node --check "$RUNNER_TEMP/PvPCombat.mjs"
+          node --check "$RUNNER_TEMP/PvPProtocol.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -195,6 +197,58 @@ jobs:
           assert.equal(audio.musicNodes.length, 0, "mute must stop current music voices");
           assert.equal(audio.play("attack"), false, "mute must block effects");
           audio.dispose();
+          JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            PVP_PROTOCOL_VERSION, CLIENT_PVP_MESSAGE_TYPES, SERVER_PVP_MESSAGE_TYPES,
+            createPvPMessage, validatePvPMessage, parsePvPMessage, serializePvPMessage
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/PvPProtocol.mjs"));
+          const move = createPvPMessage("move", {
+            matchId: "match_01", senderId: "player_01", sequence: 1, payload: { x: 12.5, z: -4 }
+          }, "client");
+          assert.equal(move.ok, true);
+          assert.equal(move.message.version, PVP_PROTOCOL_VERSION);
+          assert.deepEqual(move.message.payload, { x: 12.5, z: -4 });
+          const serialized = serializePvPMessage(move.message, "client");
+          assert.equal(serialized.ok, true);
+          assert.deepEqual(parsePvPMessage(serialized.serialized, "client").message, move.message);
+          assert.equal(createPvPMessage("move", {
+            matchId: "match_01", senderId: "player_01", sequence: 2, payload: { x: 60, z: 0 }
+          }, "client").reason, "invalid_payload");
+          assert.equal(createPvPMessage("join", {
+            matchId: "match_01", senderId: "player_01", sequence: 1,
+            payload: { characterId: "char_01", name: "ThisNameIsTooLong", job: "knight" }
+          }, "client").reason, "invalid_payload");
+          assert.equal(createPvPMessage("snapshot", {
+            matchId: "match_01", senderId: "server_01", sequence: 1,
+            payload: { serverTime: 1000, players: [] }
+          }, "client").reason, "server_message_forbidden");
+          assert.equal(createPvPMessage("match_end", {
+            matchId: "match_01", senderId: "server_01", sequence: 2,
+            payload: { winnerId: "player_01", reason: "knockout" }
+          }, "client").reason, "server_message_forbidden");
+          assert.equal(createPvPMessage("attack", {
+            matchId: "match_01", senderId: "player_01", sequence: 2,
+            payload: { targetId: "player_02" }
+          }, "server").reason, "client_message_forbidden");
+          const snapshot = createPvPMessage("snapshot", {
+            matchId: "match_01", senderId: "server_01", sequence: 3,
+            payload: { serverTime: 1000, players: [
+              { id: "player_01", job: "knight", hp: 100, maxHp: 100, mp: 40, maxMp: 50, x: 0, z: 0 },
+              { id: "player_02", job: "mage", hp: 70, maxHp: 100, mp: 50, maxMp: 50, x: 2, z: 1 }
+            ] }
+          }, "server");
+          assert.equal(snapshot.ok, true);
+          assert.equal(parsePvPMessage("{bad json").reason, "invalid_json");
+          assert.equal(parsePvPMessage("x".repeat(9000)).reason, "invalid_packet_size");
+          assert.equal(createPvPMessage("move", {
+            matchId: "match_01", senderId: "player_01", sequence: 0, payload: { x: 0, z: 0 }
+          }, "client").reason, "invalid_sequence");
+          assert.ok(CLIENT_PVP_MESSAGE_TYPES.includes("attack"));
+          assert.ok(SERVER_PVP_MESSAGE_TYPES.includes("snapshot"));
+          assert.equal(validatePvPMessage(move.message, "unknown").reason, "invalid_direction");
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
