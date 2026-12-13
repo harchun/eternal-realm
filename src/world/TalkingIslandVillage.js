@@ -11,6 +11,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
     grass=mat(0x536b4b), gold=mat(0xd9b66e);
   const root=new THREE.Group();root.name="talking-island-village";
   const colliders=[];
+  const buildingEntrances=[];
   const addBox=(parent,w,h,d,material,x,y,z,shadow=true)=>{
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);
     m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m;
@@ -39,6 +40,10 @@ export function buildTalkingIslandVillage(THREE, scene) {
     addBox(g,1.4,.15,.7,paleStone,0,.075,d/2+.48);
     // Collision footprint excludes the doorway centre to keep a walk-up approach.
     colliders.push({x:x-w/2-.35,z:z-d/2-.35,w:w+.7,d:d+.7,door:{x,z:z+d/2+.85,r:1.05}});
+    const entrance=new THREE.Group();entrance.name=name+"-entrance";entrance.position.set(x,0,z+d/2+.95);entrance.userData.buildingDoor={id:name};
+    const marker=new THREE.Mesh(new THREE.TorusGeometry(.55,.055,8,20),gold);marker.rotation.x=Math.PI/2;marker.position.y=.08;entrance.add(marker);
+    const glyph=new THREE.Mesh(new THREE.ConeGeometry(.16,.28,4),gold);glyph.position.y=1.15;entrance.add(glyph);
+    root.add(entrance);buildingEntrances.push({id:name,group:g,entrance,spawn:{x,z:z+d/2+.95}});
     root.add(g);return g;
   };
   // Main plaza and intersecting stone streets.
@@ -61,6 +66,41 @@ export function buildTalkingIslandVillage(THREE, scene) {
   addBuilding("general-store", 10.2,-8.3,6.2,5.6,3.1);
   addBuilding("warehouse", -10.2,8.3,6.2,5.6,3.1);
   addBuilding("inn", 10.2,8.3,6.2,5.6,3.1,roofBlue);
+
+  // Instanced indoor rooms are staged away from the outdoor map and enabled only while entered.
+  const interiorRooms=[];
+  const interiorSpecs=[
+    {id:"weapon-shop",title:"武器店",x:100,z:100,wall:0x75624b,accent:0x9b7948},
+    {id:"general-store",title:"雜貨店",x:120,z:100,wall:0x66745e,accent:0x9a8a5d},
+    {id:"warehouse",title:"倉庫",x:140,z:100,wall:0x596b78,accent:0x8a9a9a},
+    {id:"inn",title:"旅店",x:160,z:100,wall:0x765c70,accent:0xb58c65}
+  ];
+  for(const spec of interiorSpecs){
+    const room=new THREE.Group();room.name="interior-"+spec.id;room.visible=false;room.position.set(spec.x,0,spec.z);
+    const floorMat=mat(0x746b58),wallMat=mat(spec.wall),trimMat=mat(spec.accent),woodMat=mat(0x493629);
+    addBox(room,8,.22,7,floorMat,0,-.11,0);
+    addBox(room,8,3,.22,wallMat,0,1.5,-3.5);
+    addBox(room,.22,3,7,wallMat,-4,1.5,0);
+    addBox(room,.22,3,7,wallMat,4,1.5,0);
+    addBox(room,3.4,3,.22,wallMat,-2.3,1.5,3.5);
+    addBox(room,3.4,3,.22,wallMat,2.3,1.5,3.5);
+    addBox(room,8,.16,.18,trimMat,0,2.85,-3.34);
+    if(spec.id==="weapon-shop"||spec.id==="general-store"){
+      addBox(room,3.2,.95,.8,woodMat,0,.48,-1.65);
+      for(let i=0;i<3;i++)addBox(room,.12,.9,.12,trimMat,-1.2+i*1.2,1.15,-3.12);
+      if(spec.id==="weapon-shop"){addBox(room,.12,1.7,.12,trimMat,-2.8,1.05,-2.5);addBox(room,.12,1.7,.12,trimMat,2.8,1.05,-2.5);}
+    }else if(spec.id==="warehouse"){
+      for(let row=0;row<2;row++)for(let col=0;col<3;col++)addBox(room,1.05,.65,.75,woodMat,-2.4+col*2.4,.42+row*.9,-2.65);
+    }else{
+      addBox(room,2.5,.38,1.5,woodMat,-1.7,.2,-1.8);
+      addBox(room,1.3,.75,.9,woodMat,2.1,.38,-1.7);
+      addBox(room,1.1,.12,.12,trimMat,2.1,.82,-1.7);
+    }
+    const exit=new THREE.Group();exit.name="exit-"+spec.id;exit.position.set(0,0,2.35);exit.userData.buildingExit={id:spec.id};
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.06,8,24),gold);ring.rotation.x=Math.PI/2;ring.position.y=.08;exit.add(ring);
+    const arrow=new THREE.Mesh(new THREE.ConeGeometry(.18,.3,4),gold);arrow.position.y=1.1;exit.add(arrow);room.add(exit);
+    scene.add(room);interiorRooms.push({id:spec.id,title:spec.title,group:room,exit,spawn:{x:spec.x,z:spec.z+1.2}});
+  }
   // Small well / fountain landmark in the square.
   const well=new THREE.Group();well.name="village-well";well.position.set(0,0,0);
   const basin=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.18,.48,16),stone);basin.position.y=.24;well.add(basin);
@@ -104,7 +144,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
     root.add(g);npcs.push(g);
   }
   scene.add(root);
-  return {group:root,npcs,colliders};
+  return {group:root,npcs,colliders,buildingEntrances,interiorRooms};
 }
 
 /** Returns true when the candidate point overlaps a building footprint. */
