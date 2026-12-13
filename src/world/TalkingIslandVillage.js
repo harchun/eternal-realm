@@ -69,6 +69,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
 
   // Instanced indoor rooms are staged away from the outdoor map and enabled only while entered.
   const interiorRooms=[];
+  const interiorNpcs=[];
   const interiorSpecs=[
     {id:"weapon-shop",title:"武器店",x:100,z:100,wall:0x75624b,accent:0x9b7948},
     {id:"general-store",title:"雜貨店",x:120,z:100,wall:0x66745e,accent:0x9a8a5d},
@@ -96,6 +97,18 @@ export function buildTalkingIslandVillage(THREE, scene) {
       addBox(room,1.3,.75,.9,woodMat,2.1,.38,-1.7);
       addBox(room,1.1,.12,.12,trimMat,2.1,.82,-1.7);
     }
+    const staffId=({ "weapon-shop":"weapon","general-store":"general","warehouse":"warehouse","inn":"inn" })[spec.id];
+    const staffSpec=({weapon:{id:"weapon",name:"武器商人・羅伊",role:"武器商店",color:0x8b6542,desc:"販售新手用的長劍、短弓與法杖。先整理裝備，再到村外迎戰魔物。"},general:{id:"general",name:"雜貨商・莉娜",role:"雜貨商店",color:0x668b75,desc:"村莊補給品都在這裡。出發狩獵前，記得確認藥水與背包空間。"},warehouse:{id:"warehouse",name:"倉庫管理員・班",role:"倉庫",color:0x667b91,desc:"倉庫可保管冒險途中取得的素材與裝備。"},inn:{id:"inn",name:"旅店老闆・瑪莎",role:"旅店",color:0x8b6b82,desc:"旅店是冒險者休息與交換情報的地方。"}})[staffId];
+    const staff=new THREE.Group();staff.name="interior-staff-"+staffId;staff.position.set(0,0,-2.35);staff.userData.townNpc=staffSpec;
+    const staffBody=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,.92,9),mat(staffSpec.color));staffBody.position.y=.68;staffBody.castShadow=true;staff.add(staffBody);
+    const staffHead=new THREE.Mesh(new THREE.SphereGeometry(.235,12,10),mat(0xd8ad88));staffHead.position.y=1.34;staffHead.castShadow=true;staff.add(staffHead);
+    const staffBelt=new THREE.Mesh(new THREE.BoxGeometry(.58,.12,.4),gold);staffBelt.position.y=.55;staff.add(staffBelt);
+    const staffMarker=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xf2d17a}));staffMarker.position.y=1.95;staff.add(staffMarker);
+    const staffCanvas=document.createElement("canvas");staffCanvas.width=256;staffCanvas.height=64;
+    const staffCtx=staffCanvas.getContext("2d");staffCtx.fillStyle="#f3dfb2";staffCtx.font="bold 24px sans-serif";staffCtx.textAlign="center";staffCtx.fillText(staffSpec.name,128,42);
+    const staffTexture=new THREE.CanvasTexture(staffCanvas);staffTexture.colorSpace=THREE.SRGBColorSpace;
+    const staffLabel=new THREE.Sprite(new THREE.SpriteMaterial({map:staffTexture,transparent:true,depthWrite:false}));staffLabel.position.y=2.35;staffLabel.scale.set(2.4,.6,1);staff.add(staffLabel);
+    room.add(staff);interiorNpcs.push(staff);
     const exit=new THREE.Group();exit.name="exit-"+spec.id;exit.position.set(0,0,2.35);exit.userData.buildingExit={id:spec.id};
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.06,8,24),gold);ring.rotation.x=Math.PI/2;ring.position.y=.08;exit.add(ring);
     const arrow=new THREE.Mesh(new THREE.ConeGeometry(.18,.3,4),gold);arrow.position.y=1.1;exit.add(arrow);room.add(exit);
@@ -144,7 +157,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
     root.add(g);npcs.push(g);
   }
   scene.add(root);
-  return {group:root,npcs,colliders,buildingEntrances,interiorRooms};
+  return {group:root,npcs,colliders,buildingEntrances,interiorRooms,interiorNpcs};
 }
 
 /** Returns true when the candidate point overlaps a building footprint. */
