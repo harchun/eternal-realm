@@ -540,9 +540,9 @@ for(const [x,z] of [[14.6,21.8],[22.4,21.8],[14.6,33.2],[22.4,33.2]]){const colu
 for(let i=0;i<5;i++){const inlay=new THREE.Mesh(new THREE.BoxGeometry(.08,.018,1.2),dungeonTrim);inlay.position.set(15.7+i*1.4,.045,27.5);dungeonArena.add(inlay)}
 dungeonArena.visible=false;scene.add(dungeonArena);
 const worldPortals=[
- {id:'wolf_woods',name:'灰狼林地',level:4,x:0,z:-18.2,destX:0,destZ:-15.2},
- {id:'orc_grove',name:'獸人林地',level:5,x:0,z:18.2,destX:0,destZ:17.2},
- {id:'beast_lair',name:'森林巨獸巢穴',level:8,x:4.4,z:-18.2,destX:0,destZ:-29.2},
+ {id:'wolf_woods',name:'灰狼林地',level:4,x:0,z:-18.2,destX:0,destZ:-26.2},
+ {id:'orc_grove',name:'獸人林地',level:5,x:0,z:18.2,destX:0,destZ:26.2},
+ {id:'beast_lair',name:'森林巨獸巢穴',level:8,x:4.4,z:-18.2,destX:0,destZ:-39.2},
  {id:'dawn_ruins',dungeonId:'dawn_ruins',kind:'dungeon',name:'晨曦遺跡（副本）',level:3,x:4.4,z:18.2,destX:18.5,destZ:31.2}
 ];
 const portalGroups=[];
@@ -609,13 +609,13 @@ function makeMob(type,x,z){
 }
 const mobs=[];let hudMapTimer=0,hudStatusTimer=0;
 const REGION_SPAWNS={
- dawn_camp:{type:'slime',points:[[-8,-5],[-4,-5],[4,-5],[8,-4],[-8,5],[7,5],[0,6],[10,1]]},
- wolf_woods:{type:'wolf',points:[[-9,-12],[-4,-17],[4,-13],[9,-19],[-8,-21]]},
- orc_grove:{type:'orc',points:[[-9,13],[-3,17],[4,14],[9,20]]}
+ dawn_camp:{type:'slime',points:[[-23,-7],[-22,-2],[-23,3],[-22,8],[22,-7],[23,-2],[22,3],[23,8]]},
+ wolf_woods:{type:'wolf',points:[[-9,-24],[-4,-27],[4,-25],[9,-30],[-8,-32]]},
+ orc_grove:{type:'orc',points:[[-9,24],[-3,27],[4,25],[9,30]]}
 };
 function spawnInitial(){for(const region of Object.values(REGION_SPAWNS)){for(const [x,z] of region.points)mobs.push(makeMob(region.type,x,z))}}
 spawnInitial();let boss=null,worldEventBoss=null,worldEventActiveId=null,worldEventSyncTimer=0;
-function ensureBossSpawned(){if(questDone&&!boss&&!bossDefeated){boss=makeMob('boss',0,-25);boss.storyBoss=true;mobs.push(boss)}}
+function ensureBossSpawned(){if(questDone&&!boss&&!bossDefeated){boss=makeMob('boss',0,-39);boss.storyBoss=true;mobs.push(boss)}}
 function syncBossPhase(mob){if(!mob||mob.type!=='boss'||!mob.alive)return;const next=resolveBossPhase(mob.hp,mob.maxHp);if(next===mob.bossPhase)return;mob.bossPhase=next;const phase=getBossPhaseStats(next);mob.damage=phase.damage*(mob.worldEventBoss?1.35:1);mob.speed=phase.speed*(mob.worldEventBoss?1.15:1);mob.attack=0.35;mob.attackWindup=0;burst(mob.g.position.clone().add(new THREE.Vector3(0,1,0)),phase.projectileColor,1.45);say((mob.worldEventBoss?'世界首領':'森林巨獸')+'進入「'+phase.title+'」階段！');updateDynamicHud()}
 function formatEventCountdown(seconds){const total=Math.max(0,Math.floor(Number(seconds)||0));const hours=Math.floor(total/3600),minutes=Math.floor(total%3600/60),secs=total%60;return [hours,minutes,secs].map(value=>String(value).padStart(2,'0')).join(':')}
 function syncWorldBossEvent(){const status=getWorldBossEventStatus(new Date(),worldEventDefeatedIds),label=$('#worldEventStatus');if(status.active){label.classList.add('eventActive');if(status.defeated){label.textContent='世界首領：本場已討伐';worldEventGate.visible=false;if(worldEventBoss?.alive){worldEventBoss.alive=false;worldEventBoss.dying=false;worldEventBoss.g.visible=false}worldEventBoss=null;worldEventActiveId=status.eventId;return}label.textContent='世界首領：活動中｜剩餘 '+formatEventCountdown(status.remainingSeconds);worldEventGate.visible=true;if(!gameStarted)return;if(worldEventActiveId===status.eventId&&worldEventBoss?.alive)return;if(worldEventBoss?.alive){worldEventBoss.alive=false;worldEventBoss.dying=false;worldEventBoss.g.visible=false}worldEventActiveId=status.eventId;worldEventBoss=makeMob('boss',-18,25);worldEventBoss.worldEventBoss=true;worldEventBoss.worldEventId=status.eventId;worldEventBoss.name='世界首領・遠古巨獸';worldEventBoss.hp=worldEventBoss.maxHp=420;worldEventBoss.bar.fg.scale.x=1;worldEventBoss.bar.fg.position.x=0;worldEventBoss.damage=20;worldEventBoss.speed=1.44;worldEventBoss.range=3;worldEventBoss.bossPhase='guardian';mobs.push(worldEventBoss);say('限時世界首領「遠古巨獸」已現身！前往晨曦營地的金色傳送門參戰。');updateHud()}else{label.classList.remove('eventActive');const next=status.nextStartAt;const at=next?String(next.getHours()).padStart(2,'0')+':'+String(next.getMinutes()).padStart(2,'0'):'稍後';label.textContent='世界首領：下場 '+at+'｜倒數 '+formatEventCountdown(status.remainingSeconds);worldEventGate.visible=false;if(worldEventBoss?.alive){worldEventBoss.alive=false;worldEventBoss.dying=false;worldEventBoss.g.visible=false}worldEventBoss=null;worldEventActiveId=null}}
@@ -664,11 +664,11 @@ function floatText(position,label,color='#fff0b5',scale=1){
 function projectile(from,to,color,damage,owner='player'){let mesh=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshBasicMaterial({color}));mesh.position.copy(from);scene.add(mesh);projectiles.push({mesh,to:to.clone(),damage,owner,speed:owner==='player'?15:9,life:2})}
 function burst(pos,color=0xffb85c,size=1){let mesh=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8}));mesh.position.copy(pos);scene.add(mesh);effects.push({mesh,life:.35,max:.35,size})}
 const WORLD_REGIONS=[
- {id:'beast_lair',name:'森林巨獸巢穴',minZ:-45,maxZ:-19,minX:-45,maxX:45,level:8},
- {id:'wolf_woods',name:'灰狼林地',minZ:-19,maxZ:-8,minX:-45,maxX:45,level:4},
- {id:'dawn_camp',name:'晨曦營地',minZ:-8,maxZ:8,minX:-45,maxX:45,level:1},
+ {id:'beast_lair',name:'森林巨獸巢穴',minZ:-45,maxZ:-34,minX:-45,maxX:45,level:8},
+ {id:'wolf_woods',name:'灰狼林地',minZ:-34,maxZ:-20,minX:-45,maxX:45,level:4},
+ {id:'dawn_camp',name:'說話之島村莊',minZ:-20,maxZ:20,minX:-45,maxX:45,level:1},
  {id:'ruins_dungeon',name:'晨曦遺跡',minZ:21,maxZ:34,minX:14,maxX:23,level:3},
- {id:'orc_grove',name:'獸人林地',minZ:8,maxZ:45,minX:-45,maxX:45,level:5}
+ {id:'orc_grove',name:'獸人林地',minZ:20,maxZ:45,minX:-45,maxX:45,level:5}
 ];
 let activeRegionId='';
 function getWorldRegion(position){return WORLD_REGIONS.find(r=>position.z>=r.minZ&&position.z<r.maxZ&&position.x>=r.minX&&position.x<=r.maxX)||WORLD_REGIONS[2]}
@@ -868,7 +868,7 @@ function tick(dt){if(paused||playerDead)return;hudMapTimer+=dt;hudStatusTimer+=d
    m.phase+=dt;m.patrolTimer-=dt;m.attack-=dt;m.hitFlash=Math.max(0,m.hitFlash-dt);m.hitStun=Math.max(0,m.hitStun-dt);
    const toPlayer=player.position.clone().sub(m.g.position);toPlayer.y=0;
    let dist=toPlayer.length();
-   const inCampSafeZone=Math.hypot(player.position.x,player.position.z)<7;
+   const inCampSafeZone=Math.hypot(player.position.x,player.position.z)<20.5;
    const aggroRadius=m.type==='boss'?14:(m.type==='wolf'?9:7);
    if(inCampSafeZone){m.attackWindup=0;m.attack=Math.max(m.attack,0);}
    const intent=resolveMonsterIntent({distance:dist,attackRange:m.range,aggroRadius,wasAggro:m.aggro,inSafeZone:inCampSafeZone});
