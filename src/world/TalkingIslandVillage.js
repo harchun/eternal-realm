@@ -37,7 +37,23 @@ export function buildTalkingIslandVillage(THREE, scene) {
       p.rotation.z=side*-.48;
     }
     addBox(g,.22,.22,d+.6,timber,0,wallH+1.28,0);
+    // Layered eave trim and roof seams give each blockout building a readable silhouette.
+    for(const side of [-1,1]){
+      addBox(g,w*.68,.12,.16,darkWood,side*w*.22,wallH+.34,d/2+.12);
+      for(let row=0;row<3;row++){
+        const seam=addBox(g,w*.61,.045,.09,mat(roofMat===roofBlue?0x30494d:0x40352d),side*w*.22,wallH+.43+row*.24,-d*.28+row*.28,false);
+        seam.rotation.z=side*-.48;
+      }
+    }
     addBox(g,1.4,.15,.7,paleStone,0,.075,d/2+.48);
+    const sign=addBox(g,1.9,.48,.13,darkWood,0,2.72,d/2+.2);
+    sign.castShadow=true;
+    const signCanvas=document.createElement("canvas");signCanvas.width=384;signCanvas.height=96;
+    const signCtx=signCanvas.getContext("2d");signCtx.fillStyle="#e8d2a5";signCtx.font="bold 44px sans-serif";signCtx.textAlign="center";
+    signCtx.fillText(({ "weapon-shop":"武器店","general-store":"雜貨店","warehouse":"倉庫","inn":"旅店" })[name]||name,192,64);
+    const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+    const signSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture,transparent:true,depthWrite:false}));
+    signSprite.position.set(0,2.72,d/2+.29);signSprite.scale.set(1.72,.43,1);g.add(signSprite);
     // Collision footprint excludes the doorway centre to keep a walk-up approach.
     colliders.push({x:x-w/2-.35,z:z-d/2-.35,w:w+.7,d:d+.7,door:{x,z:z+d/2+.85,r:1.05}});
     const entrance=new THREE.Group();entrance.name=name+"-entrance";entrance.position.set(x,0,z+d/2+.95);entrance.userData.buildingDoor={id:name};
@@ -87,6 +103,14 @@ export function buildTalkingIslandVillage(THREE, scene) {
     addBox(room,3.4,3,.22,wallMat,-2.3,1.5,3.5);
     addBox(room,3.4,3,.22,wallMat,2.3,1.5,3.5);
     addBox(room,8,.16,.18,trimMat,0,2.85,-3.34);
+    // A central runner and warm wall lamps make the room read as an occupied interior.
+    const rugMat=mat(spec.id==="inn"?0x76504a:0x65533d);
+    const rug=new THREE.Mesh(new THREE.PlaneGeometry(2.25,2.8),rugMat);rug.rotation.x=-Math.PI/2;rug.position.set(0,.012,.35);room.add(rug);
+    for(const lampX of [-3.35,3.35]){
+      const sconce=addBox(room,.18,.42,.12,trimMat,lampX,2.05,-3.28,false);
+      const glow=new THREE.PointLight(spec.id==="inn"?0xffbd78:0xffd79b,.32,5);glow.position.set(lampX,2.1,-2.85);room.add(glow);
+      const flame=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffd38a}));flame.position.set(lampX,2.12,-3.18);room.add(flame);
+    }
     if(spec.id==="weapon-shop"||spec.id==="general-store"){
       addBox(room,3.2,.95,.8,woodMat,0,.48,-1.65);
       interiorColliders.push({room:spec.id,x:0,z:-1.65,w:3.2,d:.8});
