@@ -521,20 +521,20 @@ function enterWorld(){if(questDone&&!boss){boss=makeMob('boss',0,-25);mobs.push(
 function beginOpeningStory(){openingIndex=0;renderOpeningChapter();$('#classSelect').style.display='none';$('#openingStory').style.display='flex';}
 $('#storyNext').onclick=()=>{if(openingIndex<openingChapters.length-1){openingIndex++;renderOpeningChapter()}else enterWorld()};
 $('#storySkip').onclick=enterWorld;
-$('#classStart').onclick=()=>{const name=$('#characterName').value.trim();if(!/^[\p{L}\p{N}_]{2,12}$/u.test(name)){ $('#createHint').textContent='名稱格式不正確，請輸入 2–12 個中英文、數字或底線字元。';$('#characterName').focus();return;}characterName=name;localStorage.setItem('eternal_realm_alias',name);if(flowIntent==='new'){lv=1;exp=0;gold=0;bankGold=0;warehouseInventory=[];potions=5;kills=0;questDone=false;exploredRegions=[];attributes=normalizeAttributes();inventory=[];equipment={weapon:null,armor:null,accessory:null};enhancements=normalizeEnhancements();maxHp=stats.hp;maxMp=stats.mp;hp=maxHp;mp=maxMp;}beginOpeningStory();};
+$('#classStart').onclick=()=>{requestLandscape();const name=$('#characterName').value.trim();if(!/^[\p{L}\p{N}_]{2,12}$/u.test(name)){ $('#createHint').textContent='名稱格式不正確，請輸入 2–12 個中英文、數字或底線字元。';$('#characterName').focus();return;}characterName=name;localStorage.setItem('eternal_realm_alias',name);if(flowIntent==='new'){lv=1;exp=0;gold=0;bankGold=0;warehouseInventory=[];potions=5;kills=0;questDone=false;exploredRegions=[];attributes=normalizeAttributes();inventory=[];equipment={weapon:null,armor:null,accessory:null};enhancements=normalizeEnhancements();maxHp=stats.hp;maxMp=stats.mp;hp=maxHp;mp=maxMp;}beginOpeningStory();};
 
 const hasLocalSave=(()=>{try{return !!localStorage.getItem('eternal_realm_save')}catch(e){return false}})();
 $('#continueBtn').disabled=!hasLocalSave;
-function openNewGame(){if($('#flowScreen').style.display==='flex')return;flowIntent='new';$('#titleScreen').style.display='none';$('#flowScreen').style.display='flex';$('#loginStep').style.display='block';$('#serverStep').style.display='none';$('#playerAlias').focus({preventScroll:true});say('請輸入冒險者名稱，開始建立角色。');}
+async function requestLandscape(){try{if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){/* iOS Safari may only allow landscape lock in an installed app; keep the rotate notice as fallback. */}}
+function openNewGame(){if($('#classSelect').style.display==='flex')return;flowIntent='new';requestLandscape();$('#titleScreen').style.display='none';$('#flowScreen').style.display='none';$('#loginStep').style.display='none';$('#serverStep').style.display='none';$('#classSelect').style.display='flex';const savedAlias=localStorage.getItem('eternal_realm_alias')||'';$('#characterName').value=savedAlias;$('#createHint').textContent='名稱只需設定一次；選擇職業後即可進入序章。';if(!savedAlias)$('#characterName').focus({preventScroll:true});say('選擇職業並設定一次冒險者名稱。')}
 $('#newGameBtn').onclick=openNewGame;
-$('#newGameBtn').addEventListener('pointerup',e=>{if(e.pointerType==='touch')openNewGame();},{passive:true});
 let selectedServer='local',flowIntent='new';
 $('#continueBtn').onclick=()=>{if(!hasLocalSave)return;flowIntent='continue';$('#titleScreen').style.display='none';$('#flowScreen').style.display='flex';$('#loginStep').style.display='block';$('#serverStep').style.display='none';};
 $('#loginBack').onclick=()=>{$('#flowScreen').style.display='none';$('#titleScreen').style.display='flex';};
 $('#offlineLogin').onclick=()=>{const alias=$('#playerAlias').value.trim();if(!alias){say('請輸入冒險者名稱。');$('#playerAlias').focus();return;}localStorage.setItem('eternal_realm_alias',alias);$('#loginStep').style.display='none';$('#serverStep').style.display='block';};
 $('#serverLocal').onclick=()=>{selectedServer='local';$('#serverLocal').style.borderColor='#f1ce7b';};
 $('#serverBack').onclick=()=>{$('#serverStep').style.display='none';$('#loginStep').style.display='block';};
-$('#serverEnter').onclick=()=>{$('#flowScreen').style.display='none';if(flowIntent==='continue'){gameStarted=true;paused=false;player.position.set(0,0,0);say('歡迎回到黎明之境，'+(localStorage.getItem('eternal_realm_alias')||'冒險者')+'。');updateHud();}else{$('#classSelect').style.display='flex';}};
+$('#serverEnter').onclick=()=>{$('#flowScreen').style.display='none';if(flowIntent==='continue'){gameStarted=true;paused=false;player.position.set(0,0,0);say('歡迎回到黎明之境，'+(localStorage.getItem('eternal_realm_alias')||'冒險者')+'。');updateHud();}};
 
 
 function togglePause(){if(!gameStarted)return;if(playerDead){paused=true;$('#pause').style.display='flex';$('#pause h2').textContent='你已倒下';$('#pause p').textContent='返回營地後可繼續冒險。';$('#resume').textContent='返回營地';return;}paused=!paused;$('#pause').style.display=paused?'flex':'none';$('#pause h2').textContent='冒險暫停';$('#pause p').textContent='目前進度會自動保存在這台裝置。'}
