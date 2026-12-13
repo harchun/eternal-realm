@@ -47,7 +47,7 @@ test("account auth, character ownership, limits, and revocation", async (t) => {
     method: "POST",
     body: JSON.stringify({ username: "ADVENTURER_1", password: "correct-horse-battery" })
   });
-  assert.equal(duplicate.response.status, 409);
+  assert.equal(duplicate.response.status, 409, JSON.stringify(duplicate.body));
 
   const badPassword = await request("/api/v1/auth/register", {
     method: "POST",
