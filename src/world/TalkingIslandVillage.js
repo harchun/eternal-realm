@@ -238,7 +238,7 @@ export function buildTalkingIslandVillage(THREE, scene) {
     const leftArm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.32,3,6),cloth);leftArm.position.set(-.27,.62,0);leftArm.rotation.z=-.1;civilian.add(leftArm);
     const rightArm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.32,3,6),cloth);rightArm.position.set(.27,.62,0);rightArm.rotation.z=.1;civilian.add(rightArm);
     civilian.position.set(route[0].x,0,route[0].z);
-    civilian.userData.patrol={route,index:1,speed:.72+index*.06,phase:index*1.7,wait:0,torso,head,leftArm,rightArm};
+    civilian.userData.patrol={route,index:1,speed:.72+index*.06,phase:index*1.7,wait:0,socialTimer:0,socialCooldown:0,socialPartner:null,torso,head,leftArm,rightArm};
     root.add(civilian);pedestrians.push(civilian);
   });
   return {group:root,npcs,colliders,buildingEntrances,buildingDoors,pedestrians,interiorRooms,interiorNpcs,interiorColliders,outdoorLights,windowMaterials};
