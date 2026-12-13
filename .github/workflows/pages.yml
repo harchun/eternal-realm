@@ -29,6 +29,7 @@ jobs:
           cp src/data/CharacterCatalog.js "$RUNNER_TEMP/CharacterCatalog.mjs"
           cp src/data/JobProgression.js "$RUNNER_TEMP/JobProgression.mjs"
           cp src/data/PlayerMovement.js "$RUNNER_TEMP/PlayerMovement.mjs"
+          cp src/data/CombatMath.js "$RUNNER_TEMP/CombatMath.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -55,6 +56,27 @@ jobs:
           node --check "$RUNNER_TEMP/CharacterCatalog.mjs"
           node --check "$RUNNER_TEMP/JobProgression.mjs"
           node --check "$RUNNER_TEMP/PlayerMovement.mjs"
+          node --check "$RUNNER_TEMP/CombatMath.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            calculateAttackPower, calculateBasicAttackDamage,
+            calculateArcherArrowDamage, calculateMageSkillDamage, canTargetMonster
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/CombatMath.mjs"));
+          const knight = { damage: 24, damageGrowth: 2.2 };
+          const archer = { damage: 17, damageGrowth: 1.8 };
+          const mage = { damage: 27, damageGrowth: 2.6 };
+          const prince = { damage: 20, damageGrowth: 2.0 };
+          assert.ok(Math.abs(calculateAttackPower(knight, 10, 3) - 46.8) < 1e-12);
+          assert.ok(Math.abs(calculateBasicAttackDamage(knight, 10, 3, true) - 63.8) < 1e-12);
+          assert.equal(calculateArcherArrowDamage(archer, 10, 4), 22);
+          assert.equal(calculateMageSkillDamage(mage, 10, 5), 86);
+          assert.equal(calculateBasicAttackDamage(prince, 10, 2, true), 54);
+          assert.equal(canTargetMonster("wolf", false), true);
+          assert.equal(canTargetMonster("boss", false), false);
+          assert.equal(canTargetMonster("boss", true), true);
+          JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -100,6 +122,11 @@ jobs:
           if "if(manualMove)destination=null;" not in html:
               raise SystemExit("Manual movement must cancel any stale tap-to-move destination")
           required_game_wiring = [
+              "calculateBasicAttackDamage, calculateArcherArrowDamage, calculateMageSkillDamage, canTargetMonster",
+              "calculateBasicAttackDamage(stats,lv,equipmentAttack,buffTime>0)",
+              "calculateArcherArrowDamage(stats,lv,gearStats().attack)",
+              "calculateMageSkillDamage(stats,lv,gearStats().attack)",
+              "mobs.filter(m=>m.alive&&canTargetMonster(m.type,questDone))",
               "deriveJobProgression, applyExperience",
               "refreshDerived();hp=maxHp;mp=maxMp;buildPlayer()",
               "specialAnimationLock>0?'special'",
