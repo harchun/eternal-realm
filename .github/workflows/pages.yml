@@ -28,6 +28,23 @@ jobs:
           cp src/data/CharacterCatalog.js "$RUNNER_TEMP/CharacterCatalog.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const { AnimationController } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/AnimationController.mjs"));
+          const calls = [];
+          const animation = new AnimationController();
+          animation.setCharacter({
+            play: (state, duration) => { calls.push({ state, duration }); return true; },
+            duration: () => 0.9,
+            update: () => {}
+          });
+          assert.equal(animation.play("idle"), true);
+          assert.equal(animation.play("attack", 0.8), true);
+          assert.equal(animation.play("attack", 0.8), true, "a repeated attack must restart its one-shot clip");
+          assert.equal(calls.filter((call) => call.state === "attack").length, 2);
+          assert.equal(animation.duration("attack"), 0.9);
+          JS
           node --check "$RUNNER_TEMP/CharacterCatalog.mjs"
           python3 - <<'PY'
           from pathlib import Path
