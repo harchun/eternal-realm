@@ -459,7 +459,7 @@ function renderInventory(){
  $('#inventoryGrid').innerHTML=inventory.length?inventory.map((stack,i)=>{const it=ITEMS[stack.id];return `<div class="itemCard"><div><b class="itemRare">${it.name}${stack.quantity>1?' ×'+stack.quantity:''}</b><small>${it.desc}｜攻擊 +${it.attack} 防禦 +${it.defense} HP +${it.hp}</small></div><button data-equip="${i}">裝備 1 個</button></div>`}).join(''):'<div class="muted">背包目前沒有裝備。擊敗魔物有機會取得裝備。</div>';
  $('#inventoryGrid').querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(Number(b.dataset.equip)));
 }
-function allocateAttribute(key){const result=allocateAttributePoint(lv,attributes,key);if(!result.allocated)return;attributes=result.attributes;refreshDerived();renderInventory();updateHud();say('能力點數已分配。');}
+function allocateAttribute(key){const result=allocateAttributePoint(lv,attributes,key);if(!result.allocated)return;attributes=result.attributes;refreshDerived();renderInventory();updateHud();saveGame();say('能力點數已分配並儲存。');}
 function equipItem(i){
  const stack=inventory[i];const id=stack?.id;const it=ITEMS[id];if(!it||!stack||stack.quantity<1)return;
  const consumed=consumeInventoryItem(inventory,i,1);
