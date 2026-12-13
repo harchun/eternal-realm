@@ -43,6 +43,7 @@ jobs:
           cp src/data/ShopCrafting.js "$RUNNER_TEMP/ShopCrafting.mjs"
           cp src/data/GameSettings.js "$RUNNER_TEMP/GameSettings.mjs"
           cp src/audio/AudioSystem.js "$RUNNER_TEMP/AudioSystem.mjs"
+          cp src/audio/AudioSystem.js "$RUNNER_TEMP/AudioSystem.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -94,6 +95,7 @@ jobs:
           node --check "$RUNNER_TEMP/QuestSystem.mjs"
           node --check "$RUNNER_TEMP/ShopCrafting.mjs"
           node --check "$RUNNER_TEMP/GameSettings.mjs"
+          node --check "$RUNNER_TEMP/AudioSystem.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -146,6 +148,46 @@ jobs:
           assert.equal(getTrackedQuest(cycleTrackedQuest(progress, -1, day), day).id, "daily_hunt");
           assert.equal(createQuestProgress(nextTracked, day).trackedQuestId, "wolf_hunt", "selected tracker must persist");
 
+          JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const { AudioSystem } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/AudioSystem.mjs"));
+          class Param {
+            value = 0;
+            setTargetAtTime(value) { this.value = value; }
+            setValueAtTime(value) { this.value = value; }
+            linearRampToValueAtTime(value) { this.value = value; }
+            exponentialRampToValueAtTime(value) { this.value = value; }
+          }
+          class Node {
+            gain = new Param();
+            frequency = new Param();
+            type = "sine";
+            connect() {}
+            disconnect() {}
+            start() {}
+            stop() {}
+          }
+          class FakeContext {
+            state = "suspended";
+            currentTime = 0;
+            destination = {};
+            createGain() { return new Node(); }
+            createOscillator() { return new Node(); }
+            async resume() { this.state = "running"; }
+            async close() { this.state = "closed"; }
+          }
+          const audio = new AudioSystem(() => new FakeContext());
+          audio.configure({ master: 0.5, music: 0.25, effects: 0.4, muted: false });
+          assert.equal(await audio.unlock(), true, "audio should unlock after a user gesture");
+          assert.equal(audio.musicNodes.length, 3, "ambient theme should start three sequenced layers");
+          assert.equal(audio.play("attack"), true);
+          assert.equal(audio.play("level"), true);
+          audio.configure({ master: 0.5, music: 0.25, effects: 0.4, muted: true });
+          assert.equal(audio.musicNodes.length, 0, "mute must stop current music voices");
+          assert.equal(audio.play("attack"), false, "mute must block effects");
+          audio.dispose();
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
@@ -478,7 +520,12 @@ jobs:
               "normalizeGameSettings(JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}'))",
               "gameSettings.joystickSensitivity",
               "gameSettings.cameraZoom",
-              "gameSettings.tapToMove",
+              "gameSettings.tapToMove",,
+              "const audioSystem=new AudioSystem()",
+              "function unlockGameAudio(){audioSystem.unlock()}",
+              "function playSfx(name){audioSystem.play(name)}",
+              "entryNotice.hidden=true;unlockGameAudio();",
+              "playSfx('attack')"
               "id=\"settingsPanel\"",
               "id=\"controlsPanel\"",
               "id=\"settingsOpenBtn\"",
