@@ -112,7 +112,7 @@ jobs:
               "Archer": {"pack": "gobkit-human003-pack", "path": "assets/characters/archer/archer.glb", "clips": common_clips},
               "Priestess": {"pack": "gobkit-human003-pack", "path": "assets/characters/mage/mage.glb", "clips": common_clips},
               "King": {"pack": "gobkit-human003-pack", "path": "assets/characters/prince/prince.glb", "clips": common_clips},
-              "Fox": {"pack": "gobkit-animal006-pack", "path": "assets/monsters/wolf.glb", "clips": ["idle", "walk", "attack", "dead"]},
+              "Dingo": {"pack": "gobkit-animal007-pack", "path": "assets/monsters/wolf.glb", "clips": ["idle", "walk", "attack", "dead"]},
               "OrcWarbandChampion": {"pack": "gobkit-human006-pack", "path": "assets/monsters/orc.glb", "clips": common_clips},
               "WerewolfCaptain": {"pack": "gobkit-human011-pack", "path": "assets/monsters/boss.glb", "clips": common_clips},
           }
