@@ -23,11 +23,18 @@ export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => 
         const height = Math.max(size.y, 0.001);
         const scale = definition.fallbackHeight / height;
         model.scale.setScalar(scale);
-        const scaledBounds = new THREE.Box3().setFromObject(model);
-        model.position.y -= scaledBounds.min.y;
-
         target.remove(fallbackGroup);
         target.add(model);
+
+        // Snap the model's actual world-space bounding-box bottom to the
+        // player's ground origin after it has been attached to its parent.
+        // This handles GLB files whose scene root has an unexpected offset.
+        model.updateMatrixWorld(true);
+        const worldBounds = new THREE.Box3().setFromObject(model);
+        const targetWorldPosition = new THREE.Vector3();
+        target.getWorldPosition(targetWorldPosition);
+        model.position.y += targetWorldPosition.y - worldBounds.min.y;
+        model.updateMatrixWorld(true);
         const mixer = gltf.animations?.length ? new THREE.AnimationMixer(model) : null;
         const clips = gltf.animations ?? [];
         const actions = {};
