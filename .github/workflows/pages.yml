@@ -134,7 +134,7 @@ jobs:
               "if(playerDead){paused=true;",
               "function tick(dt){if(paused||playerDead)return;",
               "animationState=playerDead?'death':'idle';if(playerDead)characterAnimations.play('death')",
-              "characterName=saved.characterName||'';refreshDerived()",
+              "const restoredStats=deriveJobProgression(stats,lv,gearStats());maxHp=restoredStats.maxHp;maxMp=restoredStats.maxMp",
               "stats.damage+(lv-1)*stats.damageGrowth+g.attack",
           ]
           missing_wiring = [item for item in required_game_wiring if item not in html]
