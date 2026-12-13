@@ -86,6 +86,16 @@ jobs:
           assert.equal(consumed.consumed, 1);
           assert.equal(consumed.inventory[0].quantity, 98);
           assert.equal(countInventoryItems(consumed.inventory, "sword"), 104);
+          const emptied = consumeInventoryItem(consumed.inventory, 0, 98);
+          assert.equal(emptied.consumed, 98);
+          assert.deepEqual(emptied.inventory, [
+            { id: "sword", quantity: 6 },
+            { id: "armor", quantity: 2 }
+          ], "empty stacks are removed without losing remaining stacks");
+          assert.equal(countInventoryItems(emptied.inventory), 8);
+          const overRequested = consumeInventoryItem(emptied.inventory, 0, 7);
+          assert.equal(overRequested.consumed, 0, "cannot consume beyond stack quantity");
+          assert.equal(overRequested.inventory[0].quantity, 6);
           const invalidAdd = addInventoryItem(consumed.inventory, "missing", 5, items);
           assert.deepEqual(invalidAdd, consumed.inventory, "unknown item IDs must be rejected");
           JS
