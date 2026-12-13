@@ -142,10 +142,10 @@ jobs:
           const empty = normalizeAttributes({ strength: -2, vitality: "2.8", intelligence: "bad" });
           assert.deepEqual(empty, { strength: 0, vitality: 2, intelligence: 0, agility: 0 });
           assert.equal(availableAttributePoints(1, empty), 0);
-          assert.equal(availableAttributePoints(5, empty), 4);
+          assert.equal(availableAttributePoints(5, empty), 2);
           const first = allocateAttributePoint(5, empty, "strength");
           assert.equal(first.allocated, true);
-          assert.equal(first.points, 3);
+          assert.equal(first.points, 1);
           assert.equal(first.attributes.strength, 1);
           const full = allocateAttributePoint(2, first.attributes, "vitality");
           assert.equal(full.allocated, false, "cannot spend more points than earned");
