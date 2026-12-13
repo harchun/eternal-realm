@@ -494,7 +494,7 @@ const ITEMS={
 let inventory=[],warehouseInventory=[],bankGold=0,equipment={weapon:null,armor:null,accessory:null},enhancements=normalizeEnhancements(),characterName='';
 let attributes=normalizeAttributes();
 let dungeonRun=createDungeonState();
-function readWorldEventClaims(){try{const value=JSON.parse(localStorage.getItem('eternal_realm_world_events')||'[]');return Array.isArray(value)?value.filter(id=>typeof id==='string'&&/^\\d{4}-\\d{2}-\\d{2}-\\d{4}$/.test(id)).slice(-30):[]}catch(e){return[]}}
+function readWorldEventClaims(){try{const value=JSON.parse(localStorage.getItem('eternal_realm_world_events')||'[]');return Array.isArray(value)?value.filter(id=>typeof id==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$/.test(id)).slice(-30):[]}catch(e){return[]}}
 function saveWorldEventClaims(){try{localStorage.setItem('eternal_realm_world_events',JSON.stringify(worldEventDefeatedIds.slice(-30)))}catch(e){}}
 let bossDefeated=false,worldEventDefeatedIds=readWorldEventClaims();
 let autoHunt=true,autoAcquireTimer=0,autoPotionTimer=0,autoSkillTimer=0;let autoSaveTimer=0;let reviveShield=0;let job='knight',stats=JOBS[job],maxHp=stats.hp,maxMp=stats.mp,hp=maxHp,mp=maxMp,lv=1,exp=0,gold=0,potions=5,kills=0,questDone=false,questProgress=createQuestProgress(),exploredRegions=[],skillCd=0,attackCd=0,playerDead=false,paused=true,gameStarted=false,buffTime=0,guardTime=0,target=null,destination=null,stickX=0,stickZ=0;
