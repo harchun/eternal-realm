@@ -130,3 +130,11 @@
 
 - 2026-12-14：替代素材研究：找到 Kitpile/Kay Lousberg 騎士 GLB（CC0 1.0、約 5,800 triangles、25 動畫）及 Gobkit 角色套件（CC0 1.0、含 Knight Captain、Archer 等角色與 Idle/Walk/Run/Death/Hit/Attack clips）。尚未下載或整合，不能標記 B01 完成。來源見 assets/characters/README.md。
 - 2026-12-14：修正 GitHub Pages 部署 workflow 的 concurrency 設定，將 `cancel-in-progress` 從 `true` 改為 `false`。此前連續提交時，新部署會取消舊部署，且 GitHub Pages 偶發回報找不到已上傳的 artifact；現在同一時間只執行一個部署工作。修正後 workflow run `49132601809` 與最新文件提交 run `49132617531` 均成功；A08/A09 已部署，仍待瀏覽器實際操作驗收。
+
+
+## 2026-12-14 移動與角色貼地修正
+
+- 修正地面高度：地面基準由 -0.08 調整至 0，並將道路微幅抬高避免與地面重疊，讓角色根節點的 y=0 對齊地面。
+- 修正手機觸控移動：畫布觸控現在可直接點地面設定移動目標，不再忽略 touch pointer；虛擬搖桿補上 preventDefault 與 lostpointercapture 重置。
+- 修正模型包圍盒計算：在讀取與縮放模型後明確更新 world matrix，再依縮放後包圍盒最低點校正腳底。
+- 這是程式層修正，尚未在實際 iPhone/桌面瀏覽器完成操作驗收；仍需確認角色是否貼地、虛擬搖桿與點地移動是否有效。
