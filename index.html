@@ -346,7 +346,7 @@ function buildPlayer(){modelDiagnostic=`載入中：${job}`;while(player.childre
  else{box(visual,.09,.9,.07,0xe0e8e8,.47,.62);box(visual,.42,.08,.12,0xb89550,.05,.62);if(job==='knight')box(visual,.12,.72,.48,0xb5c4c8,1.08,-.55)}
  player.add(visual);
  const request=++characterLoadRequest;
- loadCharacterModel(job,player,visual,(controller)=>{if(request!==characterLoadRequest){if(controller?.model)player.remove(controller.model);return;}characterAnimations.setCharacter(controller);animationState='idle';attackAnimationLock=0;});
+ loadCharacterModel(job,player,visual,(controller)=>{if(request!==characterLoadRequest){if(controller?.model)player.remove(controller.model);return;}characterAnimations.setCharacter(controller);attackAnimationLock=0;hitAnimationLock=0;animationState=playerDead?'death':'idle';if(playerDead)characterAnimations.play('death');});
  let ring=new THREE.Mesh(new THREE.RingGeometry(.45,.56,28),new THREE.MeshBasicMaterial({color:0xf2d17b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.025;player.add(ring);
 }
 document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('selected',b.dataset.job===job));
