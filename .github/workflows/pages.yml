@@ -40,6 +40,7 @@ jobs:
           cp src/data/EconomyStorage.js "$RUNNER_TEMP/EconomyStorage.mjs"
           cp src/data/CampNPCDialogue.js "$RUNNER_TEMP/CampNPCDialogue.mjs"
           cp src/data/QuestSystem.js "$RUNNER_TEMP/QuestSystem.mjs"
+          cp src/data/ShopCrafting.js "$RUNNER_TEMP/ShopCrafting.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
@@ -88,6 +89,7 @@ jobs:
           node --check "$RUNNER_TEMP/EconomyStorage.mjs"
           node --check "$RUNNER_TEMP/CampNPCDialogue.mjs"
           node --check "$RUNNER_TEMP/QuestSystem.mjs"
+          node --check "$RUNNER_TEMP/ShopCrafting.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -122,6 +124,7 @@ jobs:
           assert.ok(getNewlyCompletedQuests(progress, day).some((quest) => quest.id === "slime_hunt"));
           const claim = claimQuestReward(progress, "slime_hunt", day);
           assert.equal(claim.ok, true);
+          progress = claim.progress;
           assert.deepEqual(claim.reward, { gold: 45, exp: 55, title: "清理營地周邊" });
           assert.equal(claimQuestReward(claim.progress, "slime_hunt", day).ok, false);
           for (let i = 0; i < DAILY_QUEST.target - 3; i++) progress = recordMonsterKill(progress, "wolf", day);
@@ -139,6 +142,34 @@ jobs:
           assert.equal(getTrackedQuest(cycleTrackedQuest(progress, -1, day), day).id, "daily_hunt");
           assert.equal(createQuestProgress(nextTracked, day).trackedQuestId, "wolf_hunt", "selected tracker must persist");
 
+          JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const { buyShopItem, sellInventoryItem, craftInventoryItem } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/ShopCrafting.mjs"));
+          const definitions = {
+            rustySword: { price: 80, slot: "weapon" }, hunterBow: { price: 100, slot: "weapon" },
+            noviceStaff: { price: 110, slot: "weapon" }, leatherArmor: { price: 100, slot: "armor" },
+            ironArmor: { price: 160, slot: "armor" }, courageRing: { price: 220, slot: "accessory" },
+            slimeCore: { price: 8, kind: "material" }, wolfPelt: { price: 18, kind: "material" },
+            orcToken: { price: 28, kind: "material" }, beastHeart: { price: 120, kind: "material" }
+          };
+          const bought = buyShopItem({ gold: 250, inventory: [], itemId: "hunterBow", quantity: 2, definitions });
+          assert.equal(bought.ok, true);
+          assert.equal(bought.gold, 50);
+          assert.deepEqual(bought.inventory, [{ id: "hunterBow", quantity: 2 }]);
+          assert.equal(buyShopItem({ gold: 20, inventory: [], itemId: "ironArmor", definitions }).reason, "insufficient_gold");
+          const sold = sellInventoryItem({ gold: 0, inventory: [{ id: "hunterBow", quantity: 2 }], index: 0, quantity: 1, definitions });
+          assert.equal(sold.earned, 50);
+          assert.deepEqual(sold.inventory, [{ id: "hunterBow", quantity: 1 }]);
+          assert.equal(sellInventoryItem({ gold: 0, inventory: [{ id: "hunterBow", quantity: 1 }], index: 0, equipment: { weapon: "hunterBow" }, definitions }).reason, "equipped");
+          const materials = [{ id: "slimeCore", quantity: 4 }, { id: "wolfPelt", quantity: 2 }];
+          const crafted = craftInventoryItem({ gold: 100, inventory: materials, recipeId: "hunterBow", definitions });
+          assert.equal(crafted.ok, true);
+          assert.equal(crafted.gold, 55);
+          assert.deepEqual(crafted.inventory, [{ id: "slimeCore", quantity: 2 }, { id: "wolfPelt", quantity: 1 }, { id: "hunterBow", quantity: 1 }]);
+          const insufficient = craftInventoryItem({ gold: 100, inventory: [{ id: "slimeCore", quantity: 1 }], recipeId: "hunterBow", definitions });
+          assert.equal(insufficient.reason, "missing_materials");
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
