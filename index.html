@@ -244,7 +244,7 @@
 
 /* Character creation: prominent name field and viewport-aware layout */
 #classSelect{z-index:102;align-items:center;justify-content:center;padding:clamp(8px,2vw,22px);overflow:auto;overscroll-behavior:contain}
-#classCard{width:min(1040px,100%);max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(14px,2.2vw,26px);scrollbar-gutter:stable}
+#classCard{width:min(1040px,100%);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(14px,2.2vw,26px);scrollbar-gutter:stable}
 #nameFieldPanel{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(220px,1.5fr);gap:5px 14px;align-items:center;margin:16px 0 18px;padding:14px 16px;border:1px solid #d1ad65;border-radius:12px;background:linear-gradient(110deg,#4b3b22aa,#17251f 70%);box-shadow:inset 0 0 0 1px #e3c27a22}
 #nameFieldPanel>div{grid-row:span 3;display:flex;flex-direction:column;gap:6px}
 #nameFieldTitle{font-size:17px;color:#f5d994;letter-spacing:1px}
@@ -267,7 +267,7 @@
 }
 @media(max-width:420px){
  #classSelect{padding:6px}
- #classCard{max-height:calc(100dvh - 12px);padding:12px}
+ #classCard{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);padding:12px}
  #nameFieldPanel{margin:10px 0 12px;padding:11px}
  #nameFieldTitle{font-size:15px}
  #classLayout .classGrid{gap:7px}
@@ -278,7 +278,7 @@
 }
 @media (orientation:landscape) and (max-height:520px){
  #classSelect{padding:6px}
- #classCard{max-height:calc(100dvh - 12px);padding:10px 14px}
+ #classCard{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);padding:10px 14px}
  #classCard>p{margin-bottom:8px}
  #nameFieldPanel{grid-template-columns:150px minmax(220px,1fr);gap:3px 10px;margin:8px 0;padding:8px 12px}
  #nameFieldPanel>div{grid-row:span 3}
