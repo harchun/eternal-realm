@@ -18,6 +18,7 @@ export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => 
           }
         });
 
+        model.updateMatrixWorld(true);
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
         const height = Math.max(size.y, 0.001);
