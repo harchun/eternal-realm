@@ -259,7 +259,7 @@
 <div id="quest" class="panel"><b>新手試煉</b><div class="muted" id="questText">擊敗森林史萊姆</div><div>進度：<span id="kills">0</span> / 5</div><div class="muted" id="questReward">獎勵：經驗 100、金幣 100</div></div>
 <div id="target" class="panel"><b id="targetName">森林史萊姆</b><div class="muted">HP <span id="targetHp">36</span></div><div class="bar"><div id="targetBar" class="fill hpfill"></div></div></div>
 <div id="log">歡迎來到黎明之境。</div><div id="help">WASD 移動 · 點擊地面移動 · 點擊怪物鎖定<br>空白鍵攻擊 · Q 職業技能 · ESC 暫停</div>
-<div id="bottom"><button id="attack">⚔ 攻擊</button><button id="skill">✦ 技能 <small id="skillCd"></small></button><button id="potion">＋ 藥水</button><button id="inventoryBtn">背包</button><button id="pauseBtn">Ⅱ</button></div><div id="stick"><div id="knob"></div></div>
+<div id="bottom"><button id="autoHunt" aria-pressed="true">自動：ON</button><button id="attack">⚔ 攻擊</button><button id="skill">✦ 技能 <small id="skillCd"></small></button><button id="potion">＋ 藥水</button><button id="inventoryBtn">背包</button><button id="pauseBtn">Ⅱ</button></div><div id="stick"><div id="knob"></div></div>
 <div id="portraitNotice"><div class="noticeCard"><span class="rotateIcon">▱ ↻</span><strong>請將裝置旋轉為橫向</strong><p>《永恆領域：黎明之境》採用橫向 MMORPG 操作介面，請旋轉手機後繼續冒險。</p></div></div>
 </div>
 <script type="importmap">
@@ -285,7 +285,7 @@ const ITEMS={
  courageRing:{name:'勇氣戒指',slot:'accessory',attack:2,defense:1,hp:8,price:220,desc:'提升戰鬥能力的戒指'}
 };
 let inventory=[],equipment={weapon:null,armor:null,accessory:null},characterName='';
-let job='knight',stats=JOBS[job],maxHp=stats.hp,maxMp=stats.mp,hp=maxHp,mp=maxMp,lv=1,exp=0,gold=0,potions=5,kills=0,questDone=false,skillCd=0,attackCd=0,playerDead=false,paused=true,gameStarted=false,buffTime=0,guardTime=0,target=null,destination=null,stickX=0,stickZ=0;
+let autoHunt=true,autoAcquireTimer=0;let job='knight',stats=JOBS[job],maxHp=stats.hp,maxMp=stats.mp,hp=maxHp,mp=maxMp,lv=1,exp=0,gold=0,potions=5,kills=0,questDone=false,skillCd=0,attackCd=0,playerDead=false,paused=true,gameStarted=false,buffTime=0,guardTime=0,target=null,destination=null,stickX=0,stickZ=0;
 try{const saved=JSON.parse(localStorage.getItem('eternal_realm_save')||'null');if(saved&&JOBS[saved.job]){inventory=Array.isArray(saved.inventory)?saved.inventory.filter(x=>ITEMS[x]):[];equipment={weapon:ITEMS[saved.equipment?.weapon]?saved.equipment.weapon:null,armor:ITEMS[saved.equipment?.armor]?saved.equipment.armor:null,accessory:ITEMS[saved.equipment?.accessory]?saved.equipment.accessory:null};job=saved.job;stats=JOBS[job];lv=Math.max(1,saved.lv||1);maxHp=stats.hp+(lv-1)*8;maxMp=stats.mp+(lv-1)*4;hp=Math.min(maxHp,saved.hp??maxHp);mp=Math.min(maxMp,saved.mp??maxMp);exp=Math.max(0,saved.exp||0);gold=Math.max(0,saved.gold||0);potions=Math.max(0,saved.potions??5);kills=Math.max(0,saved.kills||0);questDone=!!saved.questDone;characterName=saved.characterName||''}}catch(e){}
 function saveGame(){if(!gameStarted)return;try{localStorage.setItem('eternal_realm_save',JSON.stringify({job,characterName,lv,hp,mp,exp,gold,potions,kills,questDone,inventory,equipment}))}catch(e){}}
 function gearStats(){let out={attack:0,defense:0,hp:0};for(const id of Object.values(equipment)){const it=ITEMS[id];if(it){out.attack+=it.attack;out.defense+=it.defense;out.hp+=it.hp}}return out}
@@ -349,7 +349,7 @@ function useSkill(){if(paused||playerDead||skillCd>0||mp<stats.skillCost)return;
  if(job==='prince'){hp=Math.min(maxHp,hp+20);buffTime=8;say('王者號令：恢復生命，8 秒內攻擊力提升。');burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0xf0ce70,2)}
  updateHud()}
 function usePotion(){if(paused||playerDead||potions<=0||hp>=maxHp)return;potions--;let heal=Math.min(55,maxHp-hp);hp+=heal;say('使用生命藥水，恢復 '+heal+' HP。');updateHud()}
-$('#attack').onclick=attack;$('#skill').onclick=useSkill;$('#potion').onclick=usePotion;
+$('#autoHunt').onclick=()=>{autoHunt=!autoHunt;$('#autoHunt').textContent=autoHunt?'自動：ON':'自動：OFF';$('#autoHunt').setAttribute('aria-pressed',String(autoHunt));if(!autoHunt){destination=null;say('已關閉自動尋怪。')}else{target=null;say('自動尋怪已啟動。')}};$('#attack').onclick=attack;$('#skill').onclick=useSkill;$('#potion').onclick=usePotion;
 function renderInventory(){const g=gearStats();$('#characterSummary').textContent=`${stats.name} Lv.${lv}｜攻擊 ${stats.damage+g.attack}｜防禦 ${g.defense}｜HP 上限 ${maxHp}｜金幣 ${gold}`;$('#equipmentSlots').innerHTML=['weapon','armor','accessory'].map(slot=>{const id=equipment[slot],it=id?ITEMS[id]:null;return `<div class="equipSlot"><b>${slot==='weapon'?'武器':slot==='armor'?'防具':'飾品'}</b>${it?it.name:'尚未裝備'}</div>`}).join('');$('#inventoryGrid').innerHTML=inventory.length?inventory.map((id,i)=>{const it=ITEMS[id];return `<div class="itemCard"><div><b class="itemRare">${it.name}</b><small>${it.desc}｜攻擊 +${it.attack} 防禦 +${it.defense} HP +${it.hp}</small></div><button data-equip="${i}">裝備</button></div>`}).join(''):'<div class="muted">背包目前沒有裝備。擊敗魔物有機會取得裝備。</div>';$('#inventoryGrid').querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(Number(b.dataset.equip)))}
 function equipItem(i){const id=inventory[i],it=ITEMS[id];if(!it)return;const old=equipment[it.slot];equipment[it.slot]=id;inventory.splice(i,1);if(old)inventory.push(old);refreshDerived();say('已裝備：'+it.name);renderInventory();updateHud()}
 $('#inventoryBtn').onclick=()=>{renderInventory();$('#inventoryPanel').style.display='flex';};$('#closeInventory').onclick=()=>$('#inventoryPanel').style.display='none';
@@ -386,8 +386,23 @@ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THRE
 $('#game').addEventListener('pointerdown',e=>{if(paused)return;let r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);let clickable=[];mobs.filter(m=>m.alive).forEach(m=>clickable.push(m.g));let hit=ray.intersectObjects(clickable,true)[0];if(hit){let m=mobs.find(x=>x.alive&&(x.g===hit.object||x.g.children.includes(hit.object)||x.g.children.some(c=>c===hit.object.parent)));if(!m){let obj=hit.object;while(obj.parent&&!m){m=mobs.find(x=>x.g===obj);obj=obj.parent}}if(m){selectTarget(m);return}}let p=new THREE.Vector3();if(ray.ray.intersectPlane(groundPlane,p)){destination=p;lastPointerDiagnostic=`點地成功 (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`;selectTarget(null)}else{lastPointerDiagnostic='點擊未命中地面'}});
 const stick=$('#stick'),knob=$('#knob');let stickId=null;function moveStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),max=42;if(l>max){dx*=max/l;dy*=max/l}stickX=dx/max;stickZ=dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)'}function resetStick(){stickId=null;stickX=stickZ=0;knob.style.transform=''}stick.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(stickId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId){e.preventDefault();moveStick(e)}});stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);stick.addEventListener('lostpointercapture',resetStick);
 const clock=new THREE.Clock();function updateProjectiles(dt){for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i],dir=p.to.clone().sub(p.mesh.position),len=dir.length();p.life-=dt;if(len<.35||p.life<=0){if(p.owner==='player'&&p.targetMob?.alive)damageMob(p.targetMob,p.damage);else if(p.owner==='player'){let near=mobs.filter(m=>m.alive&&m.g.position.distanceTo(p.to)<.8).sort((a,b)=>a.g.position.distanceTo(p.to)-b.g.position.distanceTo(p.to))[0];if(near)damageMob(near,p.damage)}else hurtPlayer(p.damage);scene.remove(p.mesh);projectiles.splice(i,1);continue}dir.normalize();p.mesh.position.addScaledVector(dir,Math.min(len,p.speed*dt))}}
-function tick(dt){if(paused)return;attackAnimationLock=Math.max(0,attackAnimationLock-dt);attackCd=Math.max(0,attackCd-dt);skillCd=Math.max(0,skillCd-dt);buffTime=Math.max(0,buffTime-dt);guardTime=Math.max(0,guardTime-dt);mp=Math.min(maxMp,mp+dt*(job==='mage'?2.2:1.2));
+function tick(dt){if(paused)return;autoAcquireTimer-=dt;attackAnimationLock=Math.max(0,attackAnimationLock-dt);attackCd=Math.max(0,attackCd-dt);skillCd=Math.max(0,skillCd-dt);buffTime=Math.max(0,buffTime-dt);guardTime=Math.max(0,guardTime-dt);mp=Math.min(maxMp,mp+dt*(job==='mage'?2.2:1.2));
  let ix=stickX+(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0),iz=stickZ+(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0),move=new THREE.Vector3(ix,0,iz);
+ const manualMove=move.lengthSq()>.01;
+ if(autoHunt&&!manualMove){
+   if((!target||!target.alive)&&autoAcquireTimer<=0){
+     const candidates=mobs.filter(m=>m.alive&&(m.type!=='boss'||questDone));
+     candidates.sort((a,b)=>a.g.position.distanceToSquared(player.position)-b.g.position.distanceToSquared(player.position));
+     if(candidates.length){target=candidates[0];say('自動鎖定：'+target.name);updateHud()}
+     autoAcquireTimer=.45;
+   }
+   if(target?.alive){
+     const toTarget=target.g.position.clone().sub(player.position);toTarget.y=0;
+     const distance=toTarget.length();
+     if(distance>stats.range*.82){destination=null;move.copy(toTarget.normalize())}
+     else{move.set(0,0,0);destination=null}
+   }
+ }
  if(destination&&move.lengthSq()<.01){move.copy(destination).sub(player.position);move.y=0;if(move.length()<.35){destination=null;move.set(0,0,0)}}
  if(move.lengthSq()>.01){move.normalize();player.position.addScaledVector(move,dt*stats.speed);player.rotation.y=Math.atan2(move.x,move.z)}
  const nextAnimation=attackAnimationLock>0?'attack':move.lengthSq()>.01?'walk':'idle';if(nextAnimation!==animationState){animationState=nextAnimation;characterAnimations.play(animationState)}
@@ -400,7 +415,7 @@ function tick(dt){if(paused)return;attackAnimationLock=Math.max(0,attackAnimatio
  }
  updateProjectiles(dt);
  for(let i=drops.length-1;i>=0;i--){let d=drops[i];d.life-=dt;d.mesh.rotation.y+=dt*2;if(d.mesh.position.distanceTo(player.position)<1.2){gold+=d.value;scene.remove(d.mesh);drops.splice(i,1);say('拾取金幣 +'+d.value);updateHud()}else if(d.life<=0){scene.remove(d.mesh);drops.splice(i,1)}}
- if(target?.alive&&player.position.distanceTo(target.g.position)<=stats.range&&attackCd<=0)attack();
+ if(autoHunt&&target?.alive&&player.position.distanceTo(target.g.position)<=stats.range&&attackCd<=0)attack();
  if(Math.random()<dt*.16){updateHud()}
 }
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);tick(dt);characterAnimations.update(dt);if(debugPanel){const moving=Math.hypot(stickX,stickZ)>.05;debugPanel.textContent=`遊戲：${gameStarted?'已開始':'尚未開始'} / ${paused?'暫停':'運行'}\n職業：${job}｜模型：${modelDiagnostic.split('\\n')[0]}\n玩家座標：X ${player.position.x.toFixed(2)} / Y ${player.position.y.toFixed(2)} / Z ${player.position.z.toFixed(2)}\n搖桿：${stickX.toFixed(2)}, ${stickZ.toFixed(2)}${moving?'（有輸入）':''}\n移動目標：${destination?destination.x.toFixed(1)+', '+destination.z.toFixed(1):'無'}\n觸控：${lastPointerDiagnostic}`;}camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+12,player.position.z+14),1-Math.pow(.001,dt));camera.lookAt(player.position.x,0,player.position.z);for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*e.size);e.mesh.material.opacity=Math.max(0,e.life/e.max*.8)}for(let i=effects.length-1;i>=0;i--)if(effects[i].life<=0){scene.remove(effects[i].mesh);effects.splice(i,1)}renderer.render(scene,camera)}
