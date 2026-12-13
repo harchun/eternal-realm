@@ -7,10 +7,14 @@ const loader = new GLTFLoader();
 export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => {}) {
   const definition = getCharacterDefinition(job);
   return new Promise((resolve) => {
+    const source = definition.modelUrl ?? new URL(`../../${definition.model}`, import.meta.url).href;
+    const report = (status, detail = "") => window.dispatchEvent(new CustomEvent("character-model-status", { detail: { job, status, detail, source } }));
+    report("loading");
     loader.load(
-      definition.modelUrl ?? new URL(`../../${definition.model}`, import.meta.url).href,
+      source,
       (gltf) => {
         const model = gltf.scene;
+        report("loaded", `動畫片段 ${gltf.animations?.length ?? 0} 個`);
         model.traverse((node) => {
           if (node.isMesh) {
             node.castShadow = true;
@@ -64,7 +68,7 @@ export function loadCharacterModel(job, target, fallbackGroup, onLoaded = () => 
         resolve(controller);
       },
       undefined,
-      () => resolve(null)
+      (error) => { report("failed", error?.message ?? "GLTF 載入失敗"); console.error("[CharacterAssetLoader] GLB load failed:", source, error); resolve(null); }
     );
   });
 }
