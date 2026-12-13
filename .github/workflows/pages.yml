@@ -701,7 +701,8 @@ jobs:
               "bankGold=Math.max(0,Math.floor(Number(saved.bankGold)||0))",
               "function moveWarehouseItem(direction,index)",
               "function moveWarehouseGold(direction)",
-              "if(d.itemId){playSfx('pickup');inventory=addInventoryItem(inventory,d.itemId,d.quantity,ITEMS)",
+              "const result=tryAddInventoryItem(inventory,d.itemId,d.quantity,ITEMS,{maxSlots:MAX_INVENTORY_SLOTS})",
+              "if(!result.ok)"
               "getCampDialogue(topic,{questDone,kills})",
               "function renderCampNPCDialogue(topic='main')",
               "id=\"npcChoices\"",
