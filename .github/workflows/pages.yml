@@ -43,10 +43,12 @@ jobs:
           cp src/data/ShopCrafting.js "$RUNNER_TEMP/ShopCrafting.mjs"
           cp src/data/GameSettings.js "$RUNNER_TEMP/GameSettings.mjs"
           cp src/audio/AudioSystem.js "$RUNNER_TEMP/AudioSystem.mjs"
+          cp src/data/DungeonSystem.js "$RUNNER_TEMP/DungeonSystem.mjs"
           node --check "$RUNNER_TEMP/CharacterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AnimationController.mjs"
           node --check "$RUNNER_TEMP/MonsterAssetLoader.mjs"
           node --check "$RUNNER_TEMP/AudioSystem.mjs"
+          node --check "$RUNNER_TEMP/DungeonSystem.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
@@ -187,6 +189,52 @@ jobs:
           assert.equal(audio.musicNodes.length, 0, "mute must stop current music voices");
           assert.equal(audio.play("attack"), false, "mute must block effects");
           audio.dispose();
+          JS
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const {
+            DUNGEONS, createDungeonState, normalizeDungeonState, startDungeon,
+            getDungeonStatus, getDungeonSpawnTypes, recordDungeonKill, leaveDungeon
+          } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/DungeonSystem.mjs"));
+          let state = createDungeonState();
+          assert.equal(getDungeonStatus(state).active, false);
+          assert.equal(startDungeon(state, "dawn_ruins", 2, { x: -4.7, z: 4.9 }).reason, "level_too_low");
+          const entered = startDungeon(state, "dawn_ruins", 3, { x: -4.7, z: 4.9 });
+          assert.equal(entered.ok, true);
+          state = entered.state;
+          assert.deepEqual(getDungeonSpawnTypes(state), ["slime", "slime", "slime"]);
+          assert.equal(getDungeonStatus(state).remaining, 3);
+          state = recordDungeonKill(state).state;
+          assert.equal(getDungeonStatus(state).remaining, 2);
+          const restored = normalizeDungeonState(state);
+          assert.equal(restored.active, true);
+          assert.equal(restored.waveKills, 1, "wave progress must survive reload normalization");
+          assert.deepEqual(getDungeonSpawnTypes(restored), ["slime", "slime"]);
+          state = recordDungeonKill(restored).state;
+          const waveOne = recordDungeonKill(state);
+          assert.equal(waveOne.waveCompleted, true);
+          assert.equal(waveOne.dungeonCleared, false);
+          state = waveOne.state;
+          assert.deepEqual(getDungeonSpawnTypes(state), ["wolf", "wolf"]);
+          state = recordDungeonKill(state).state;
+          state = recordDungeonKill(state).state;
+          const waveTwo = state;
+          assert.equal(getDungeonStatus(waveTwo).wave, 3);
+          assert.deepEqual(getDungeonSpawnTypes(waveTwo), ["orc", "orc"]);
+          state = recordDungeonKill(waveTwo).state;
+          const final = recordDungeonKill(state);
+          assert.equal(final.waveCompleted, true);
+          assert.equal(final.dungeonCleared, true);
+          assert.equal(final.state.active, false);
+          assert.equal(final.state.cleared, true);
+          assert.deepEqual(final.reward, { gold: 220, exp: 260, title: "晨曦遺跡" });
+          const abandoned = leaveDungeon(startDungeon(createDungeonState(), "dawn_ruins", 5, { x: 2.5, z: 3.2 }).state);
+          assert.equal(abandoned.ok, true);
+          assert.deepEqual(abandoned.returnPosition, { x: 2.5, z: 3.2 });
+          assert.equal(leaveDungeon(createDungeonState()).ok, false);
+          assert.equal(normalizeDungeonState({ dungeonId: "unknown", active: true }).active, false);
+          assert.equal(DUNGEONS.dawn_ruins.waves.length, 3);
           JS
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
@@ -515,6 +563,17 @@ jobs:
               "localStorage.setItem('eternal_realm_audio'",
               "audioSystem.unlock()",
               "playSfx('attack')",
+              "import { DUNGEONS, createDungeonState, normalizeDungeonState, startDungeon, getDungeonStatus, getDungeonSpawnTypes, recordDungeonKill, leaveDungeon } from './src/data/DungeonSystem.js'",
+              "function spawnDungeonWave()",
+              "function enterDungeon(data)",
+              "function exitCurrentDungeon()",
+              "function completeDungeon(result)",
+              "recordDungeonKill(dungeonRun)",
+              "id=\"dungeonStatus\"",
+              "id=\"dungeonExitBtn\"",
+              "if(dungeonRun.active){player.position.set(18.5,0,31.2)",
+              "m.dungeonMob",
+              "dungeonRun,exploredRegions",
               "playSfx('skill')",
               "normalizeGameSettings(JSON.parse(localStorage.getItem('eternal_realm_settings')||'{}'))",
               "gameSettings.joystickSensitivity",
