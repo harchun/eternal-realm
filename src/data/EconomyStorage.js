@@ -12,59 +12,39 @@ function validItem(definitions, id) {
 
 export function normalizeWarehouse(value, definitions, maxSlots = WAREHOUSE_MAX_SLOTS, maxStack = 99) {
   if (!Array.isArray(value)) return [];
-  const slots = Math.max(1, safeInt(maxSlots, WAREHOUSE_MAX_SLOTS));
-  const stackLimit = Math.max(1, safeInt(maxStack, 99));
-  const result = [];
+  const slots = Math.max(1, safeInt(maxSlots, WAREHOUSE_MAX_SLOTS)), stackLimit = Math.max(1, safeInt(maxStack, 99)), result = [];
   for (const entry of value) {
-    const id = typeof entry === "string" ? entry : entry?.id;
-    const quantity = safeInt(typeof entry === "string" ? 1 : entry?.quantity);
+    const id = typeof entry === "string" ? entry : entry?.id, quantity = safeInt(typeof entry === "string" ? 1 : entry?.quantity);
     if (!validItem(definitions, id) || quantity < 1) continue;
-    let remaining = quantity;
-    for (const stack of result) {
-      if (stack.id !== id || stack.quantity >= stackLimit) continue;
-      const moved = Math.min(stackLimit - stack.quantity, remaining);
-      stack.quantity += moved;
-      remaining -= moved;
-      if (!remaining) break;
+    if (definitions[id]?.slot) {
+      result.push({ id, quantity: 1, instanceId: typeof entry?.instanceId === "string" && entry.instanceId ? entry.instanceId : "warehouse-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8), quality: ["common", "uncommon", "rare", "epic", "legendary"].includes(entry?.quality) ? entry.quality : "common" });
+      for (let i = 1; i < quantity && result.length < slots; i++) result.push({ id, quantity: 1, instanceId: "warehouse-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8), quality: "common" });
+    } else {
+      let remaining = quantity;
+      for (const stack of result) { if (stack.id !== id || definitions[stack.id]?.slot || stack.quantity >= stackLimit) continue; const moved = Math.min(stackLimit - stack.quantity, remaining); stack.quantity += moved; remaining -= moved; if (!remaining) break; }
+      while (remaining > 0 && result.length < slots) { const moved = Math.min(stackLimit, remaining); result.push({ id, quantity: moved }); remaining -= moved; }
     }
-    while (remaining > 0 && result.length < slots) {
-      const moved = Math.min(stackLimit, remaining);
-      result.push({ id, quantity: moved });
-      remaining -= moved;
-    }
-    if (result.length >= slots && remaining > 0) break;
+    if (result.length >= slots) break;
   }
   return result;
 }
-
 export function transferItem(source, destination, index, quantity, definitions, options = {}) {
-  const maxSlots = Math.max(1, safeInt(options.maxSlots, WAREHOUSE_MAX_SLOTS));
-  const maxStack = Math.max(1, safeInt(options.maxStack, 99));
-  const from = Array.isArray(source) ? source.map((item) => ({ id: item.id, quantity: safeInt(item.quantity) })) : [];
-  const to = normalizeWarehouse(destination, definitions, maxSlots, maxStack);
-  const numericIndex = Number(index);
-  const at = Number.isFinite(numericIndex) ? Math.floor(numericIndex) : -1;
-  const amount = Math.max(1, safeInt(quantity, 1));
-  const stack = from[at];
-  if (!stack || !validItem(definitions, stack.id) || stack.quantity < amount) {
-    return { ok: false, reason: "invalid_source", source: from, destination: to };
+  const maxSlots = Math.max(1, safeInt(options.maxSlots, WAREHOUSE_MAX_SLOTS)), maxStack = Math.max(1, safeInt(options.maxStack, 99));
+  const from = Array.isArray(source) ? source.map((item) => ({ ...item, quantity: safeInt(item.quantity) })) : [];
+  const to = normalizeWarehouse(destination, definitions, maxSlots, maxStack), numericIndex = Number(index), at = Number.isFinite(numericIndex) ? Math.floor(numericIndex) : -1;
+  const amount = Math.max(1, safeInt(quantity, 1)), stack = from[at];
+  if (!stack || !validItem(definitions, stack.id) || stack.quantity < amount) return { ok: false, reason: "invalid_source", source: from, destination: to };
+  if (definitions[stack.id]?.slot) {
+    if (amount !== 1) return { ok: false, reason: "invalid_quantity", source: from, destination: to };
+    if (to.length >= maxSlots) return { ok: false, reason: "warehouse_full", source: from, destination: to };
+    to.push({ ...stack, quantity: 1 });
+  } else {
+    let remaining = amount;
+    for (const target of to) { if (target.id !== stack.id || definitions[target.id]?.slot || target.quantity >= maxStack) continue; const moved = Math.min(maxStack - target.quantity, remaining); target.quantity += moved; remaining -= moved; if (!remaining) break; }
+    while (remaining > 0 && to.length < maxSlots) { const moved = Math.min(maxStack, remaining); to.push({ id: stack.id, quantity: moved }); remaining -= moved; }
+    if (remaining > 0) return { ok: false, reason: "warehouse_full", source: from, destination: to };
   }
-  let remaining = amount;
-  for (const target of to) {
-    if (target.id !== stack.id || target.quantity >= maxStack) continue;
-    const moved = Math.min(maxStack - target.quantity, remaining);
-    target.quantity += moved;
-    remaining -= moved;
-    if (!remaining) break;
-  }
-  while (remaining > 0 && to.length < maxSlots) {
-    const moved = Math.min(maxStack, remaining);
-    to.push({ id: stack.id, quantity: moved });
-    remaining -= moved;
-  }
-  if (remaining > 0) return { ok: false, reason: "warehouse_full", source: from, destination: to };
-  from[at].quantity -= amount;
-  if (from[at].quantity === 0) from.splice(at, 1);
+  from[at].quantity -= amount; if (!from[at].quantity) from.splice(at, 1);
   return { ok: true, reason: "transferred", source: from, destination: to, itemId: stack.id, quantity: amount };
 }
 
