@@ -451,7 +451,7 @@ jobs:
           assert.equal(final.dungeonCleared, true);
           assert.equal(final.state.active, false);
           assert.equal(final.state.cleared, true);
-          assert.deepEqual(final.reward, { gold: 220, exp: 260, title: "晨曦遺跡" });
+          assert.deepEqual(final.reward, { gold: 220, exp: 260, title: "古魯丁地監" });
           const abandoned = leaveDungeon(startDungeon(createDungeonState(), "dawn_ruins", 5, { x: 2.5, z: 3.2 }).state);
           assert.equal(abandoned.ok, true);
           assert.deepEqual(abandoned.returnPosition, { x: 2.5, z: 3.2 });
