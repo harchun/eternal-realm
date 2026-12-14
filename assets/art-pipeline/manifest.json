@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "project": "Eternal Realm",
+  "artDirection": "HD-2D + 2.5D",
+  "units": "1 world unit = 1 metre",
+  "blockbench": "https://web.blockbench.net/",
+  "assets": []
+}
