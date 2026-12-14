@@ -104,6 +104,18 @@ jobs:
           node --check "$RUNNER_TEMP/AttributeProgression.mjs"
           node --check "$RUNNER_TEMP/InventoryStacks.mjs"
           node --check "$RUNNER_TEMP/EquipmentEnhancement.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const { normalizeEnhancements, calculateEnhancedStats } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/EquipmentEnhancement.mjs"));
+          const migrated = normalizeEnhancements({ weapon: 3, armor: 2, accessory: 1 }, { weapon: "rustySword", armor: "ironArmor", accessory: "courageRing" });
+          assert.equal(migrated.rustySword, 3, "legacy weapon enhancement must migrate to its item ID");
+          assert.equal(migrated.ironArmor, 2, "legacy armor enhancement must migrate to its item ID");
+          const switched = normalizeEnhancements(migrated, { weapon: "hunterBow", armor: "ironArmor", accessory: null });
+          assert.equal(switched.hunterBow || 0, 0, "a replacement item must not inherit the previous item's enhancement");
+          assert.equal(switched.ironArmor, 2, "the original armor enhancement must persist");
+          assert.deepEqual(calculateEnhancedStats({ attack: 4, defense: 0, hp: 0 }, switched.hunterBow), { attack: 4, defense: 0, hp: 0 });
+          JS
           node --check "$RUNNER_TEMP/EquipmentSystem.mjs"
           node --check "$RUNNER_TEMP/EconomyStorage.mjs"
           node --check "$RUNNER_TEMP/CampNPCDialogue.mjs"
