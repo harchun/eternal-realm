@@ -1,0 +1,345 @@
+{
+  "id": "01-gurudin-dungeon",
+  "name": "古魯丁地監",
+  "displayName": "古魯丁地監",
+  "version": 1,
+  "mapType": "dungeon",
+  "coordinateSystem": {
+    "unit": "metre",
+    "origin": "center",
+    "north": "+z",
+    "width": 96,
+    "depth": 96
+  },
+  "recommendedLevel": {
+    "min": 12,
+    "max": 22
+  },
+  "visualTheme": {
+    "biome": "underground-crypt",
+    "palette": [
+      "#393b3b",
+      "#66645b",
+      "#77704f",
+      "#a45b2f"
+    ],
+    "lighting": "warm-torch"
+  },
+  "bounds": {
+    "minX": -48,
+    "maxX": 48,
+    "minZ": -48,
+    "maxZ": 48
+  },
+  "floor": {
+    "type": "grid",
+    "tileSize": 4,
+    "rows": 24,
+    "columns": 24,
+    "baseMaterial": "crypt-stone",
+    "walkable": true
+  },
+  "rooms": [
+    {
+      "id": "entrance-hall",
+      "name": "入口大廳",
+      "center": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        18
+      ],
+      "height": 5,
+      "kind": "safe"
+    },
+    {
+      "id": "west-gallery",
+      "name": "西側墓廊",
+      "center": [
+        -24,
+        0
+      ],
+      "size": [
+        20,
+        16
+      ],
+      "height": 4,
+      "kind": "combat"
+    },
+    {
+      "id": "east-gallery",
+      "name": "東側墓廊",
+      "center": [
+        24,
+        0
+      ],
+      "size": [
+        20,
+        16
+      ],
+      "height": 4,
+      "kind": "combat"
+    },
+    {
+      "id": "north-chamber",
+      "name": "北側封印室",
+      "center": [
+        0,
+        28
+      ],
+      "size": [
+        22,
+        20
+      ],
+      "height": 6,
+      "kind": "elite"
+    },
+    {
+      "id": "south-crypt",
+      "name": "南側墓室",
+      "center": [
+        0,
+        -29
+      ],
+      "size": [
+        24,
+        18
+      ],
+      "height": 4,
+      "kind": "combat"
+    }
+  ],
+  "corridors": [
+    {
+      "from": "entrance-hall",
+      "to": "west-gallery",
+      "width": 6
+    },
+    {
+      "from": "entrance-hall",
+      "to": "east-gallery",
+      "width": 6
+    },
+    {
+      "from": "entrance-hall",
+      "to": "north-chamber",
+      "width": 7
+    },
+    {
+      "from": "entrance-hall",
+      "to": "south-crypt",
+      "width": 7
+    }
+  ],
+  "exits": [
+    {
+      "id": "gurudin-town-return",
+      "name": "返回古魯丁村",
+      "position": [
+        0,
+        0,
+        -43
+      ],
+      "targetRegion": "gurudin-town",
+      "targetSpawn": [
+        0,
+        0,
+        12
+      ],
+      "portalId": "portal-gurudin-01"
+    }
+  ],
+  "spawnPoints": [
+    {
+      "id": "player-entry",
+      "kind": "player",
+      "position": [
+        0,
+        0,
+        -38
+      ],
+      "safe": true
+    },
+    {
+      "id": "skeleton-west-01",
+      "kind": "monster",
+      "monsterId": "skeleton",
+      "position": [
+        -28,
+        0,
+        -2
+      ],
+      "radius": 5,
+      "count": 3,
+      "respawnSeconds": 35
+    },
+    {
+      "id": "skeleton-east-01",
+      "kind": "monster",
+      "monsterId": "skeleton",
+      "position": [
+        28,
+        0,
+        -2
+      ],
+      "radius": 5,
+      "count": 3,
+      "respawnSeconds": 35
+    },
+    {
+      "id": "zombie-north-01",
+      "kind": "monster",
+      "monsterId": "zombie",
+      "position": [
+        0,
+        0,
+        29
+      ],
+      "radius": 4,
+      "count": 2,
+      "respawnSeconds": 50
+    },
+    {
+      "id": "crypt-guard-boss",
+      "kind": "boss",
+      "monsterId": "crypt-guardian",
+      "position": [
+        0,
+        0,
+        34
+      ],
+      "radius": 2,
+      "count": 1,
+      "respawnSeconds": 900
+    }
+  ],
+  "pointsOfInterest": [
+    {
+      "id": "ancient-seal",
+      "kind": "interactable",
+      "name": "遠古封印",
+      "position": [
+        0,
+        0,
+        34
+      ]
+    },
+    {
+      "id": "torch-west",
+      "kind": "decoration",
+      "name": "西側火把",
+      "position": [
+        -10,
+        0,
+        7
+      ]
+    },
+    {
+      "id": "torch-east",
+      "kind": "decoration",
+      "name": "東側火把",
+      "position": [
+        10,
+        0,
+        7
+      ]
+    },
+    {
+      "id": "relic-cache",
+      "kind": "loot",
+      "name": "古代寶箱",
+      "position": [
+        -5,
+        0,
+        -29
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "id": "west-pillar-01",
+      "type": "pillar",
+      "position": [
+        -11,
+        0,
+        5
+      ],
+      "size": [
+        1.5,
+        4,
+        1.5
+      ]
+    },
+    {
+      "id": "east-pillar-01",
+      "type": "pillar",
+      "position": [
+        11,
+        0,
+        5
+      ],
+      "size": [
+        1.5,
+        4,
+        1.5
+      ]
+    },
+    {
+      "id": "north-seal-wall",
+      "type": "wall",
+      "position": [
+        0,
+        2.5,
+        17
+      ],
+      "size": [
+        18,
+        5,
+        1
+      ]
+    },
+    {
+      "id": "north-seal-door",
+      "type": "gate",
+      "position": [
+        0,
+        1.8,
+        18
+      ],
+      "size": [
+        4,
+        3.6,
+        0.6
+      ],
+      "locked": true
+    }
+  ],
+  "assetManifest": [
+    {
+      "assetId": "crypt-floor-module",
+      "format": "blockbench",
+      "file": "../models/crypt-floor-module.glb",
+      "source": "../blockbench/crypt-floor-module.bbmodel"
+    },
+    {
+      "assetId": "crypt-wall-module",
+      "format": "blockbench",
+      "file": "../models/crypt-wall-module.glb",
+      "source": "../blockbench/crypt-wall-module.bbmodel"
+    },
+    {
+      "assetId": "crypt-gate",
+      "format": "blockbench",
+      "file": "../models/crypt-gate.glb",
+      "source": "../blockbench/crypt-gate.bbmodel"
+    },
+    {
+      "assetId": "crypt-torch",
+      "format": "blockbench",
+      "file": "../models/crypt-torch.glb",
+      "source": "../blockbench/crypt-torch.bbmodel"
+    }
+  ]
+}
