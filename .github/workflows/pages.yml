@@ -50,6 +50,7 @@ jobs:
           cp src/data/WorldEventSystem.js "$RUNNER_TEMP/WorldEventSystem.mjs"
           cp src/world/TalkingIslandVillage.js "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           cp src/world/CapitalCity.js "$RUNNER_TEMP/CapitalCity.mjs"
+          cp src/world/CapitalCityHD2D.js "$RUNNER_TEMP/CapitalCityHD2D.mjs"
           cp src/world/WeatherSystem.js "$RUNNER_TEMP/WeatherSystem.mjs"
           cp assets/maps/scenes/01-gurudin-dungeon.js "$RUNNER_TEMP/GurudinDungeon.mjs"
           cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
@@ -64,6 +65,7 @@ jobs:
           node --check "$RUNNER_TEMP/WorldEventSystem.mjs"
           node --check "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           node --check "$RUNNER_TEMP/CapitalCity.mjs"
+          node --check "$RUNNER_TEMP/CapitalCityHD2D.mjs"
           node --check "$RUNNER_TEMP/WeatherSystem.mjs"
           node --check "$RUNNER_TEMP/GurudinDungeon.mjs"
           python3 -m json.tool assets/maps/regions/01-gurudin-dungeon.json >/dev/null
@@ -827,8 +829,6 @@ jobs:
               "player.position.set(0,0,10)",
               "if(Math.abs(m.g.position.x)<34&&Math.abs(m.g.position.z)<34)",
               "for(const townNpc of [...talkingIslandVillage.npcs,...(talkingIslandVillage.pedestrians||[])])capitalCity.group.add(townNpc)",
-              "import { buildCapitalCity } from './src/world/CapitalCity.js'",
-              "const capitalCity=buildCapitalCity(THREE,scene)",
               "const isInsideCapital=(position)=>!dungeonRun.active&&Math.abs(position.x)<=33.5&&Math.abs(position.z)<=33.5",
               "const inCampSafeZone=isInsideCapital(player.position)",
               "id:'capital_city',name:'主城'",
