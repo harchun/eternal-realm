@@ -772,7 +772,7 @@ jobs:
               "availableAttributePoints(lv,attributes)",
               "allocateAttributePoint(lv,attributes,key)",
               "deriveAttributeBonuses(attributes)",
-              "stepPlanarPosition(player.position,movement,dt,stats.speed+gearStats().speed)",
+              "stepPlanarPosition(player.position,movement,dt,stats.speed+gearStats().speed,movementBounds)",
               "能力點數 +'+levelsGained",
               'id="attributePanel"',
               "attributes=normalizeAttributes();inventory=[];equipment={weapon:null,armor:null,accessory:null}",
