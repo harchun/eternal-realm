@@ -49,6 +49,7 @@ jobs:
           cp src/data/BossEncounter.js "$RUNNER_TEMP/BossEncounter.mjs"
           cp src/data/WorldEventSystem.js "$RUNNER_TEMP/WorldEventSystem.mjs"
           cp src/world/TalkingIslandVillage.js "$RUNNER_TEMP/TalkingIslandVillage.mjs"
+          cp src/world/CapitalCity.js "$RUNNER_TEMP/CapitalCity.mjs"
           cp src/world/WeatherSystem.js "$RUNNER_TEMP/WeatherSystem.mjs"
           cp assets/maps/scenes/01-gurudin-dungeon.js "$RUNNER_TEMP/GurudinDungeon.mjs"
           cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
@@ -62,6 +63,7 @@ jobs:
           node --check "$RUNNER_TEMP/BossEncounter.mjs"
           node --check "$RUNNER_TEMP/WorldEventSystem.mjs"
           node --check "$RUNNER_TEMP/TalkingIslandVillage.mjs"
+          node --check "$RUNNER_TEMP/CapitalCity.mjs"
           node --check "$RUNNER_TEMP/WeatherSystem.mjs"
           node --check "$RUNNER_TEMP/GurudinDungeon.mjs"
           python3 -m json.tool assets/maps/regions/01-gurudin-dungeon.json >/dev/null
@@ -715,10 +717,11 @@ jobs:
               "calculateBasicAttackDamage(stats,lv,equipmentAttack,buffTime>0)",
               "calculateArcherArrowDamage(stats,lv,gearStats().attack)",
               "calculateMageSkillDamage(stats,lv,gearStats().attack)",
-              "function canSelectMob(m){if(m?.worldEventBoss)return Math.hypot(player.position.x+18,player.position.z-25)<=24;return Boolean(m&&canTargetMonster(m.type,questDone))}",
+              "function canSelectMob(m){if(isInsideCapital(player.position))return false;if(m?.worldEventBoss)return Math.hypot(player.position.x+40,player.position.z-20)<=24;return Boolean(m&&canTargetMonster(m.type,questDone))}",
               "function isMobInCurrentInstance(m)",
               "function syncWorldBossEvent()",
               "makeMob('boss',0,-39)",
+              "makeMob('boss',-40,20)",
               "function readWorldEventClaims()",
               "function saveWorldEventClaims()",
               "getWorldBossEventStatus(new Date(),worldEventDefeatedIds)",
@@ -815,6 +818,11 @@ jobs:
               "id=\"dungeonStatus\"",
               "id=\"dungeonExitBtn\"",
               "import { buildGurudinDungeon } from './assets/maps/scenes/01-gurudin-dungeon.js'",
+              "import { buildCapitalCity } from './src/world/CapitalCity.js'",
+              "const capitalCity=buildCapitalCity(THREE,scene)",
+              "const isInsideCapital=(position)=>!dungeonRun.active&&Math.abs(position.x)<=33.5&&Math.abs(position.z)<=33.5",
+              "const inCampSafeZone=isInsideCapital(player.position)",
+              "id:'capital_city',name:'主城'",
               "const gurudinDungeon=buildGurudinDungeon(THREE,scene)",
               "worldEnvironment.visible=false;gurudinDungeon.group.visible=true",
               "gurudinDungeon.blockers.some",
