@@ -91,7 +91,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
   const addBox=(parent,name,w,h,d,x,y,z,material,block=false)=>{
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.name=name;
     mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
-    if(block)city.blockers.push({x,z,w,d});return mesh;
+    if(block){const bounds=new THREE.Box3().setFromObject(mesh),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());city.blockers.push({x:center.x,z:center.z,w:Math.max(.2,size.x),d:Math.max(.2,size.z)});}return mesh;
   };
   const addSphere=(parent,name,r,x,y,z,material)=>{
     const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),material);mesh.name=name;
@@ -199,6 +199,51 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
       // Visible timber framing breaks up broad low-poly facades.
       for(const x of [-b.w*.42,b.w*.42])addBox(g,"shop-timber-post",.18,b.wallTop,.18,x,b.wallTop/2,b.d/2+.2,darkWood);
       addBox(g,"shop-timber-beam",b.w,.2,.18,0,b.wallTop-.22,b.d/2+.2,darkWood);
+    }
+  }
+
+  // Four occupied residential plots make the capital read as a lived-in town, not an empty plaza.
+  const addHouse=(id,x,z,wallColor,roofColor,signColor)=>{
+    const g=new THREE.Group();g.name=id;g.position.set(x,0,z);root.add(g);
+    const w=5.8,d=6.2;
+    addBox(g,id+"-foundation",w+.5,.42,d+.5,0,.21,0,darkStone,true);
+    addBox(g,id+"-body",w,3.35,d,0,1.88,0,wallColor,true);
+    addRoof(g,id+"-roof",w+1.1,d+1.1,0,3.45,0,1.9,roofColor);
+    addBox(g,id+"-doorway",1.2,2.2,.18,0,1.15,d/2+.12,darkWood);
+    addBox(g,id+"-door-plaque",.55,.8,.08,0,1.25,d/2+.23,signColor);
+    addBox(g,id+"-door-step",1.8,.22,.9,0,.12,d/2+.48,pale);
+    for(const wx of [-1.85,1.85]){
+      addWindow(g,wx,2.25,d/2+.12,.82);
+      addBox(g,id+"-window-shutter-left",.18,.95,.16,wx-.56,2.25,d/2+.25,wood);
+      addBox(g,id+"-window-shutter-right",.18,.95,.16,wx+.56,2.25,d/2+.25,wood);
+    }
+    for(const side of [-1,1]){
+      addBox(g,id+"-timber-post",.2,3.15,.2,side*2.72,1.82,d/2+.12,darkWood);
+      addBox(g,id+"-eave-bracket",.7,.18,.2,side*2.55,3.28,d/2+.18,roofGold);
+    }
+    addBox(g,id+"-front-beam",w,.2,.2,0,3.05,d/2+.12,darkWood);
+    const chimney=new THREE.Mesh(new THREE.BoxGeometry(.8,1.8,.85),stone);chimney.name=id+"-chimney";chimney.position.set(1.75,4.55,-1.55);chimney.castShadow=true;g.add(chimney);
+    addBox(g,id+"-chimney-cap",1,.18,1.05,1.75,5.48,-1.55,pale);
+    addBox(g,id+"-sign-arm",.12,.12,.8,1.1,2.45,d/2+.55,gold);
+    addBox(g,id+"-hanging-sign",.95,.72,.12,1.1,2.05,d/2+.92,signColor);
+    addLamp(x-4.1,z+3.8);
+    addFlowerBed(x+4.0,z+3.4,1.7,1.1);
+    return g;
+  };
+  addHouse("northwest-residence",-27,-5,stone,roof,roofGold);
+  addHouse("northeast-residence",27,-5,pale,roofGold,roof);
+  addHouse("southwest-residence",-27,24,pale,roof,roofGold);
+  addHouse("southeast-residence",27,24,stone,roofGold,roof);
+
+  // Paved pedestrian links, curb stones and drainage channels connect every district.
+  for(const axis of ["north","south","east","west"]){
+    const horizontal=axis==="east"||axis==="west";
+    const x=axis==="west"?-25:axis==="east"?25:0;
+    const z=axis==="north"?-25:axis==="south"?25:0;
+    const length=horizontal?42:42;
+    for(const side of [-1,1]){
+      const curb=addBox(root,"district-curb",horizontal?length:.22,.16,horizontal?.22:length,x+(horizontal?0:side*4.6),.11,z+(horizontal?side*4.6:0),pale);
+      curb.receiveShadow=true;
     }
   }
 
