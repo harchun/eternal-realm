@@ -32,7 +32,8 @@ export function buildGurudinDungeon(THREE, scene) {
   addBox("north-chamber-back-wall",22,5,1.4,0,2.5,38,trim);
   addBox("south-crypt-west-wall",1.4,4,18,-12,2,-29,trim);
   addBox("south-crypt-east-wall",1.4,4,18,12,2,-29,trim);
-  addBox("south-crypt-back-wall",24,4,1.4,0,2,-38,trim);
+  addBox("south-crypt-back-wall-left",9,4,1.4,-7.5,2,-38,trim);
+  addBox("south-crypt-back-wall-right",9,4,1.4,7.5,2,-38,trim);
   // Repeated pillars, sarcophagi and rubble create readable navigation silhouettes.
   const pillarPositions=[[-11,5],[11,5],[-34,5],[34,5],[-34,-5],[34,-5],[-8,29],[8,29]];
   for (let i=0;i<pillarPositions.length;i++) {
@@ -75,7 +76,7 @@ export function buildGurudinDungeon(THREE, scene) {
     {x:-24,z:8.4,w:18,d:1.4},{x:-24,z:-8.4,w:18,d:1.4},
     {x:24,z:8.4,w:18,d:1.4},{x:24,z:-8.4,w:18,d:1.4},
     {x:-11,z:28,w:1.4,d:20},{x:11,z:28,w:1.4,d:20},{x:0,z:38,w:22,d:1.4},
-    {x:-12,z:-29,w:1.4,d:18},{x:12,z:-29,w:1.4,d:18},{x:0,z:-38,w:24,d:1.4},
+    {x:-12,z:-29,w:1.4,d:18},{x:12,z:-29,w:1.4,d:18},{x:-7.5,z:-38,w:9,d:1.4},{x:7.5,z:-38,w:9,d:1.4},
     {x:-11,z:5,w:2.1,d:2.1},{x:11,z:5,w:2.1,d:2.1},
     {x:-34,z:5,w:2.1,d:2.1},{x:34,z:5,w:2.1,d:2.1},
     {x:-34,z:-5,w:2.1,d:2.1},{x:34,z:-5,w:2.1,d:2.1},
@@ -85,5 +86,5 @@ export function buildGurudinDungeon(THREE, scene) {
     {x:-5,z:-29,w:3.45,d:5.25},{x:5,z:-29,w:3.45,d:5.25},
     {x:0,z:18,w:5.4,d:1}
   ];
-  return {group:root, lights, portal, blockers, spawn:{x:0,z:-38}, bounds:{minX:-45,maxX:45,minZ:-45,maxZ:45}};
+  return {group:root, lights, portal, blockers, spawn:{x:0,z:-34}, bounds:{minX:-45,maxX:45,minZ:-45,maxZ:45}};
 }
