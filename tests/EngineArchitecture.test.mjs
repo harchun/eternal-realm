@@ -115,3 +115,13 @@ test("capital region remains monster-free and the runtime blocks hostile actions
   assert.ok(html.includes("if(!inCampSafeZone&&m.aggro"));
   assert.ok(detail.includes("root.userData.allowHostileSpawns=false"));
 });
+
+test("capital service buildings connect to the existing interiors without revealing the starter village", () => {
+  const html = source("index.html");
+  assert.ok(html.includes("capitalServiceLayout="));
+  assert.ok(html.includes("capitalCity.group.add(door.entrance)"));
+  assert.ok(html.includes("door.spawn={x:layout.spawn[0],z:layout.spawn[1]}"));
+  assert.ok(html.includes("const staffId=door.id==='weapon-shop'?'weapon':'general-store'?'general'"));
+  assert.ok(html.includes("if(activeInterior)return;"));
+  assert.ok(!html.includes("talkingIslandVillage.group.visible=true"));
+});
