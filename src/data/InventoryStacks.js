@@ -34,7 +34,7 @@ export function addInventoryEntry(inventory, entry, defs, maxStackSize = DEFAULT
   return result;
 }
 export function addInventoryItem(inventory, id, quantity = 1, defs, maxStackSize = DEFAULT_MAX_STACK) {
-  if (!valid(defs, id)) return normalizeInventory(inventory, defs, maxStackSize);
+  if (!valid(defs, id)) return Array.isArray(inventory) ? inventory.map((entry) => ({ ...entry, quantity: qty(entry.quantity, maxStackSize) })) : [];
   const amount = qty(quantity, Number.MAX_SAFE_INTEGER), result = normalizeInventory(inventory, defs, maxStackSize);
   if (gear(defs, id)) for (let i = 0; i < amount; i++) result.push(gearEntry({}, id));
   else append(result, id, amount, Math.max(1, Math.floor(Number(maxStackSize) || DEFAULT_MAX_STACK)));
