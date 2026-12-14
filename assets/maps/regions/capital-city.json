@@ -89,5 +89,27 @@
     }
   ],
   "collisionSource": "src/world/CapitalCity.js",
-  "artDirection": "HD-2D + 2.5D isometric"
+  "artDirection": "HD-2D + 2.5D isometric",
+  "assetManifest": [
+    {
+      "assetId": "capital-watchtower",
+      "source": "capital-city/blockbench/capital-watchtower.bbmodel",
+      "file": "capital-city/models/capital-watchtower.gltf"
+    },
+    {
+      "assetId": "capital-gatehouse",
+      "source": "capital-city/blockbench/capital-gatehouse.bbmodel",
+      "file": "capital-city/models/capital-gatehouse.gltf"
+    },
+    {
+      "assetId": "capital-palace-ornament",
+      "source": "capital-city/blockbench/capital-palace-ornament.bbmodel",
+      "file": "capital-city/models/capital-palace-ornament.gltf"
+    },
+    {
+      "assetId": "capital-fountain-ornament",
+      "source": "capital-city/blockbench/capital-fountain-ornament.bbmodel",
+      "file": "capital-city/models/capital-fountain-ornament.gltf"
+    }
+  ]
 }
