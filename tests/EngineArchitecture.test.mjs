@@ -6,6 +6,7 @@ import { createGameCamera, resizeGameCamera } from "../src/engine/Camera.js";
 import { createWorldLighting } from "../src/engine/Lighting.js";
 import { createGLTFAssetLoader, loadGLTFAsset } from "../src/engine/AssetLoader.js";
 import { WorldSceneManager } from "../src/engine/WorldSceneManager.js";
+import { FixedStepLoop } from "../src/engine/FixedStepLoop.js";
 
 const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
@@ -124,4 +125,17 @@ test("capital service buildings connect to the existing interiors without reveal
   assert.ok(html.includes("door.id==='general-store'?'general'"));
   assert.ok(html.includes("if(activeInterior)return;"));
   assert.ok(!html.includes("talkingIslandVillage.group.visible=true"));
+});
+
+
+test("game entry runs simulation through the fixed-step engine loop", () => {
+  const html = source("index.html");
+  assert.match(html, /import \{ FixedStepLoop \} from '.\/src\/engine\/FixedStepLoop\.js'/);
+  assert.match(html, /function updateFrame\(dt\)/);
+  assert.match(html, /function renderFrame\(\)/);
+  assert.match(html, /new FixedStepLoop\(\{update:updateFrame,render:renderFrame/);
+  assert.match(html, /fixedLoop\.start\(\)/);
+  assert.match(html, /fixedLoop\.resetClock\(\)/);
+  assert.doesNotMatch(html, /function animate\(\)/);
+  assert.equal(typeof FixedStepLoop, "function");
 });

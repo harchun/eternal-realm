@@ -56,6 +56,7 @@ jobs:
           cp src/engine/Lighting.js "$RUNNER_TEMP/Lighting.mjs"
           cp src/engine/AssetLoader.js "$RUNNER_TEMP/AssetLoader.mjs"
           cp src/engine/WorldSceneManager.js "$RUNNER_TEMP/WorldSceneManager.mjs"
+          cp src/engine/FixedStepLoop.js "$RUNNER_TEMP/FixedStepLoop.mjs"
           cp src/world/capital-city.js "$RUNNER_TEMP/capital-city.mjs"
           cp assets/maps/regions/index.js "$RUNNER_TEMP/WorldRegions.mjs"
           cp src/world/WeatherSystem.js "$RUNNER_TEMP/WeatherSystem.mjs"
@@ -78,6 +79,7 @@ jobs:
           node --check "$RUNNER_TEMP/Lighting.mjs"
           node --check "$RUNNER_TEMP/AssetLoader.mjs"
           node --check "$RUNNER_TEMP/WorldSceneManager.mjs"
+          node --check "$RUNNER_TEMP/FixedStepLoop.mjs"
           node --check "$RUNNER_TEMP/capital-city.mjs"
           node --check "$RUNNER_TEMP/WorldRegions.mjs"
           node --check "$RUNNER_TEMP/WeatherSystem.mjs"
@@ -972,6 +974,8 @@ jobs:
               path.write_bytes(raw)
               print(f"Validated {name}: {len(raw)} bytes, {len(document.get('meshes', []))} meshes, {len(document['skins'])} skin, clips={','.join(sorted(clip_names))}")
           PY
+      - name: Run client regression tests
+        run: npm run test:client
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
