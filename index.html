@@ -695,7 +695,7 @@ const REGION_SPAWNS={
  wolf_woods:{type:'wolf',points:[[-41,-20],[-40,-10],[-41,0],[-40,10],[-41,20]]},
  orc_grove:{type:'orc',points:[[41,-20],[40,-10],[41,0],[40,10],[41,20]]}
 };
-function spawnInitial(){for(const region of Object.values(REGION_SPAWNS)){for(const [x,z] of region.points)mobs.push(makeMob(region.type,x,z))}}
+function spawnInitial(){for(const region of Object.values(REGION_SPAWNS)){for(const [x,z] of region.points){if(Math.abs(x)<=33.5&&Math.abs(z)<=33.5){console.error("Blocked hostile spawn inside capital safe zone:",x,z);continue;}mobs.push(makeMob(region.type,x,z));}}}
 spawnInitial();let boss=null,worldEventBoss=null,worldEventActiveId=null,worldEventSyncTimer=0;
 function ensureBossSpawned(){if(questDone&&!boss&&!bossDefeated){boss=makeMob('boss',0,-39);boss.storyBoss=true;mobs.push(boss)}}
 function syncBossPhase(mob){if(!mob||mob.type!=='boss'||!mob.alive)return;const next=resolveBossPhase(mob.hp,mob.maxHp);if(next===mob.bossPhase)return;mob.bossPhase=next;const phase=getBossPhaseStats(next);mob.damage=phase.damage*(mob.worldEventBoss?1.35:1);mob.speed=phase.speed*(mob.worldEventBoss?1.15:1);mob.attack=0.35;mob.attackWindup=0;burst(mob.g.position.clone().add(new THREE.Vector3(0,1,0)),phase.projectileColor,1.45);say((mob.worldEventBoss?'世界首領':'森林巨獸')+'進入「'+phase.title+'」階段！');updateDynamicHud()}
