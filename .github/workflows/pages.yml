@@ -51,6 +51,8 @@ jobs:
           cp src/world/TalkingIslandVillage.js "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           cp src/world/CapitalCity.js "$RUNNER_TEMP/CapitalCity.mjs"
           cp src/world/CapitalCityHD2D.js "$RUNNER_TEMP/CapitalCityHD2D.mjs"
+          cp src/world/capital-city.js "$RUNNER_TEMP/capital-city.mjs"
+          cp assets/maps/regions/index.js "$RUNNER_TEMP/WorldRegions.mjs"
           cp src/world/WeatherSystem.js "$RUNNER_TEMP/WeatherSystem.mjs"
           cp assets/maps/scenes/01-gurudin-dungeon.js "$RUNNER_TEMP/GurudinDungeon.mjs"
           cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
@@ -66,9 +68,13 @@ jobs:
           node --check "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           node --check "$RUNNER_TEMP/CapitalCity.mjs"
           node --check "$RUNNER_TEMP/CapitalCityHD2D.mjs"
+          node --check "$RUNNER_TEMP/capital-city.mjs"
+          node --check "$RUNNER_TEMP/WorldRegions.mjs"
           node --check "$RUNNER_TEMP/WeatherSystem.mjs"
           node --check "$RUNNER_TEMP/GurudinDungeon.mjs"
           python3 -m json.tool assets/maps/regions/01-gurudin-dungeon.json >/dev/null
+          python3 -m json.tool assets/maps/regions/capital-city.json >/dev/null
+          python3 -m json.tool assets/art-pipeline/manifest.json >/dev/null
           node --check "$RUNNER_TEMP/PvPCombat.mjs"
           node --check "$RUNNER_TEMP/PvPProtocol.mjs"
           node --input-type=module <<'JS'
