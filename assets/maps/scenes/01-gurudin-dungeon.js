@@ -66,7 +66,7 @@ export function buildGurudinDungeon(THREE, scene) {
   addBox("relic-chest-body",2,.9,1.25,-5,.45,-29,trim);
   addBox("relic-chest-lid",2.1,.35,1.35,-5,1.05,-29,metal);
   // Exit portal visual marker; actual transition is handled by region graph.
-  const portal = new THREE.Group(); portal.name="portal-gurudin-01"; portal.position.set(0,0,-43);
+  const portal = new THREE.Group(); portal.name="portal-gurudin-01"; portal.position.set(0,0,-43); portal.userData.portal={kind:'dungeon_exit',name:'返回說話之島'};
   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.18,10,32),new THREE.MeshStandardMaterial({color:0x6c9bb7,emissive:0x285b83,emissiveIntensity:1.1}));
   ring.position.y=2.1; portal.add(ring);
   const glow=new THREE.PointLight(0x5798c9,1.5,10); glow.position.y=2.1; portal.add(glow); root.add(portal);
