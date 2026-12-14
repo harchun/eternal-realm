@@ -168,6 +168,7 @@ export function buildCapitalCity(THREE, scene) {
   cylinder(root,"grand-fountain-basin",4.25,4.65,.6,0,.32,0,lightStone,20);
   cylinder(root,"grand-fountain-water",3.78,3.78,.12,0,.68,0,water,24);
   cylinder(root,"grand-fountain-pedestal",.72,1.1,2.1,0,1.65,0,gold,12);
+  blockers.push({x:0,z:0,w:9.5,d:9.5});
   cylinder(root,"grand-fountain-upper-bowl",1.35,.55,.38,0,2.75,0,lightStone,16);
   const fountainTip=new THREE.Mesh(new THREE.OctahedronGeometry(.72),gold);fountainTip.position.set(0,3.35,0);root.add(fountainTip);
   // Street lamps, benches, flower beds and flags.
