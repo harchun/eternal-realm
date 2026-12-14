@@ -524,7 +524,7 @@ jobs:
             normalizeEnhancements, getEnhancementCost,
             calculateEnhancedStats, attemptEnhancement
           } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/EquipmentEnhancement.mjs"));
-          assert.deepEqual(normalizeEnhancements({ weapon: 9, armor: -2, accessory: "3.8" }), { weapon: 5, armor: 0, accessory: 3 });
+          assert.deepEqual(normalizeEnhancements({ weapon: 9, armor: -2, accessory: "3.8" }, { weapon: "rustySword", armor: "ironArmor", accessory: "courageRing" }), { rustySword: 5, ironArmor: 0, courageRing: 3 });
           assert.equal(getEnhancementCost(0), 100);
           assert.equal(getEnhancementCost(2), 900);
           assert.equal(getEnhancementCost(5), null);
@@ -727,10 +727,10 @@ jobs:
               "const out=calculateEquipmentBonuses(equipment,ITEMS)",
               "const result=equipInventoryStack(equipment,inventory,i,ITEMS)",
               "const result=unequipEquipmentSlot(equipment,inventory,slot,ITEMS)",
-              "normalizeEnhancements(saved.enhancements)",
-              "calculateEnhancedStats(it,enhancements[slot])",
+              "normalizeEnhancements(saved.enhancements,equipment)",
+              "calculateEnhancedStats(it,enhancements[equipment[slot]]||0)",
               "function enhanceEquipment(slot)",
-              "attemptEnhancement({gold,currentLevel:enhancements[slot],roll:Math.random()})",
+              "attemptEnhancement({gold,currentLevel:enhancements[id]||0,roll:Math.random()})",
               "inventory,equipment,attributes,enhancements",
               "function renderMiniMap()",
               "function updateDynamicHud()",
