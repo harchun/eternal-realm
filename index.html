@@ -459,7 +459,8 @@ import { DEFAULT_GAME_SETTINGS, normalizeGameSettings } from './src/data/GameSet
 import { AudioSystem } from './src/audio/AudioSystem.js';
 import { createWeatherSystem } from './src/world/WeatherSystem.js';
 import { buildTalkingIslandVillage, isVillagePositionBlocked, isInteriorPositionBlocked } from './src/world/TalkingIslandVillage.js';
-import { buildCapitalCity } from './src/world/CapitalCity.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/loaders/GLTFLoader.js';
+import { buildCapitalCity } from './src/world/CapitalCityHD2D.js';
 import { buildGurudinDungeon } from './assets/maps/scenes/01-gurudin-dungeon.js';
 import { DUNGEONS, createDungeonState, normalizeDungeonState, startDungeon, getDungeonStatus, getDungeonSpawnTypes, recordDungeonKill, leaveDungeon } from './src/data/DungeonSystem.js';
 import { BOSS_PHASES, resolveBossPhase, getBossPhaseStats } from './src/data/BossEncounter.js';
@@ -560,7 +561,7 @@ for(let i=0;i<75;i++){let x=(Math.random()-.5)*90,z=(Math.random()-.5)*90;if(Mat
 // Calibrated village props: 1 world unit = 1 metre; character target height ≈ 1.8 m.
 const talkingIslandVillage=buildTalkingIslandVillage(THREE,scene);
 talkingIslandVillage.group.visible=false;
-const capitalCity=buildCapitalCity(THREE,scene);
+const capitalCity=buildCapitalCity(THREE,scene,GLTFLoader);
 for(const townNpc of [...talkingIslandVillage.npcs,...(talkingIslandVillage.pedestrians||[])])capitalCity.group.add(townNpc);
 const isInsideCapital=(position)=>!dungeonRun.active&&Math.abs(position.x)<=33.5&&Math.abs(position.z)<=33.5;
 const isCapitalPositionBlocked=(x,z)=>capitalCity.blockers.some(b=>Math.abs(x-b.x)<b.w/2+.48&&Math.abs(z-b.z)<b.d/2+.48);
