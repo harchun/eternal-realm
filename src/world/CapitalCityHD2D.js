@@ -122,6 +122,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
       crown.position.set(Math.sin(i*2.1)*.34*scale,1.75*scale+i*.3*scale,Math.cos(i*1.7)*.28*scale);
       crown.castShadow=true;crown.receiveShadow=true;group.add(crown);
     }
+    city.blockers.push({x,z,w:1.15*scale,d:1.15*scale});
     return group;
   };
   const addLamp=(x,z)=>{
@@ -131,12 +132,14 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
     addBox(group,"lamp-housing",.55,.48,.55,.48,2.72,0,darkWood);
     const pane=addBox(group,"lamp-glass",.34,.3,.34,.48,2.7,.03,flame);
     const light=new THREE.PointLight(0xffbd70,.28,7,2);light.position.set(.48,2.75,.1);group.add(light);
+    city.blockers.push({x,z,w:.55,d:.55});
   };
   const addFlowerBed=(x,z,w=2.8,d=1.4)=>{
     const bed=new THREE.Group();bed.name="capital-flower-bed";bed.position.set(x,0,z);root.add(bed);
     addBox(bed,"flowerbed-soil",w,.18,d,0,.1,0,mat(0x3e5133));
+    city.blockers.push({x,z,w:w*.82,d:d*.82});
     for(let i=0;i<15;i++){
-      const fx=(Math.random()-.5)*(w-.3),fz=(Math.random()-.5)*(d-.3);
+      const fx=(((i*7)%13)/6-1)*(w-.3)/2,fz=(((i*11)%13)/6-1)*(d-.3)/2;
       addBox(bed,"flower-stem",.035,.22,.035,fx,.28,fz,leaf);
       addSphere(bed,"flower-head",.13,fx,.42,fz,i%3===0?blueFlower:flower);
     }
@@ -236,7 +239,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
 
   // Four small guard kiosks and statues make the gate approaches legible.
   for(const [x,z,rot] of [[-27,-27,0],[27,-27,0],[-27,27,0],[27,27,0]]){
-    const plinth=addBox(root,"capital-statue-plinth",1.8,.7,1.8,x,.35,z,pale);
+    const plinth=addBox(root,"capital-statue-plinth",1.8,.7,1.8,x,.35,z,pale,true);
     const statue=new THREE.Group();statue.name="capital-knight-statue";statue.position.set(x,0,z);root.add(statue);
     addBox(statue,"statue-body",.58,1.45,.42,0,1.35,0,darkStone);
     addSphere(statue,"statue-head",.34,0,2.28,0,gold);
@@ -268,6 +271,14 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
       },undefined,error=>console.warn("Capital model fallback:",item.file,error));
     }
   }
+  // The visual dressing also contributes to the walkability collision map.
+  root.traverse(object=>{
+    if(!object.isMesh)return;
+    const name=object.name||"";
+    if(!["garden-hedge","market-stall-counter","market-stall-post","capital-bridge-rail","gate-pillar-left","gate-pillar-right"].includes(name))return;
+    const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+    city.blockers.push({x:center.x,z:center.z,w:Math.max(.2,size.x),d:Math.max(.2,size.z)});
+  });
   city.loadedAssets=loadedAssets;
   city.textures=textures;
   return city;
