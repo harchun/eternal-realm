@@ -50,6 +50,7 @@ jobs:
           cp src/data/WorldEventSystem.js "$RUNNER_TEMP/WorldEventSystem.mjs"
           cp src/world/TalkingIslandVillage.js "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           cp src/world/WeatherSystem.js "$RUNNER_TEMP/WeatherSystem.mjs"
+          cp assets/maps/scenes/01-gurudin-dungeon.js "$RUNNER_TEMP/GurudinDungeon.mjs"
           cp src/data/PvPCombat.js "$RUNNER_TEMP/PvPCombat.mjs"
           cp src/data/PvPProtocol.js "$RUNNER_TEMP/PvPProtocol.mjs"
           node --check "$RUNNER_TEMP/AccountApi.mjs"
@@ -62,6 +63,8 @@ jobs:
           node --check "$RUNNER_TEMP/WorldEventSystem.mjs"
           node --check "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           node --check "$RUNNER_TEMP/WeatherSystem.mjs"
+          node --check "$RUNNER_TEMP/GurudinDungeon.mjs"
+          python3 -m json.tool assets/maps/regions/01-gurudin-dungeon.json >/dev/null
           node --check "$RUNNER_TEMP/PvPCombat.mjs"
           node --check "$RUNNER_TEMP/PvPProtocol.mjs"
           node --input-type=module <<'JS'
@@ -811,7 +814,11 @@ jobs:
               "recordDungeonKill(dungeonRun)",
               "id=\"dungeonStatus\"",
               "id=\"dungeonExitBtn\"",
-              "if(dungeonRun.active){player.position.set(18.5,0,31.2)",
+              "import { buildGurudinDungeon } from './assets/maps/scenes/01-gurudin-dungeon.js'",
+              "const gurudinDungeon=buildGurudinDungeon(THREE,scene)",
+              "worldEnvironment.visible=false;gurudinDungeon.group.visible=true",
+              "gurudinDungeon.blockers.some",
+              "if(dungeonRun.active){worldEnvironment.visible=false;gurudinDungeon.group.visible=true;",
               "m.dungeonMob",
               "dungeonRun,bossDefeated,worldEventDefeatedIds,exploredRegions",
               "import { BOSS_PHASES, resolveBossPhase, getBossPhaseStats } from './src/data/BossEncounter.js'",
