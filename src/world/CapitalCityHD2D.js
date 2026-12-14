@@ -5,6 +5,7 @@
  * editable Blockbench sources and matching glTF exports live beside this file.
  */
 import { buildCapitalCity as buildCapitalCityBase } from "./CapitalCity.js";
+import { createGLTFAssetLoader, loadGLTFAsset } from "../engine/AssetLoader.js";
 
 function makePixelTexture(THREE, kind) {
   const canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
@@ -252,7 +253,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
   // Imported, editable Blockbench-authored modular GLB assets augment the city.
   const loadedAssets=[];
   if(GLTFLoader){
-    const loader=new GLTFLoader();
+    const loader=createGLTFAssetLoader(GLTFLoader);
     const placements=[
       {file:"capital-watchtower.gltf",positions:[[-33,-33],[-33,33],[33,-33],[33,33]],scale:1.0},
       {file:"capital-gatehouse.gltf",positions:[[0,-33],[0,33],[-33,0],[33,0]],scale:1.0},
@@ -260,7 +261,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
       {file:"capital-fountain-ornament.gltf",positions:[[-12,-12],[12,-12],[-12,12],[12,12]],y:.05,scale:.22}
     ];
     for(const item of placements){
-      loader.load("./assets/maps/capital-city/models/"+item.file,gltf=>{
+      loadGLTFAsset(loader,"./assets/maps/capital-city/models/"+item.file).then(gltf=>{
         for(const [x,z] of item.positions){
           const model=gltf.scene.clone(true);model.name="bbmodel-export-"+item.file;model.position.set(x,item.y??.05,z);model.scale.setScalar(item.scale);
           model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
@@ -268,7 +269,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
           if(item.file==="capital-gatehouse.gltf")root.traverse(o=>{if(["gate-pillar-left","gate-pillar-right","gate-lintel","gate-crown","gate-pillar-cap","gate-banner"].includes(o.name))o.visible=false});
           root.add(model);loadedAssets.push(item.file);
         }
-      },undefined,error=>console.warn("Capital model fallback:",item.file,error));
+      }).catch(error=>console.warn("Capital model fallback:",item.file,error));
     }
   }
   // The visual dressing also contributes to the walkability collision map.
