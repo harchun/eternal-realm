@@ -37,6 +37,7 @@ jobs:
           printf '{"type":"module"}\n' > "$RUNNER_TEMP/package.json"
           cp src/data/EquipmentEnhancement.js "$RUNNER_TEMP/EquipmentEnhancement.mjs"
           cp src/data/EquipmentSystem.js "$RUNNER_TEMP/EquipmentSystem.mjs"
+          cp src/data/EquipmentQuality.js "$RUNNER_TEMP/EquipmentQuality.mjs"
           cp src/data/EconomyStorage.js "$RUNNER_TEMP/EconomyStorage.mjs"
           cp src/data/CampNPCDialogue.js "$RUNNER_TEMP/CampNPCDialogue.mjs"
           cp src/data/QuestSystem.js "$RUNNER_TEMP/QuestSystem.mjs"
@@ -117,7 +118,33 @@ jobs:
           assert.deepEqual(calculateEnhancedStats({ attack: 4, defense: 0, hp: 0 }, switched.hunterBow), { attack: 4, defense: 0, hp: 0 });
           JS
           node --check "$RUNNER_TEMP/EquipmentSystem.mjs"
+          node --check "$RUNNER_TEMP/EquipmentQuality.mjs"
           node --check "$RUNNER_TEMP/EconomyStorage.mjs"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { pathToFileURL } from "node:url";
+          const root = process.env.RUNNER_TEMP;
+          const { normalizeInventory, tryAddInventoryItem } = await import(pathToFileURL(root + "/InventoryStacks.mjs"));
+          const { equipInventoryStack, unequipEquipmentSlot, normalizeEquipmentInstances } = await import(pathToFileURL(root + "/EquipmentSystem.mjs"));
+          const { calculateQualityStats } = await import(pathToFileURL(root + "/EquipmentQuality.mjs"));
+          const defs = { blade: { slot: "weapon", attack: 10 }, mail: { slot: "armor", defense: 8 }, ore: {} };
+          const added = tryAddInventoryItem([], "blade", 1, defs, { instance: { instanceId: "blade-001", quality: "rare" } });
+          assert.equal(added.ok, true);
+          assert.equal(added.inventory[0].instanceId, "blade-001");
+          assert.equal(added.inventory[0].quality, "rare");
+          const equipped = equipInventoryStack({}, added.inventory, 0, defs);
+          assert.equal(equipped.equipment.weapon, "blade");
+          assert.equal(equipped.equipmentInstances.weapon.instanceId, "blade-001");
+          assert.equal(equipped.equipmentInstances.weapon.quality, "rare");
+          const removed = unequipEquipmentSlot(equipped.equipment, equipped.inventory, "weapon", defs, equipped.equipmentInstances);
+          assert.equal(removed.inventory[0].instanceId, "blade-001");
+          assert.equal(removed.inventory[0].quality, "rare");
+          assert.equal(calculateQualityStats(defs.blade, "rare").attack, 12);
+          assert.deepEqual(normalizeEquipmentInstances({}, { weapon: "blade" }, defs).weapon, { instanceId: "blade", quality: "common" });
+          const legacy = normalizeInventory([{ id: "blade", quantity: 2 }], defs);
+          assert.equal(legacy.length, 2, "legacy equipment stacks must split into individual instances");
+          assert.notEqual(legacy[0].instanceId, legacy[1].instanceId);
+          JS
           node --check "$RUNNER_TEMP/CampNPCDialogue.mjs"
           node --check "$RUNNER_TEMP/QuestSystem.mjs"
           node --check "$RUNNER_TEMP/ShopCrafting.mjs"
@@ -724,9 +751,9 @@ jobs:
               "data-unequip",
               "normalizeEquipment, calculateEquipmentBonuses, equipInventoryStack, unequipEquipmentSlot",
               "equipment=normalizeEquipment(saved.equipment,ITEMS)",
-              "const out=calculateEquipmentBonuses(equipment,ITEMS)",
-              "const result=equipInventoryStack(equipment,inventory,i,ITEMS)",
-              "const result=unequipEquipmentSlot(equipment,inventory,slot,ITEMS)",
+              "const out=calculateEquipmentBonuses(equipment,ITEMS,equipmentInstances,calculateQualityStats)",
+              "const result=equipInventoryStack(equipment,inventory,i,ITEMS,equipmentInstances)",
+              "const result=unequipEquipmentSlot(equipment,inventory,slot,ITEMS,equipmentInstances)",
               "normalizeEnhancements(saved.enhancements,equipment)",
               "calculateEnhancedStats(it,enhancements[equipment[slot]]||0)",
               "function enhanceEquipment(slot)",
