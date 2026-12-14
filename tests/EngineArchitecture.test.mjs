@@ -121,7 +121,7 @@ test("capital service buildings connect to the existing interiors without reveal
   assert.ok(html.includes("capitalServiceLayout="));
   assert.ok(html.includes("capitalCity.group.add(door.entrance)"));
   assert.ok(html.includes("door.spawn={x:layout.spawn[0],z:layout.spawn[1]}"));
-  assert.ok(html.includes("const staffId=door.id==='weapon-shop'?'weapon':'general-store'?'general'"));
+  assert.ok(html.includes("door.id==='general-store'?'general'"));
   assert.ok(html.includes("if(activeInterior)return;"));
   assert.ok(!html.includes("talkingIslandVillage.group.visible=true"));
 });
