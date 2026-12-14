@@ -1,5 +1,5 @@
 export const WORLD_REGIONS = [
-  { id: "capital-city", name: "亞丁主城", level: "1+", type: "safe-town", file: "regions/capital-city.json", scene: "scenes/capital-city.js", safeZone: true, allowHostileSpawns: false },
+  { id: "capital-city", name: "亞丁主城", level: "1+", type: "safe-town", file: "regions/capital-city.json", scene: "../../src/world/capital-city.js", safeZone: true, allowHostileSpawns: false },
   { id: "01-gurudin-dungeon", name: "古魯丁地監", level: "12-22", type: "dungeon", file: "regions/01-gurudin-dungeon.json", scene: "scenes/01-gurudin-dungeon.js" },
   { id: "02-windwood", name: "風木村地區", level: "8-18", type: "field", status: "planned" },
   { id: "03-orc-island", name: "妖魔森林", level: "10-20", type: "field", status: "planned" },
