@@ -71,5 +71,19 @@ export function buildGurudinDungeon(THREE, scene) {
   ring.position.y=2.1; portal.add(ring);
   const glow=new THREE.PointLight(0x5798c9,1.5,10); glow.position.y=2.1; portal.add(glow); root.add(portal);
   scene.add(root);
-  return {group:root, lights, portal, spawn:{x:0,z:-38}, bounds:{minX:-48,maxX:48,minZ:-48,maxZ:48}};
+  const blockers = [
+    {x:-24,z:8.4,w:18,d:1.4},{x:-24,z:-8.4,w:18,d:1.4},
+    {x:24,z:8.4,w:18,d:1.4},{x:24,z:-8.4,w:18,d:1.4},
+    {x:-11,z:28,w:1.4,d:20},{x:11,z:28,w:1.4,d:20},{x:0,z:38,w:22,d:1.4},
+    {x:-12,z:-29,w:1.4,d:18},{x:12,z:-29,w:1.4,d:18},{x:0,z:-38,w:24,d:1.4},
+    {x:-11,z:5,w:2.1,d:2.1},{x:11,z:5,w:2.1,d:2.1},
+    {x:-34,z:5,w:2.1,d:2.1},{x:34,z:5,w:2.1,d:2.1},
+    {x:-34,z:-5,w:2.1,d:2.1},{x:34,z:-5,w:2.1,d:2.1},
+    {x:-8,z:29,w:2,d:2},{x:8,z:29,w:2,d:2},
+    {x:-31,z:0,w:3.45,d:5.25},{x:-24,z:-3,w:3.45,d:5.25},
+    {x:31,z:0,w:3.45,d:5.25},{x:24,z:-3,w:3.45,d:5.25},
+    {x:-5,z:-29,w:3.45,d:5.25},{x:5,z:-29,w:3.45,d:5.25},
+    {x:0,z:18,w:5.4,d:1}
+  ];
+  return {group:root, lights, portal, blockers, spawn:{x:0,z:-38}, bounds:{minX:-45,maxX:45,minZ:-45,maxZ:45}};
 }
