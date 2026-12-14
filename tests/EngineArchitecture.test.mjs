@@ -111,7 +111,7 @@ test("capital region remains monster-free and the runtime blocks hostile actions
   assert.equal(region.allowHostileAggro,false);
   assert.equal(region.allowHostileAttacks,false);
   assert.match(html,/const isInsideCapital=\\(position\\)=>/);
-  assert.match(html,/inSafeZone:inCampSafeZone/);
+  assert.ok(html.includes("inSafeZone:inCampSafeZone"));
   assert.match(html,/if\\(!inCampSafeZone&&m\\.aggro/);
   assert.match(detail,/root\\.userData\\.allowHostileSpawns=false/);
 });
