@@ -50,7 +50,7 @@ test("world lighting exposes animated day/night lights and shadow casting sun", 
   assert.equal(scene.children.length,3);
   assert.equal(lights.sun.castShadow,true);
   assert.deepEqual(lights.sun.mapSize,[1024,1024]);
-  assert.equal(lights.moonFill.args[2],0);
+  assert.equal(lights.moonFill.args[1],0);
 });
 
 test("shared GLTF loader resolves models and reports failures", async () => {
