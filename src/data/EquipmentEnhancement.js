@@ -1,10 +1,22 @@
 export const MAX_ENHANCEMENT_LEVEL = 5;
 
-export function normalizeEnhancements(value = {}) {
-  return Object.fromEntries(["weapon", "armor", "accessory"].map((slot) => {
-    const level = Math.floor(Number(value?.[slot]) || 0);
-    return [slot, Math.max(0, Math.min(MAX_ENHANCEMENT_LEVEL, level))];
-  }));
+export function normalizeEnhancements(value = {}, equipment = {}) {
+  const normalized = {};
+  for (const slot of ["weapon", "armor", "accessory"]) {
+    const itemId = equipment?.[slot];
+    if (!itemId) continue;
+    // Migrate legacy slot-based saves to item-based enhancement levels.
+    const savedLevel = value?.[itemId] ?? value?.[slot] ?? 0;
+    const level = Math.floor(Number(savedLevel) || 0);
+    normalized[itemId] = Math.max(0, Math.min(MAX_ENHANCEMENT_LEVEL, level));
+  }
+  // Preserve enhancement levels for known item IDs that are not currently equipped.
+  for (const [itemId, savedLevel] of Object.entries(value || {})) {
+    if (["weapon", "armor", "accessory"].includes(itemId)) continue;
+    const level = Math.floor(Number(savedLevel) || 0);
+    if (level > 0) normalized[itemId] = Math.max(0, Math.min(MAX_ENHANCEMENT_LEVEL, level));
+  }
+  return normalized;
 }
 
 export function getEnhancementCost(currentLevel) {
