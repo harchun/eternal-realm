@@ -26,6 +26,8 @@ def repo_path(value: str) -> Path:
     path = (ROOT / rel).resolve()
     if ROOT not in path.parents:
         raise ValueError("Path escapes repository root.")
+    if not any(path == (ROOT / prefix.rstrip("/")).resolve() or (ROOT / prefix.rstrip("/")).resolve() in path.parents for prefix in PREFIXES):
+        raise ValueError("Resolved path escapes approved repository directories.")
     return path
 
 def load_manifest() -> dict[str, Any]:
@@ -132,6 +134,8 @@ def register_art_asset(asset_id: str, name: str, region_id: str, kind: str,
 @mcp.tool()
 def validate_region_package(region_id: str) -> dict[str, Any]:
     """Check the scene module, map JSON and registered asset files for a region."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,79}", region_id):
+        raise ValueError("region_id must be lowercase kebab-case.")
     scene = repo_path(f"src/world/{region_id}.js")
     region_json = repo_path(f"assets/maps/regions/{region_id}.json")
     problems = []
