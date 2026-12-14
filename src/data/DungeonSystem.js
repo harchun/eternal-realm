@@ -1,7 +1,7 @@
 export const DUNGEONS = Object.freeze({
   dawn_ruins: Object.freeze({
     id: "dawn_ruins",
-    name: "晨曦遺跡",
+    name: "古魯丁地監",
     minLevel: 3,
     recommendedLevel: 4,
     waves: Object.freeze([
