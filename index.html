@@ -718,7 +718,7 @@ function enterDungeon(data){
  if(!started.ok){say(started.reason==='already_inside'?'目前已在副本內。':'進入副本失敗。');return}
  dungeonRun=started.state;worldEnvironment.visible=false;gurudinDungeon.group.visible=true;dungeonArena.visible=false;
  for(const mob of mobs)if(!mob.dungeonMob)mob.g.visible=false;
- player.position.set(0,0,-38);destination=null;target=null;spawnDungeonWave();activeRegionId='';updateWorldLocation();saveGame();updateHud();
+ player.position.set(0,0,-34);destination=null;target=null;spawnDungeonWave();activeRegionId='';updateWorldLocation();saveGame();updateHud();
  say('進入古魯丁地監。共 3 波魔物，擊敗全部敵人即可通關；北側封印室可挑戰守護者。');
 }
 function exitCurrentDungeon(){
@@ -728,7 +728,7 @@ function exitCurrentDungeon(){
 function completeDungeon(result){
  dungeonRun=result.state;const reward=result.reward;gold+=reward.gold;addExp(reward.exp);closeDungeonArena(dungeonRun.returnPosition);playSfx('quest');say('副本通關：'+reward.title+'。獲得 '+reward.gold+' 金幣、'+reward.exp+' 經驗。');
 }
-if(dungeonRun.active){worldEnvironment.visible=false;gurudinDungeon.group.visible=true;dungeonArena.visible=false;for(const mob of mobs)if(!mob.dungeonMob)mob.g.visible=false;player.position.set(0,0,-38);spawnDungeonWave();}
+if(dungeonRun.active){worldEnvironment.visible=false;gurudinDungeon.group.visible=true;dungeonArena.visible=false;for(const mob of mobs)if(!mob.dungeonMob)mob.g.visible=false;player.position.set(0,0,-34);spawnDungeonWave();}
 
 const projectiles=[],drops=[],effects=[];
 const floatingTexts=[];
@@ -918,12 +918,12 @@ async function requestLandscape(){try{if(screen.orientation?.lock)await screen.o
 function openNewGame(){if($('#classSelect').style.display==='flex')return;flowIntent='new';requestLandscape();$('#titleScreen').style.display='none';$('#flowScreen').style.display='none';$('#loginStep').style.display='none';$('#serverStep').style.display='none';$('#classSelect').style.display='flex';const savedAlias=localStorage.getItem('eternal_realm_alias')||'';$('#characterName').value=savedAlias;$('#createHint').textContent='名稱只需設定一次；選擇職業後即可進入序章。';if(!savedAlias)$('#characterName').focus({preventScroll:true});say('選擇職業並設定一次冒險者名稱。')}
 $('#newGameBtn').onclick=openNewGame;
 let selectedServer='local',flowIntent='new';
-$('#continueBtn').onclick=()=>{if(!hasLocalSave)return;ensureBossSpawned();flowIntent='continue';$('#titleScreen').style.display='none';$('#flowScreen').style.display='none';$('#classSelect').style.display='none';$('#openingStory').style.display='none';$('#worldTransition').style.display='none';const savedAlias=localStorage.getItem('eternal_realm_alias')||characterName||'冒險者';characterName=savedAlias;gameStarted=true;paused=false;if(dungeonRun.active){worldEnvironment.visible=false;gurudinDungeon.group.visible=true;dungeonArena.visible=false;for(const mob of mobs)if(!mob.dungeonMob)mob.g.visible=false;player.position.set(0,0,-38);spawnDungeonWave()}else{worldEnvironment.visible=true;gurudinDungeon.group.visible=false;player.position.set(0,0,0)}target=null;destination=null;syncWorldBossEvent();updateHud();say(dungeonRun.active?'已恢復晨曦遺跡副本進度。':'歡迎回到黎明之境，'+savedAlias+'。');};
+$('#continueBtn').onclick=()=>{if(!hasLocalSave)return;ensureBossSpawned();flowIntent='continue';$('#titleScreen').style.display='none';$('#flowScreen').style.display='none';$('#classSelect').style.display='none';$('#openingStory').style.display='none';$('#worldTransition').style.display='none';const savedAlias=localStorage.getItem('eternal_realm_alias')||characterName||'冒險者';characterName=savedAlias;gameStarted=true;paused=false;if(dungeonRun.active){worldEnvironment.visible=false;gurudinDungeon.group.visible=true;dungeonArena.visible=false;for(const mob of mobs)if(!mob.dungeonMob)mob.g.visible=false;player.position.set(0,0,-34);spawnDungeonWave()}else{worldEnvironment.visible=true;gurudinDungeon.group.visible=false;player.position.set(0,0,0)}target=null;destination=null;syncWorldBossEvent();updateHud();say(dungeonRun.active?'已恢復晨曦遺跡副本進度。':'歡迎回到黎明之境，'+savedAlias+'。');};
 $('#loginBack').onclick=()=>{$('#flowScreen').style.display='none';$('#titleScreen').style.display='flex';};
 $('#offlineLogin').onclick=()=>{const alias=$('#playerAlias').value.trim();if(!alias){say('請輸入冒險者名稱。');$('#playerAlias').focus();return;}localStorage.setItem('eternal_realm_alias',alias);$('#loginStep').style.display='none';$('#serverStep').style.display='block';};
 $('#serverLocal').onclick=()=>{selectedServer='local';$('#serverLocal').style.borderColor='#f1ce7b';};
 $('#serverBack').onclick=()=>{$('#serverStep').style.display='none';$('#loginStep').style.display='block';};
-$('#serverEnter').onclick=()=>{$('#flowScreen').style.display='none';if(flowIntent==='continue'){ensureBossSpawned();gameStarted=true;paused=false;if(dungeonRun.active){worldEnvironment.visible=false;gurudinDungeon.group.visible=true;dungeonArena.visible=false;for(const mob of mobs)if(!mob.dungeonMob)mob.g.visible=false;player.position.set(0,0,-38);spawnDungeonWave()}else{worldEnvironment.visible=true;gurudinDungeon.group.visible=false;player.position.set(0,0,0)}syncWorldBossEvent();say(dungeonRun.active?'已恢復晨曦遺跡副本進度。':'歡迎回到黎明之境，'+(localStorage.getItem('eternal_realm_alias')||'冒險者')+'。');updateHud();}};
+$('#serverEnter').onclick=()=>{$('#flowScreen').style.display='none';if(flowIntent==='continue'){ensureBossSpawned();gameStarted=true;paused=false;if(dungeonRun.active){worldEnvironment.visible=false;gurudinDungeon.group.visible=true;dungeonArena.visible=false;for(const mob of mobs)if(!mob.dungeonMob)mob.g.visible=false;player.position.set(0,0,-34);spawnDungeonWave()}else{worldEnvironment.visible=true;gurudinDungeon.group.visible=false;player.position.set(0,0,0)}syncWorldBossEvent();say(dungeonRun.active?'已恢復晨曦遺跡副本進度。':'歡迎回到黎明之境，'+(localStorage.getItem('eternal_realm_alias')||'冒險者')+'。');updateHud();}};
 
 
 function togglePause(){if(!gameStarted)return;if(playerDead){paused=true;$('#pause').style.display='flex';$('#pause h2').textContent='你已倒下';$('#pause p').textContent='返回營地後可繼續冒險。';$('#resume').textContent='返回營地';return;}paused=!paused;$('#pause').style.display=paused?'flex':'none';$('#pause h2').textContent='冒險暫停';$('#pause p').textContent='目前進度會自動保存在這台裝置。'}
