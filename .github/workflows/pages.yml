@@ -552,7 +552,8 @@ jobs:
           const removed = unequipEquipmentSlot(result.equipment, result.inventory, "weapon", items);
           assert.equal(removed.unequipped, true);
           assert.equal(removed.equipment.weapon, null);
-          assert.equal(removed.inventory.find((stack) => stack.id === "bow").quantity, 2);
+          assert.equal(removed.inventory.filter((stack) => stack.id === "bow").length, 2, "equipment copies must remain separate after unequipping");
+          assert.ok(removed.inventory.filter((stack) => stack.id === "bow").every((stack) => stack.quantity === 1));
           const invalid = equipInventoryStack(removed.equipment, removed.inventory, 99, items);
           assert.equal(invalid.equipped, false);
           assert.equal(unequipEquipmentSlot(removed.equipment, removed.inventory, "weapon", items).unequipped, false);
