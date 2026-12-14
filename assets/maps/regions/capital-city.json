@@ -28,7 +28,7 @@
         0,
         -33
       ],
-      "targetRegion": "north-frontier"
+      "targetRegion": "wolf_woods"
     },
     {
       "id": "south-gate",
@@ -38,7 +38,7 @@
         0,
         33
       ],
-      "targetRegion": "south-frontier"
+      "targetRegion": "orc_grove"
     },
     {
       "id": "west-gate",
@@ -48,7 +48,7 @@
         0,
         0
       ],
-      "targetRegion": "west-frontier"
+      "targetRegion": "gurudin_dungeon"
     },
     {
       "id": "east-gate",
@@ -58,7 +58,7 @@
         0,
         0
       ],
-      "targetRegion": "east-frontier"
+      "targetRegion": "beast_lair"
     }
   ],
   "districts": [
