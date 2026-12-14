@@ -38,15 +38,6 @@ export function buildCapitalCity(THREE, scene) {
   }
   // Main perimeter wall: four open gates, crenellations and corner towers.
   const wallH=3.25, wallT=1.35, half=33;
-  for(const sign of [-1,1]){
-    for(let i=0;i<2;i++){
-      const x=sign<0?(-half/2-5.2):(half/2+5.2);
-      const z=sign<0?(-half/2-5.2):(half/2+5.2);
-      const y=wallH/2;
-      if(i===0) box(root,"north-south-wall",wallT,wallH,22,x,y,-half,wallStone,true);
-      else box(root,"north-south-wall",wallT,wallH,22,x,y,half,wallStone,true);
-    }
-  }
   // West/east walls have wide central gate openings.
   for(const z of [-22,22]){
     box(root,"west-wall",wallT,wallH,22,-half,wallH/2,z,wallStone,true);
