@@ -3,7 +3,7 @@ const SLOTS = ["weapon", "armor", "accessory"];
 export function normalizeEquipment(value = {}, defs = {}) { return Object.fromEntries(SLOTS.map((slot) => { const id = value?.[slot]; return [slot, id && defs[id]?.slot === slot ? id : null]; })); }
 export function normalizeEquipmentInstances(value = {}, equipment = {}, defs = {}) {
   const result = {};
-  for (const slot of SLOTS) { const id = equipment?.[slot], saved = value?.[slot]; if (!id || !defs[id]) continue; result[slot] = { instanceId: typeof saved?.instanceId === "string" && saved.instanceId ? saved.instanceId : "legacy-" + slot + "-" + id, quality: ["common", "uncommon", "rare", "epic", "legendary"].includes(saved?.quality) ? saved.quality : "common" }; }
+  for (const slot of SLOTS) { const id = equipment?.[slot], saved = value?.[slot]; if (!id || !defs[id]) continue; result[slot] = { instanceId: typeof saved?.instanceId === "string" && saved.instanceId ? saved.instanceId : id, quality: ["common", "uncommon", "rare", "epic", "legendary"].includes(saved?.quality) ? saved.quality : "common" }; }
   return result;
 }
 export function calculateEquipmentBonuses(equipment = {}, defs = {}, instances = {}, qualityStats = (item) => item) {
