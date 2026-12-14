@@ -90,3 +90,28 @@ test("game entry wires the modular engine and capital uses shared glTF loader", 
   assert.match(html,/resizeGameCamera\(camera/);
   assert.match(capital,/loadGLTFAsset\(loader/);
 });
+
+test("capital collision blockers use transformed world-space bounds", () => {
+  const base = source("src/world/CapitalCity.js");
+  const detail = source("src/world/CapitalCityHD2D.js");
+  assert.match(base,/new THREE\\.Box3\\(\\)\\.setFromObject\\(mesh\\)/);
+  assert.match(base,/center\\.x,z:center\\.z/);
+  assert.match(detail,/new THREE\\.Box3\\(\\)\\.setFromObject\\(mesh\\)/);
+  for (const id of ["northwest-residence","northeast-residence","southwest-residence","southeast-residence"]) {
+    assert.ok(detail.includes('addHouse("'+id+'"'), "missing residential plot "+id);
+  }
+});
+
+test("capital region remains monster-free and the runtime blocks hostile actions inside it", () => {
+  const region = JSON.parse(source("assets/maps/regions/capital-city.json"));
+  const html = source("index.html");
+  const detail = source("src/world/CapitalCityHD2D.js");
+  assert.equal(region.safeZone,true);
+  assert.equal(region.allowHostileSpawns,false);
+  assert.equal(region.allowHostileAggro,false);
+  assert.equal(region.allowHostileAttacks,false);
+  assert.match(html,/const isInsideCapital=\\(position\\)=>/);
+  assert.match(html,/inSafeZone:inCampSafeZone/);
+  assert.match(html,/if\\(!inCampSafeZone&&m\\.aggro/);
+  assert.match(detail,/root\\.userData\\.allowHostileSpawns=false/);
+});
