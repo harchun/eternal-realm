@@ -1,0 +1,93 @@
+{
+  "id": "capital-city",
+  "name": "亞丁主城",
+  "level": "1+",
+  "type": "safe-town",
+  "scene": "src/world/capital-city.js",
+  "safeZone": true,
+  "allowHostileSpawns": false,
+  "allowHostileAggro": false,
+  "allowHostileAttacks": false,
+  "bounds": {
+    "minX": -33.5,
+    "maxX": 33.5,
+    "minZ": -33.5,
+    "maxZ": 33.5
+  },
+  "playerSpawn": {
+    "x": 0,
+    "y": 0,
+    "z": 10
+  },
+  "exits": [
+    {
+      "id": "north-gate",
+      "name": "北城門",
+      "position": [
+        0,
+        0,
+        -33
+      ],
+      "targetRegion": "north-frontier"
+    },
+    {
+      "id": "south-gate",
+      "name": "南城門",
+      "position": [
+        0,
+        0,
+        33
+      ],
+      "targetRegion": "south-frontier"
+    },
+    {
+      "id": "west-gate",
+      "name": "西城門",
+      "position": [
+        -33,
+        0,
+        0
+      ],
+      "targetRegion": "west-frontier"
+    },
+    {
+      "id": "east-gate",
+      "name": "東城門",
+      "position": [
+        33,
+        0,
+        0
+      ],
+      "targetRegion": "east-frontier"
+    }
+  ],
+  "districts": [
+    {
+      "id": "royal-quarter",
+      "name": "王宮區",
+      "landmark": "royal-palace"
+    },
+    {
+      "id": "central-plaza",
+      "name": "中央廣場",
+      "landmark": "grand-fountain"
+    },
+    {
+      "id": "garden-quarter",
+      "name": "皇家花園",
+      "landmark": "formal-gardens"
+    },
+    {
+      "id": "market-quarter",
+      "name": "商業街",
+      "landmark": "east-market-hall"
+    },
+    {
+      "id": "chapel-quarter",
+      "name": "聖堂區",
+      "landmark": "west-chapel"
+    }
+  ],
+  "collisionSource": "src/world/CapitalCity.js",
+  "artDirection": "HD-2D + 2.5D isometric"
+}
