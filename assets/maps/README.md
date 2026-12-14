@@ -23,3 +23,14 @@
 
 ## 尚未完成
 古魯丁地監的目前版本是可玩的低多邊形 blockout，不是最終美術。之後依總覽圖逐區建立其餘獨立場景，並逐步替換 Blockbench 模型。
+
+## 亞丁主城（首個 HD-2D 場景）
+
+- 區域規格：`regions/capital-city.json`（永久安全區，`allowHostileSpawns=false`）。
+- 場景：`src/world/CapitalCityHD2D.js`，由 `index.html` 啟用。
+- 基礎佈局與碰撞：`src/world/CapitalCity.js`。
+- Blockbench 可編輯來源：`capital-city/blockbench/*.bbmodel`。
+- glTF 匯出：`capital-city/models/*.gltf`，由 Three.js GLTFLoader 非同步載入。
+- 表面材質：場景啟動時生成像素化石材、屋瓦、石板、草地、木材與水面 CanvasTexture。
+- 城市包含王宮、四座瞭望塔、四個城門、護城河橋、中央噴泉、四座花園、教堂、商業建築、市集、燈柱與雕像。
+- 城內不配置任何怪物出生點；玩家在主城範圍內不可鎖定敵對目標。
