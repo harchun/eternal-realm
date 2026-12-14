@@ -49,7 +49,10 @@ export function tryAddInventoryItem(inventory, id, quantity = 1, defs, options =
   if (gear(defs, id)) {
     if (amount > Math.max(0, maxSlots - current.length)) return { ok: false, reason: "inventory_full", inventory: current, added: 0 };
     const instances = Array.isArray(options.instances) ? options.instances : [];
-    for (let i = 0; i < amount; i++) current.push(gearEntry(instances[i] || options.instance || {}, id));
+    for (let i = 0; i < amount; i++) {
+      const fallback = i === 0 ? options.instance : { quality: options.instance?.quality };
+      current.push(gearEntry(instances[i] || fallback || {}, id));
+    }
     return { ok: true, reason: "added", inventory: current, added: amount };
   }
   const capacity = current.reduce((sum, stack) => sum + (stack.id === id ? Math.max(0, maxStack - stack.quantity) : 0), 0);
