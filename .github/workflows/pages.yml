@@ -144,6 +144,13 @@ jobs:
           const legacy = normalizeInventory([{ id: "blade", quantity: 2 }], defs);
           assert.equal(legacy.length, 2, "legacy equipment stacks must split into individual instances");
           assert.notEqual(legacy[0].instanceId, legacy[1].instanceId);
+          const { normalizeWarehouse, transferItem } = await import(pathToFileURL(root + "/EconomyStorage.mjs"));
+          const warehouse = normalizeWarehouse([{ id: "blade", quantity: 1, instanceId: "blade-vault", quality: "epic" }], defs);
+          assert.equal(warehouse[0].instanceId, "blade-vault");
+          const moved = transferItem([{ id: "blade", quantity: 1, instanceId: "blade-vault", quality: "epic" }], [], 0, 1, defs);
+          assert.equal(moved.ok, true);
+          assert.equal(moved.destination[0].quality, "epic");
+          assert.equal(moved.destination[0].instanceId, "blade-vault");
           JS
           node --check "$RUNNER_TEMP/CampNPCDialogue.mjs"
           node --check "$RUNNER_TEMP/QuestSystem.mjs"
@@ -740,7 +747,7 @@ jobs:
               "bankGold=Math.max(0,Math.floor(Number(saved.bankGold)||0))",
               "function moveWarehouseItem(direction,index)",
               "function moveWarehouseGold(direction)",
-              "const result=tryAddInventoryItem(inventory,d.itemId,d.quantity,ITEMS,{maxSlots:MAX_INVENTORY_SLOTS})",
+              "const instance=createEquipmentInstance(d.itemId,d.rarity||'common');const result=tryAddInventoryItem(inventory,d.itemId,d.quantity,ITEMS,{maxSlots:MAX_INVENTORY_SLOTS,instance})",
               "if(!result.ok)",
               "getCampDialogue(topic,{questDone,kills})",
               "function renderCampNPCDialogue(topic='main')",
@@ -755,10 +762,11 @@ jobs:
               "const result=equipInventoryStack(equipment,inventory,i,ITEMS,equipmentInstances)",
               "const result=unequipEquipmentSlot(equipment,inventory,slot,ITEMS,equipmentInstances)",
               "normalizeEnhancements(saved.enhancements,equipment)",
-              "calculateEnhancedStats(it,enhancements[equipment[slot]]||0)",
+              "normalizeEquipmentInstances(saved.equipmentInstances,equipment,ITEMS)",
+              "calculateEnhancedStats(qualityItem,enhancements[equipmentInstances[slot]?.instanceId||equipment[slot]]||0)",
               "function enhanceEquipment(slot)",
-              "attemptEnhancement({gold,currentLevel:enhancements[id]||0,roll:Math.random()})",
-              "inventory,equipment,attributes,enhancements",
+              "attemptEnhancement({gold,currentLevel:enhancements[instanceId]||0,roll:Math.random()})",
+              "inventory,equipment,equipmentInstances,attributes,enhancements",
               "function renderMiniMap()",
               "function updateDynamicHud()",
               "id=\"mapMarkers\"",
