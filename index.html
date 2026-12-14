@@ -580,7 +580,7 @@ for(const door of talkingIslandVillage.buildingEntrances){
  capitalCity.group.add(door.entrance);
  door.entrance.position.set(layout.entrance[0],0,layout.entrance[1]);
  door.spawn={x:layout.spawn[0],z:layout.spawn[1]};
- const staff=talkingIslandVillage.npcs.find(n=>n.userData?.townNpc?.id===door.id.replace('-shop',''));
+ const staffId=door.id==='weapon-shop'?'weapon':door.id==='general-store'?'general':door.id;const staff=talkingIslandVillage.npcs.find(n=>n.userData?.townNpc?.id===staffId);
  if(staff)staff.position.set(layout.npc[0],0,layout.npc[1]);
 }
 const cityGuide=talkingIslandVillage.npcs.find(n=>n.userData?.townNpc?.id==='guide');
