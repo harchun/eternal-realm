@@ -295,6 +295,30 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
   // Additional trees soften the outside banks; the moat itself remains open.
   for(const [x,z,s] of [[-43,-42,.9],[0,-44,1.1],[43,-42,.9],[-44,0,1],[44,0,1],[-43,42,.9],[0,44,1.1],[43,42,.9]])addTree(x,z,s,true);
 
+  // Actual authored SVG building artwork is loaded into the playable scene as transparent facade sprites.
+  // The 3D collision/building volumes remain authoritative; these planes provide the hand-painted HD-2D facade pass.
+  const facadeArt=[
+    {file:"royal-palace.svg",x:-19,y:4.9,z:-12.05,w:17.2,h:9.5},
+    {file:"cathedral.svg",x:-22,y:3.7,z:17.35,w:7.8,h:6.1},
+    {file:"city-gate.svg",x:0,y:3.65,z:-30.15,w:11.2,h:7.2},
+    {file:"market-shop.svg",x:20,y:2.95,z:22.85,w:8.8,h:5.9}
+  ];
+  const facadeLoader=new THREE.TextureLoader();
+  for(const art of facadeArt){
+    facadeLoader.load("./assets/maps/capital-city/art/"+art.file,texture=>{
+      texture.colorSpace=THREE.SRGBColorSpace;
+      texture.magFilter=THREE.NearestFilter;
+      const plane=new THREE.Mesh(
+        new THREE.PlaneGeometry(art.w,art.h),
+        new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.035,side:THREE.DoubleSide,depthWrite:false})
+      );
+      plane.name="capital-art-"+art.file.replace(".svg","");
+      plane.position.set(art.x,art.y,art.z);
+      plane.renderOrder=4;
+      root.add(plane);
+    },undefined,error=>console.warn("Capital facade art fallback:",art.file,error));
+  }
+
   // Imported, editable Blockbench-authored modular GLB assets augment the city.
   const loadedAssets=[];
   if(GLTFLoader){
