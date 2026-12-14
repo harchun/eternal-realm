@@ -878,6 +878,9 @@ jobs:
           PY
           node --check game-inline-check.mjs
           rm game-inline-check.mjs
+          node --check tests/ArtPipeline.test.mjs
+          python3 -m py_compile tools/art-pipeline-mcp/server.py
+          python3 -m json.tool assets/art-pipeline/manifest.json >/dev/null
           npm run test:client
       - name: Download and validate CC0 character models
         shell: bash
