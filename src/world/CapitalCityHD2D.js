@@ -65,6 +65,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
   root.traverse(object=>{
     if(!object.isMesh||!object.material)return;
     const name=(object.name||"").toLowerCase();
+    if(["palace-main-roof","palace-side-roof","east-guild-hall-roof","east-market-hall-roof","south-inn-roof","west-chapel-roof"].includes(name)){object.visible=false;return;}
     const kind=name.includes("roof")||name.includes("banner")?"roof":
       name.includes("water")||name.includes("moat")?"water":
       name.includes("garden")||name.includes("topiary")?"grass":
@@ -252,14 +253,17 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
     const placements=[
       {file:"capital-watchtower.gltf",positions:[[-33,-33],[-33,33],[33,-33],[33,33]],scale:1.0},
       {file:"capital-gatehouse.gltf",positions:[[0,-33],[0,33],[-33,0],[33,0]],scale:1.0},
-      {file:"capital-palace-ornament.gltf",positions:[[-19,-19]],scale:1.0},
-      {file:"capital-fountain-ornament.gltf",positions:[[0,0]],scale:1.0}
+      {file:"capital-palace-ornament.gltf",positions:[[-19,-12.5]],y:5.7,scale:1.0},
+      {file:"capital-fountain-ornament.gltf",positions:[[-12,-12],[12,-12],[-12,12],[12,12]],y:.05,scale:.22}
     ];
     for(const item of placements){
       loader.load("./assets/maps/capital-city/models/"+item.file,gltf=>{
         for(const [x,z] of item.positions){
-          const model=gltf.scene.clone(true);model.name="bbmodel-export-"+item.file;model.position.set(x,.05,z);model.scale.setScalar(item.scale);
-          model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});root.add(model);loadedAssets.push(item.file);
+          const model=gltf.scene.clone(true);model.name="bbmodel-export-"+item.file;model.position.set(x,item.y??.05,z);model.scale.setScalar(item.scale);
+          model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+          if(item.file==="capital-watchtower.gltf")root.traverse(o=>{if(["fortress-tower-base","fortress-tower-upper","fortress-tower-roof","tower-finial","tower-crenel"].includes(o.name))o.visible=false});
+          if(item.file==="capital-gatehouse.gltf")root.traverse(o=>{if(["gate-pillar-left","gate-pillar-right","gate-lintel","gate-crown","gate-pillar-cap","gate-banner"].includes(o.name))o.visible=false});
+          root.add(model);loadedAssets.push(item.file);
         }
       },undefined,error=>console.warn("Capital model fallback:",item.file,error));
     }
