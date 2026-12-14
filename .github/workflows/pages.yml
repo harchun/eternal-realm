@@ -763,7 +763,7 @@ jobs:
               "gold,bankGold,warehouseInventory,potions",
               "function unequipItem(slot)",
               "data-unequip",
-              "normalizeEquipment, calculateEquipmentBonuses, equipInventoryStack, unequipEquipmentSlot",
+              "normalizeEquipment, normalizeEquipmentInstances, calculateEquipmentBonuses, equipInventoryStack, unequipEquipmentSlot",
               "equipment=normalizeEquipment(saved.equipment,ITEMS)",
               "const out=calculateEquipmentBonuses(equipment,ITEMS,equipmentInstances,calculateQualityStats)",
               "const result=equipInventoryStack(equipment,inventory,i,ITEMS,equipmentInstances)",
