@@ -7,7 +7,7 @@ test("fixed-step loop produces equal simulation steps at different render rates"
     let updates = 0;
     const loop = new FixedStepLoop({ update: dt => { assert.equal(dt, 1/60); updates++; }, step: 1/60 });
     loop.advance(0);
-    for (let t=1000/rate; t<=1000; t+=1000/rate) loop.advance(t);
+    for (let frame=1; frame<=rate; frame++) loop.advance(frame*1000/rate);
     return updates;
   };
   assert.equal(run(30), 60);
