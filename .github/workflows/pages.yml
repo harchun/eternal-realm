@@ -29,6 +29,7 @@ jobs:
           cp src/data/CharacterCatalog.js "$RUNNER_TEMP/CharacterCatalog.mjs"
           cp src/data/JobProgression.js "$RUNNER_TEMP/JobProgression.mjs"
           cp src/data/PlayerMovement.js "$RUNNER_TEMP/PlayerMovement.mjs"
+          cp src/data/MovementCollision.js "$RUNNER_TEMP/MovementCollision.mjs"
           cp src/data/CombatMath.js "$RUNNER_TEMP/CombatMath.mjs"
           cp src/data/MonsterAI.js "$RUNNER_TEMP/MonsterAI.mjs"
           cp src/data/AttributeProgression.js "$RUNNER_TEMP/AttributeProgression.mjs"
@@ -112,6 +113,7 @@ jobs:
           node --check "$RUNNER_TEMP/CharacterCatalog.mjs"
           node --check "$RUNNER_TEMP/JobProgression.mjs"
           node --check "$RUNNER_TEMP/PlayerMovement.mjs"
+          node --check "$RUNNER_TEMP/MovementCollision.mjs"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { pathToFileURL } from "node:url";
