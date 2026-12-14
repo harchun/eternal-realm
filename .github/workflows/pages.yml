@@ -479,7 +479,9 @@ jobs:
           const bought = buyShopItem({ gold: 250, inventory: [], itemId: "hunterBow", quantity: 2, definitions });
           assert.equal(bought.ok, true);
           assert.equal(bought.gold, 50);
-          assert.deepEqual(bought.inventory, [{ id: "hunterBow", quantity: 2 }]);
+          assert.equal(bought.inventory.length, 2, "purchased equipment copies must have separate item instances");
+          assert.ok(bought.inventory.every((entry) => entry.id === "hunterBow" && entry.quantity === 1 && entry.instanceId && entry.quality === "common"));
+          assert.notEqual(bought.inventory[0].instanceId, bought.inventory[1].instanceId);
           assert.equal(buyShopItem({ gold: 20, inventory: [], itemId: "ironArmor", definitions }).reason, "insufficient_gold");
           const sold = sellInventoryItem({ gold: 0, inventory: [{ id: "hunterBow", quantity: 2 }], index: 0, quantity: 1, definitions });
           assert.equal(sold.earned, 50);
@@ -489,7 +491,10 @@ jobs:
           const crafted = craftInventoryItem({ gold: 100, inventory: materials, recipeId: "hunterBow", definitions });
           assert.equal(crafted.ok, true);
           assert.equal(crafted.gold, 55);
-          assert.deepEqual(crafted.inventory, [{ id: "slimeCore", quantity: 2 }, { id: "wolfPelt", quantity: 1 }, { id: "hunterBow", quantity: 1 }]);
+          assert.deepEqual(crafted.inventory.slice(0, 2), [{ id: "slimeCore", quantity: 2 }, { id: "wolfPelt", quantity: 1 }]);
+          assert.equal(crafted.inventory[2].id, "hunterBow");
+          assert.equal(crafted.inventory[2].quantity, 1);
+          assert.ok(crafted.inventory[2].instanceId);
           const insufficient = craftInventoryItem({ gold: 100, inventory: [{ id: "slimeCore", quantity: 1 }], recipeId: "hunterBow", definitions });
           assert.equal(insufficient.reason, "missing_materials");
           JS
@@ -500,9 +505,10 @@ jobs:
             normalizeWarehouse, transferItem, depositCurrency, withdrawCurrency, rollMonsterDrops
           } = await import(pathToFileURL(process.env.RUNNER_TEMP + "/EconomyStorage.mjs"));
           const items = { sword: { slot: "weapon" }, core: { kind: "material" } };
-          assert.deepEqual(normalizeWarehouse(["sword", { id: "sword", quantity: 100 }, "missing"], items), [
-            { id: "sword", quantity: 99 }, { id: "sword", quantity: 2 }
-          ]);
+          const legacyGear = normalizeWarehouse(["sword", { id: "sword", quantity: 2 }, "missing"], items);
+          assert.equal(legacyGear.length, 3, "warehouse equipment must be split into individual instances");
+          assert.ok(legacyGear.every((entry) => entry.quantity === 1 && entry.instanceId && entry.quality === "common"));
+          assert.notEqual(legacyGear[0].instanceId, legacyGear[1].instanceId);
           const stored = transferItem([{ id: "core", quantity: 3 }], [], 0, 3, items);
           assert.equal(stored.ok, true);
           assert.deepEqual(stored.source, []);
