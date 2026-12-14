@@ -51,6 +51,11 @@ jobs:
           cp src/world/TalkingIslandVillage.js "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           cp src/world/CapitalCity.js "$RUNNER_TEMP/CapitalCity.mjs"
           cp src/world/CapitalCityHD2D.js "$RUNNER_TEMP/CapitalCityHD2D.mjs"
+          cp src/engine/Renderer.js "$RUNNER_TEMP/Renderer.mjs"
+          cp src/engine/Camera.js "$RUNNER_TEMP/Camera.mjs"
+          cp src/engine/Lighting.js "$RUNNER_TEMP/Lighting.mjs"
+          cp src/engine/AssetLoader.js "$RUNNER_TEMP/AssetLoader.mjs"
+          cp src/engine/WorldSceneManager.js "$RUNNER_TEMP/WorldSceneManager.mjs"
           cp src/world/capital-city.js "$RUNNER_TEMP/capital-city.mjs"
           cp assets/maps/regions/index.js "$RUNNER_TEMP/WorldRegions.mjs"
           cp src/world/WeatherSystem.js "$RUNNER_TEMP/WeatherSystem.mjs"
@@ -68,6 +73,11 @@ jobs:
           node --check "$RUNNER_TEMP/TalkingIslandVillage.mjs"
           node --check "$RUNNER_TEMP/CapitalCity.mjs"
           node --check "$RUNNER_TEMP/CapitalCityHD2D.mjs"
+          node --check "$RUNNER_TEMP/Renderer.mjs"
+          node --check "$RUNNER_TEMP/Camera.mjs"
+          node --check "$RUNNER_TEMP/Lighting.mjs"
+          node --check "$RUNNER_TEMP/AssetLoader.mjs"
+          node --check "$RUNNER_TEMP/WorldSceneManager.mjs"
           node --check "$RUNNER_TEMP/capital-city.mjs"
           node --check "$RUNNER_TEMP/WorldRegions.mjs"
           node --check "$RUNNER_TEMP/WeatherSystem.mjs"
@@ -885,9 +895,10 @@ jobs:
           node --check game-inline-check.mjs
           rm game-inline-check.mjs
           node --check tests/ArtPipeline.test.mjs
+          node --check tests/EngineArchitecture.test.mjs
           python3 -m py_compile tools/art-pipeline-mcp/server.py
           python3 -m json.tool assets/art-pipeline/manifest.json >/dev/null
-          node --test tests/ArtPipeline.test.mjs
+          node --test tests/ArtPipeline.test.mjs tests/EngineArchitecture.test.mjs
           npm run test:client
       - name: Download and validate CC0 character models
         shell: bash
