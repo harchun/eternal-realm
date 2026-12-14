@@ -301,11 +301,11 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
     texture.colorSpace=THREE.SRGBColorSpace;
     texture.magFilter=THREE.NearestFilter;
     const palacePlane=new THREE.Mesh(
-      new THREE.PlaneGeometry(17.2,9.5),
+      new THREE.PlaneGeometry(14.0,9.48),
       new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.035,side:THREE.DoubleSide,depthWrite:false})
     );
     palacePlane.name="capital-art-royal-palace";
-    palacePlane.position.set(-19,4.9,-12.05);
+    palacePlane.position.set(-19,4.74,-14.15);
     palacePlane.renderOrder=4;
     root.add(palacePlane);
   },undefined,error=>console.warn("Capital royal palace art fallback:",error));
