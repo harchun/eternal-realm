@@ -31,8 +31,8 @@ export class FixedStepLoop {
     this.droppedTime += rawDelta - delta;
     this.accumulator += delta;
     let steps = 0;
-    while (this.accumulator >= this.step && steps < this.maxSteps) {
-      this.update(this.step); this.accumulator -= this.step; steps++; this.totalSteps++;
+    while (this.accumulator + this.step * 1e-9 >= this.step && steps < this.maxSteps) {
+      this.update(this.step); this.accumulator = Math.max(0, this.accumulator - this.step); steps++; this.totalSteps++;
     }
     if (this.accumulator >= this.step) {
       const retained = this.accumulator % this.step;
