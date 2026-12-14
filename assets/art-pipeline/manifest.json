@@ -4,5 +4,54 @@
   "artDirection": "HD-2D + 2.5D",
   "units": "1 world unit = 1 metre",
   "blockbench": "https://web.blockbench.net/",
-  "assets": []
+  "assets": [
+    {
+      "assetId": "capital-watchtower",
+      "name": "capital-watchtower",
+      "regionId": "capital-city",
+      "kind": "building",
+      "source": "assets/maps/capital-city/blockbench/capital-watchtower.bbmodel",
+      "export": "assets/maps/capital-city/models/capital-watchtower.gltf",
+      "prompt": "HD-2D isometric fantasy capital, hand-authored modular Blockbench geometry based on generated capital art direction.",
+      "provenance": "original-generated-art-direction-and-authored-blockbench-source",
+      "status": "integrated",
+      "notes": "Editable Generic Model .bbmodel paired with embedded-buffer glTF export; loaded by CapitalCityHD2D.js."
+    },
+    {
+      "assetId": "capital-gatehouse",
+      "name": "capital-gatehouse",
+      "regionId": "capital-city",
+      "kind": "building",
+      "source": "assets/maps/capital-city/blockbench/capital-gatehouse.bbmodel",
+      "export": "assets/maps/capital-city/models/capital-gatehouse.gltf",
+      "prompt": "HD-2D isometric fantasy capital, hand-authored modular Blockbench geometry based on generated capital art direction.",
+      "provenance": "original-generated-art-direction-and-authored-blockbench-source",
+      "status": "integrated",
+      "notes": "Editable Generic Model .bbmodel paired with embedded-buffer glTF export; loaded by CapitalCityHD2D.js."
+    },
+    {
+      "assetId": "capital-palace-ornament",
+      "name": "capital-palace-ornament",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "assets/maps/capital-city/blockbench/capital-palace-ornament.bbmodel",
+      "export": "assets/maps/capital-city/models/capital-palace-ornament.gltf",
+      "prompt": "HD-2D isometric fantasy capital, hand-authored modular Blockbench geometry based on generated capital art direction.",
+      "provenance": "original-generated-art-direction-and-authored-blockbench-source",
+      "status": "integrated",
+      "notes": "Editable Generic Model .bbmodel paired with embedded-buffer glTF export; loaded by CapitalCityHD2D.js."
+    },
+    {
+      "assetId": "capital-fountain-ornament",
+      "name": "capital-fountain-ornament",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "assets/maps/capital-city/blockbench/capital-fountain-ornament.bbmodel",
+      "export": "assets/maps/capital-city/models/capital-fountain-ornament.gltf",
+      "prompt": "HD-2D isometric fantasy capital, hand-authored modular Blockbench geometry based on generated capital art direction.",
+      "provenance": "original-generated-art-direction-and-authored-blockbench-source",
+      "status": "integrated",
+      "notes": "Editable Generic Model .bbmodel paired with embedded-buffer glTF export; loaded by CapitalCityHD2D.js."
+    }
+  ]
 }
