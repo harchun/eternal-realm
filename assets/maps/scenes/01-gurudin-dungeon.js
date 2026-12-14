@@ -1,0 +1,75 @@
+/**
+ * 古魯丁地監 Blockout 場景。
+ * Three.js 2.5D；座標、出生點與傳送點由 assets/maps/regions JSON 定義。
+ */
+export function buildGurudinDungeon(THREE, scene) {
+  const root = new THREE.Group();
+  root.name = "region-01-gurudin-dungeon";
+  const mat = (color, roughness = .94, emissive = 0) => new THREE.MeshStandardMaterial({ color, roughness, emissive });
+  const stone = mat(0x555650), floorMat = mat(0x383b39), trim = mat(0x777263), dark = mat(0x242725), metal = mat(0x75664c), flameMat = new THREE.MeshStandardMaterial({color:0xff9a3c,emissive:0xff5a14,emissiveIntensity:1.6});
+  const addBox = (name, w, h, d, x, y, z, material) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
+    m.name = name; m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; root.add(m); return m;
+  };
+  // Main floor plane and modular grid seams.
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(96,96), floorMat);
+  floor.name = "crypt-floor"; floor.rotation.x = -Math.PI/2; floor.position.y = -.08; floor.receiveShadow = true; root.add(floor);
+  for (let x=-48; x<=48; x+=4) addBox("floor-seam-x",.035,.018,96,x,.01,0,stone);
+  for (let z=-48; z<=48; z+=4) addBox("floor-seam-z",96,.018,.035,0,.01,z,stone);
+  // Perimeter walls establish a closed room; four corridors are opened inward.
+  const wallH=5, thick=2;
+  addBox("north-outer-wall",96,wallH,thick,0,wallH/2,47,stone);
+  addBox("south-outer-wall",96,wallH,thick,0,wallH/2,-47,stone);
+  addBox("west-outer-wall",thick,wallH,96,-47,wallH/2,0,stone);
+  addBox("east-outer-wall",thick,wallH,96,47,wallH/2,0,stone);
+  // Tomb chamber partitions: deliberately leave six-metre corridor openings.
+  addBox("west-gallery-north-wall",18,4,1.4,-24,2,8.4,trim);
+  addBox("west-gallery-south-wall",18,4,1.4,-24,2,-8.4,trim);
+  addBox("east-gallery-north-wall",18,4,1.4,24,2,8.4,trim);
+  addBox("east-gallery-south-wall",18,4,1.4,24,2,-8.4,trim);
+  addBox("north-chamber-west-wall",1.4,5,20,-11,2.5,28,trim);
+  addBox("north-chamber-east-wall",1.4,5,20,11,2.5,28,trim);
+  addBox("north-chamber-back-wall",22,5,1.4,0,2.5,38,trim);
+  addBox("south-crypt-west-wall",1.4,4,18,-12,2,-29,trim);
+  addBox("south-crypt-east-wall",1.4,4,18,12,2,-29,trim);
+  addBox("south-crypt-back-wall",24,4,1.4,0,2,-38,trim);
+  // Repeated pillars, sarcophagi and rubble create readable navigation silhouettes.
+  const pillarPositions=[[-11,5],[11,5],[-34,5],[34,5],[-34,-5],[34,-5],[-8,29],[8,29]];
+  for (let i=0;i<pillarPositions.length;i++) {
+    const [x,z]=pillarPositions[i];
+    addBox("crypt-pillar-base-"+i,2.1,.5,2.1,x,.25,z,trim);
+    addBox("crypt-pillar-shaft-"+i,1.35,3.1,1.35,x,2.05,z,stone);
+    addBox("crypt-pillar-cap-"+i,2,.45,2,x,3.82,z,trim);
+  }
+  const sarcophagi=[[-31,0],[-24,-3],[31,0],[24,-3],[-5,-29],[5,-29]];
+  for (let i=0;i<sarcophagi.length;i++) {
+    const [x,z]=sarcophagi[i];
+    addBox("stone-sarcophagus-"+i,3.2,.65,5,x,.34,z,trim);
+    addBox("stone-sarcophagus-lid-"+i,3.45,.4,5.25,x,.86,z,stone);
+  }
+  // Ancient gate at the north crypt; lock state is driven by gameplay data.
+  addBox("sealed-gate-frame-left",.7,4.2,.9,-2.4,2.1,18,metal);
+  addBox("sealed-gate-frame-right",.7,4.2,.9,2.4,2.1,18,metal);
+  addBox("sealed-gate-top",5.4,.7,1,0,4.2,18,metal);
+  for(let i=0;i<7;i++) addBox("gate-bar-"+i,.18,3.4,.2,-1.8+i*.6,1.75,18,dark);
+  // Torch sconces: flame and point light are subtle, warm and local.
+  const torches=[[-10,0,6],[10,0,6],[-39,0,-3],[39,0,-3],[0,0,39]];
+  const lights=[];
+  torches.forEach(([x,y,z],i)=>{
+    const sconce=addBox("torch-sconce-"+i,.35,.75,.35,x,2.2,z,metal);
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(.22,.62,7),flameMat); flame.name="torch-flame-"+i; flame.position.set(x,2.95,z); root.add(flame);
+    const light=new THREE.PointLight(0xff9a4b,1.1,12,2); light.position.set(x,3.1,z); root.add(light); lights.push(light);
+  });
+  // Dark stone altar and a readable chest landmark.
+  addBox("ancient-seal-altar",5,.7,4,0,.35,34,trim);
+  addBox("ancient-seal-stone",1.4,2.2,1.4,0,1.8,34,metal);
+  addBox("relic-chest-body",2,.9,1.25,-5,.45,-29,trim);
+  addBox("relic-chest-lid",2.1,.35,1.35,-5,1.05,-29,metal);
+  // Exit portal visual marker; actual transition is handled by region graph.
+  const portal = new THREE.Group(); portal.name="portal-gurudin-01"; portal.position.set(0,0,-43);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.18,10,32),new THREE.MeshStandardMaterial({color:0x6c9bb7,emissive:0x285b83,emissiveIntensity:1.1}));
+  ring.position.y=2.1; portal.add(ring);
+  const glow=new THREE.PointLight(0x5798c9,1.5,10); glow.position.y=2.1; portal.add(glow); root.add(portal);
+  scene.add(root);
+  return {group:root, lights, portal, spawn:{x:0,z:-38}, bounds:{minX:-48,maxX:48,minZ:-48,maxZ:48}};
+}
