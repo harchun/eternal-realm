@@ -14,12 +14,13 @@ export function buildCapitalCity(THREE, scene) {
   const box=(parent,name,w,h,d,x,y,z,material,block=false)=>{
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
     mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
-    if(block){
-      // Store world-space bounds: buildings are assembled inside translated/rotated groups.
+    if(block && !/(foundation|roof|stairs|banner|awning|column)/i.test(name)){
+      // Only solid walk-level building bodies block movement. Decorative roofs,
+      // foundations and stairs must not create oversized invisible walls.
       const bounds=new THREE.Box3().setFromObject(mesh);
       const center=bounds.getCenter(new THREE.Vector3());
       const size=bounds.getSize(new THREE.Vector3());
-      blockers.push({name,x:center.x,z:center.z,w:Math.max(.2,size.x),d:Math.max(.2,size.z)});
+      blockers.push({name,x:center.x,z:center.z,w:Math.max(.2,size.x-.65),d:Math.max(.2,size.z-.65)});
     }
     return mesh;
   };
