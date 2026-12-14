@@ -33,3 +33,13 @@ server/ 已建立獨立 Node.js／SQLite 帳號與角色 metadata API，並有 D
 - 開發清單與驗收狀態：DEVELOPMENT.md
 
 Three.js 由 jsDelivr CDN 載入，遊玩時需要網路連線。GitHub Actions 成功代表語法／邏輯檢查與 Pages 部署流程通過，不等同 iPhone 實機操作驗收。
+
+## 美術資產生產規範（HD-2D + 2.5D）
+
+- 強制工作流程：`docs/art-pipeline/SKILL.md`
+- 本機 MCP 安裝與工具說明：`docs/art-pipeline/MCP.md`
+- Blockbench：https://web.blockbench.net/
+- 素材登記表：`assets/art-pipeline/manifest.json`
+- MCP server：`tools/art-pipeline-mcp/server.py`
+
+所有遊戲美術素材須先由圖像生成產出視覺參考／貼圖，再用 Blockbench 建立可編輯的 `.bbmodel` 並匯出 GLB/glTF，經 MCP 驗證後登記、接入 Three.js、測試並提交 GitHub。不得把單張圖片當作可玩地圖；主城必須保持無敵對怪物的安全區。
