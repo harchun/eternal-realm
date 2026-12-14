@@ -19,7 +19,7 @@ export function buildCapitalCity(THREE, scene) {
       const bounds=new THREE.Box3().setFromObject(mesh);
       const center=bounds.getCenter(new THREE.Vector3());
       const size=bounds.getSize(new THREE.Vector3());
-      blockers.push({x:center.x,z:center.z,w:Math.max(.2,size.x),d:Math.max(.2,size.z)});
+      blockers.push({name,x:center.x,z:center.z,w:Math.max(.2,size.x),d:Math.max(.2,size.z)});
     }
     return mesh;
   };
