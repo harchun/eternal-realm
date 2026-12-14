@@ -62,3 +62,7 @@ Every asset task must end with:
 - actual Three.js scene integration or explicit reason it is not integrated;
 - passing CI or exact failure details;
 - GitHub commit SHA and changed paths.
+
+
+## First production milestone: capital city
+The capital scene is the first required HD-2D integration target. Use `assets/maps/regions/capital-city.json` as the safe-zone contract, `src/world/CapitalCityHD2D.js` as the visual scene, and `assets/maps/capital-city/blockbench/` plus `models/` as editable source/export pairs. Do not add hostile spawn points or hostile encounter triggers inside the capital bounds.
