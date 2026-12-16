@@ -131,11 +131,13 @@ export function buildGurudinDungeon(THREE, scene, GLTFLoader = null) {
       "south-crypt-west-wall","south-crypt-east-wall","south-crypt-back-wall-left","south-crypt-back-wall-right"
     ];
     for (const name of oldWallNames) { const old=root.getObjectByName(name); if(old) old.visible=false; }
+    root.traverse(object => { if(object.isMesh && object.name.startsWith("floor-seam-")) object.visible=false; });
     loadGLTFAsset(loader, assetRoot + "wall.gltf.glb").then(gltf => {
       const sourceBounds = new THREE.Box3().setFromObject(gltf.scene);
       const sourceSize = sourceBounds.getSize(new THREE.Vector3());
       const scale = 5 / Math.max(sourceSize.y, 0.001);
-      const segmentLength = Math.max(1.5, sourceSize.x * scale);
+      const sourceRunsAlongX = sourceSize.x >= sourceSize.z;
+      const segmentLength = Math.max(1.5, Math.max(sourceSize.x, sourceSize.z) * scale);
       const placeRun = (axis, fixed, center, length, rotation=0) => {
         const count = Math.max(1, Math.ceil(length / segmentLength));
         const spacing = length / count;
@@ -144,7 +146,7 @@ export function buildGurudinDungeon(THREE, scene, GLTFLoader = null) {
           const model = gltf.scene.clone(true);
           model.name = "kaykit-dungeon-wall";
           model.scale.setScalar(scale);
-          model.rotation.y = rotation;
+          model.rotation.y = rotation + (sourceRunsAlongX ? 0 : Math.PI/2);
           model.position.set(axis==="x" ? along : fixed, 0, axis==="x" ? fixed : along);
           model.updateMatrixWorld(true);
           const bounds = new THREE.Box3().setFromObject(model);
