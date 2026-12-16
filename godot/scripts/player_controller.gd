@@ -5,9 +5,9 @@ class_name RealmPlayerController
 @export var acceleration: float = 18.0
 @export var rotation_speed: float = 12.0
 @export var max_health: float = 120.0
-@export var attack_damage: float = 20.0
-@export var attack_range: float = 2.0
-@export var attack_cooldown: float = 0.85
+@export var attack_damage: float = 16.0
+@export var attack_range: float = 12.0
+@export var attack_cooldown: float = 1.05
 
 signal health_changed(current: float, maximum: float)
 signal progression_changed(level: int, experience: int, gold: int)
@@ -138,6 +138,38 @@ func _perform_attack() -> void:
 		return
 	_attack_timer = attack_cooldown
 	_attack_animation_timer = 0.55
+	var aim := _attack_target.global_position - global_position
+	aim.y = 0.0
+	if aim.length_squared() > 0.001:
+		rotation.y = atan2(-aim.x, -aim.z)
 	if character_visual:
 		character_visual.play_state("attack")
-	_attack_target.take_damage(attack_damage)
+	if character_visual and character_visual.character_job == "archer":
+		_fire_arrow(_attack_target)
+	else:
+		_attack_target.take_damage(attack_damage)
+
+func _fire_arrow(target: RealmMonster) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var start := global_position + Vector3.UP * 1.15
+	var finish := target.global_position + Vector3.UP * 0.9
+	var tracer := MeshInstance3D.new()
+	tracer.name = "ArrowShotEffect"
+	var line := ImmediateMesh.new()
+	line.surface_begin(Mesh.PRIMITIVE_LINES)
+	line.surface_add_vertex(start)
+	line.surface_add_vertex(finish)
+	line.surface_end()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(1.0, 0.78, 0.28, 1.0)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.48, 0.08)
+	material.emission_energy_multiplier = 2.2
+	tracer.mesh = line
+	tracer.material_override = material
+	get_tree().current_scene.add_child(tracer)
+	get_tree().create_timer(0.12).timeout.connect(tracer.queue_free)
+	if is_instance_valid(target) and global_position.distance_to(target.global_position) <= attack_range + 0.5:
+		target.take_damage(attack_damage)
