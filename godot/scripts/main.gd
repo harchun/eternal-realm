@@ -42,7 +42,7 @@ func _ready() -> void:
 	print("Eternal Realm — Godot 4 runtime initialized.")
 
 func _process(delta: float) -> void:
-	var viewport_size := get_viewport_rect().size
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	var portrait := viewport_size.y > viewport_size.x
 	$UI/OrientationOverlay.visible = portrait
 	if mobile_controls:
