@@ -103,13 +103,16 @@ export function buildGurudinDungeon(THREE, scene, GLTFLoader = null) {
       }
     }
     addAsset("pillar_decorated.gltf.glb", pillarPositions.map(([x,z]) => ({x,y:0,z,height:4.25})));
-    torches.forEach(([,y,,i]) => {});
     torches.forEach(([x,y,z],i) => {
       for (const name of ["torch-sconce-" + i,"torch-flame-" + i]) { const old=root.getObjectByName(name); if(old) old.visible=false; }
     });
     addAsset("torch_mounted.gltf.glb", torches.map(([x,y,z]) => ({x,y:0,z,height:2.8})));
     for (let i=0;i<sarcophagi.length;i++) {
       for (const name of ["stone-sarcophagus-"+i,"stone-sarcophagus-lid-"+i]) { const old=root.getObjectByName(name); if(old) old.visible=false; }
+    }
+    for (const name of ["relic-chest-body","relic-chest-lid","ancient-seal-altar","ancient-seal-stone"]) {
+      const old = root.getObjectByName(name);
+      if (old) old.visible = false;
     }
     addAsset("chest.glb", [{x:-5,y:0,z:-29,height:1.25}]);
     addAsset("chest_gold.glb", [{x:0,y:0,z:34,height:1.45}]);
