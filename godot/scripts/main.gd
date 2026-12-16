@@ -97,4 +97,4 @@ func _on_progression_changed(_level: int, _experience: int, _gold: int) -> void:
 	_update_status(player.health, player.max_health)
 
 func _update_status(current: float, maximum: float) -> void:
-	status_label.text = "永恆領域｜弓箭手 Lv.%d｜EXP %d/%d｜金幣 %d｜擊殺 %d/5｜HP %.0f/%.0f｜MP %.0f/%.0f\n強力箭 Q(20MP) %.1fs｜多重箭 E(35MP) %.1fs｜WASD／虛擬搖桿移動" % [player.level, player.experience, player.level * 100, player.gold, player.kill_count, current, maximum, player.mp, player.max_mp, player.rapid_shot_cooldown, player.multishot_cooldown]
+	status_label.text = "永恆領域  ·  弓箭手 Lv.%d  ·  EXP %d/%d  ·  金幣 %d  ·  擊殺 %d/5\nHP %.0f/%.0f  ·  MP %.0f/%.0f  ·  強力箭 Q %.1fs  ·  多重箭 E %.1fs" % [player.level, player.experience, player.level * 100, player.gold, player.kill_count, current, maximum, player.mp, player.max_mp, player.rapid_shot_cooldown, player.multishot_cooldown]
