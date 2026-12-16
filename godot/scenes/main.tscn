@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://godot/scenes/capital_city.tscn" id="4_city"]
 [ext_resource type="PackedScene" path="res://godot/scenes/monster_orc.tscn" id="5_orc"]
 [ext_resource type="PackedScene" path="res://godot/scenes/monster_boss.tscn" id="6_boss"]
-[ext_resource type="FontFile" path="res://assets/fonts/NotoSansCJKtc-Regular.otf" id="7_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansTC.ttf" id="7_font"]
 
 [sub_resource type="WorldBoundaryShape3D" id="PlaneShape_ground"]
 
@@ -30,8 +30,10 @@ shape = SubResource("PlaneShape_ground")
 position = Vector3(0, 8, 12)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
-rotation = Vector3(-0.58, 0, 0)
-fov = 48.0
+rotation = Vector3.ZERO
+near = 0.1
+far = 500.0
+fov = 52.0
 current = true
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
