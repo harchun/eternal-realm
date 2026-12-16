@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://godot/scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://godot/scenes/player.tscn" id="2_player"]
 
 [node name="EternalRealm" type="Node3D"]
 script = ExtResource("1_main")
@@ -12,9 +13,9 @@ script = ExtResource("1_main")
 [node name="Effects" type="Node3D" parent="."]
 
 [node name="CameraRig" type="Node3D" parent="."]
+position = Vector3(0, 8, 12)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
-position = Vector3(0, 8, 12)
 rotation = Vector3(-0.45, 0, 0)
 current = true
 
@@ -27,7 +28,10 @@ shadow_enabled = true
 [node name="Status" type="Label" parent="UI"]
 offset_left = 24.0
 offset_top = 24.0
-offset_right = 640.0
-offset_bottom = 72.0
+offset_right = 760.0
+offset_bottom = 64.0
 theme_override_font_sizes/font_size = 18
-text = "永恆領域：Godot 4 移植工作區"
+text = "永恆領域：Godot 4 核心移植版"
+
+[node name="Player" parent="Actors" instance=ExtResource("2_player")]
+position = Vector3(0, 0.95, 0)
