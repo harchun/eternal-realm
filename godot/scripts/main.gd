@@ -15,7 +15,8 @@ func _ready() -> void:
 	assert(camera_rig != null)
 	assert(camera != null)
 	assert(player != null)
-	assert(player.character_visual.model_instance != null, "Player CC0 character GLB failed to load.")
+	assert(player.character_visual.character_job == "archer", "The only playable profession must be archer.")
+	assert(player.character_visual.model_instance != null, "Archer CC0 character GLB failed to load.")
 	assert(player.character_visual.animation_player != null, "Player GLB has no imported AnimationPlayer.")
 	assert(player.character_visual.play_state("idle"), "Player idle animation is missing.")
 	var monsters := get_tree().get_nodes_in_group("monsters")
@@ -80,4 +81,4 @@ func _on_progression_changed(_level: int, _experience: int, _gold: int) -> void:
 	_update_status(player.health, player.max_health)
 
 func _update_status(current: float, maximum: float) -> void:
-	status_label.text = "永恆領域｜Lv.%d｜EXP %d/%d｜金幣 %d｜擊殺 %d/5｜HP %.0f/%.0f｜WASD／點地移動｜點擊怪物攻擊／空白鍵｜%s" % [player.level, player.experience, player.level * 100, player.gold, player.kill_count, current, maximum, "巨獸已解封" if _boss_unlocked else "擊殺五隻魔物解封巨獸"]
+	status_label.text = "永恆領域｜弓箭手 Lv.%d｜EXP %d/%d｜金幣 %d｜擊殺 %d/5｜HP %.0f/%.0f｜WASD／點地移動｜點擊怪物攻擊／空白鍵｜%s" % [player.level, player.experience, player.level * 100, player.gold, player.kill_count, current, maximum, "巨獸已解封" if _boss_unlocked else "擊殺五隻魔物解封巨獸"]
