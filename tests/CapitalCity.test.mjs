@@ -26,6 +26,7 @@ test("capital hides procedural blockout art and loads sourced KayKit GLTF assets
   assert.match(scene, /height: 12/);
   assert.match(scene, /height: 5.5/);
   assert.match(scene, /loadPack\("buildings\/neutral", "wall_straight"/);
+  assert.match(scene, /const alongWall = \[-29, -23, -17, -11, -5, 5, 11, 17, 23, 29\]/);
   assert.match(scene, /loadPack\("buildings\/neutral", "building_bridge_A"/);
   assert.match(scene, /loadPack\("buildings\/green", "building_well_green"/);
   assert.doesNotMatch(scene, /new THREE\.(?:BoxGeometry|CylinderGeometry|IcosahedronGeometry|ConeGeometry)/);
