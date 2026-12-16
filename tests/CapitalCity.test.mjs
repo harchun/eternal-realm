@@ -29,6 +29,9 @@ test("capital hides procedural blockout art and loads sourced KayKit GLTF assets
   assert.match(scene, /const alongWall = \[-29, -23, -17, -11, -5, 5, 11, 17, 23, 29\]/);
   assert.match(scene, /loadPack\("buildings\/neutral", "building_bridge_A"/);
   assert.match(scene, /loadPack\("buildings\/green", "building_well_green"/);
+  assert.match(scene, /loadPack\("decoration\/props", "barrel"/);
+  assert.match(scene, /loadPack\("decoration\/props", "crate_A_big"/);
+  assert.match(scene, /loadPack\("decoration\/props", "flag_green"/);
   assert.doesNotMatch(scene, /new THREE\.(?:BoxGeometry|CylinderGeometry|IcosahedronGeometry|ConeGeometry)/);
   assert.doesNotMatch(scene, /makePixelTexture|addFlowerBed|addLamp|addRoof/);
 });
@@ -36,7 +39,7 @@ test("capital hides procedural blockout art and loads sourced KayKit GLTF assets
 test("capital art manifest registers only sourced CC0 KayKit models", () => {
   const manifest = JSON.parse(read("assets/art-pipeline/manifest.json"));
   const assets = manifest.assets.filter(item => item.regionId === "capital-city");
-  assert.equal(assets.length, 13);
+  assert.equal(assets.length, 18);
   assert.ok(manifest.sources.some(source => source.sourceId === "kaykit-medieval-hexagon" && source.license === "CC0 1.0 Universal"));
   for (const item of assets) {
     assert.match(item.source, /github.com\/KayKit-Game-Assets\/KayKit-Medieval-Hexagon-Pack-1.0/);
