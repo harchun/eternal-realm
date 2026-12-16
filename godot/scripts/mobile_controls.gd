@@ -1,6 +1,8 @@
 extends Control
 class_name RealmMobileControls
 
+const UI_FONT: Font = preload("res://assets/fonts/NotoSansCJKtc-Regular.otf")
+
 var _joystick_touch := -1
 var _button_touches: Dictionary = {}
 var _joystick_origin := Vector2.ZERO
@@ -47,7 +49,7 @@ func _draw_button(action: String, label: String, fill: Color) -> void:
 	var radius := minf(rect.size.x, rect.size.y) * 0.5
 	draw_circle(center, radius, fill)
 	draw_arc(center, radius, 0.0, TAU, 40, Color(1, 1, 1, 0.75), 2.5, true)
-	var font := ThemeDB.fallback_font
+	var font: Font = UI_FONT
 	var font_size := 16 if action == "attack" else 13
 	draw_string(font, center + Vector2(-radius * 0.55, 5.0), label, HORIZONTAL_ALIGNMENT_CENTER, radius * 1.1, font_size, Color.WHITE)
 
