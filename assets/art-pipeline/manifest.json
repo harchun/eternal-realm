@@ -136,6 +136,42 @@
       "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
       "status": "integrated-by-pages-build",
       "notes": "Capital landscaping tree variant B"
+    },
+    {
+      "assetId": "kaykit-capital-wall-straight",
+      "name": "wall_straight",
+      "regionId": "capital-city",
+      "kind": "architecture",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/buildings/neutral/wall_straight",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/buildings/neutral/wall_straight.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Sourced modular fortified perimeter wall segments"
+    },
+    {
+      "assetId": "kaykit-capital-bridge",
+      "name": "building_bridge_A",
+      "regionId": "capital-city",
+      "kind": "architecture",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/buildings/neutral/building_bridge_A",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/buildings/neutral/building_bridge_A.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Sourced stone bridge crossing the capital moat"
+    },
+    {
+      "assetId": "kaykit-capital-well",
+      "name": "building_well_green",
+      "regionId": "capital-city",
+      "kind": "landmark",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/buildings/green/building_well_green",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/buildings/green/building_well_green.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Sourced central plaza well"
     }
   ]
 }
