@@ -1,9 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://godot/scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://godot/scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://godot/scenes/monster_wolf.tscn" id="3_wolf"]
 [ext_resource type="PackedScene" path="res://godot/scenes/capital_city.tscn" id="4_city"]
+[ext_resource type="PackedScene" path="res://godot/scenes/monster_orc.tscn" id="5_orc"]
+[ext_resource type="PackedScene" path="res://godot/scenes/monster_boss.tscn" id="6_boss"]
 
 [sub_resource type="WorldBoundaryShape3D" id="PlaneShape_ground"]
 
@@ -49,4 +51,10 @@ text = "永恆領域：Godot 4.8｜生命 120/120｜WASD／點地移動"
 position = Vector3(0, 0.95, 0)
 
 [node name="Wolf" parent="Actors" instance=ExtResource("3_wolf")]
-position = Vector3(6.0, 0.0, -6.0)
+position = Vector3(42.0, 0.0, -6.0)
+
+[node name="Orc" parent="Actors" instance=ExtResource("5_orc")]
+position = Vector3(-42.0, 0.0, 8.0)
+
+[node name="ForestBoss" parent="Actors" instance=ExtResource("6_boss")]
+position = Vector3(0.0, 0.0, 48.0)
