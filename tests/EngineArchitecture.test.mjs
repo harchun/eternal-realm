@@ -97,10 +97,8 @@ test("capital collision blockers use transformed world-space bounds", () => {
   const detail = source("src/world/CapitalCityHD2D.js");
   assert.ok(base.includes("new THREE.Box3().setFromObject(mesh)"));
   assert.ok(base.includes("center.x,z:center.z"));
-  assert.ok(detail.includes("new THREE.Box3().setFromObject(mesh)"));
-  for (const id of ["northwest-residence","northeast-residence","southwest-residence","southeast-residence"]) {
-    assert.ok(detail.includes('addHouse("'+id+'"'), "missing residential plot "+id);
-  }
+  assert.match(detail, /object\\.geometry\\?\\.type === "PlaneGeometry"/, "detail layer must leave 3D production geometry to sourced assets");
+  assert.doesNotMatch(detail, /new THREE\\.(?:BoxGeometry|CylinderGeometry|IcosahedronGeometry|ConeGeometry)/);
 });
 
 test("capital region remains monster-free and the runtime blocks hostile actions inside it", () => {
@@ -114,7 +112,7 @@ test("capital region remains monster-free and the runtime blocks hostile actions
   assert.ok(html.includes("const isInsideCapital=(position)=>"));
   assert.ok(html.includes("inSafeZone:inCampSafeZone"));
   assert.ok(html.includes("if(!inCampSafeZone&&m.aggro"));
-  assert.ok(detail.includes("root.userData.allowHostileSpawns=false"));
+  assert.ok(detail.includes("root.userData.allowHostileSpawns = false"));
 });
 
 test("capital service buildings connect to the existing interiors without revealing the starter village", () => {
