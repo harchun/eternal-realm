@@ -11,6 +11,7 @@ class_name RealmPlayerController
 
 signal health_changed(current: float, maximum: float)
 signal progression_changed(level: int, experience: int, gold: int)
+signal kills_changed(total_kills: int)
 
 @onready var character_visual: RealmCharacterVisual = $VisualRoot
 
@@ -18,6 +19,7 @@ var health: float = 120.0
 var level: int = 1
 var experience: int = 0
 var gold: int = 0
+var kill_count: int = 0
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var _move_target: Vector3 = Vector3.ZERO
 var _has_move_target: bool = false
@@ -27,6 +29,10 @@ var _attack_animation_timer: float = 0.0
 
 func _ready() -> void:
 	health = max_health
+
+func register_kill() -> void:
+	kill_count += 1
+	kills_changed.emit(kill_count)
 
 func grant_reward(experience_amount: int, gold_amount: int) -> void:
 	experience += maxi(0, experience_amount)
