@@ -1125,3 +1125,4 @@
 - 場景回傳 loadedAssets／failedAssets，便於透過瀏覽器診斷載入狀態。仍需 WebGL 實際畫面驗收，尚未宣稱地監整體美術完成。
 
 - 追加以 KayKit `wall.gltf.glb` 模組替換地監外牆與主要隔間的舊 BoxGeometry 視覺；依來源模型實際包圍盒計算段長，維持原碰撞 blocker 不變。新增模型已納入 CC0 manifest 與建置下載清單。
+- 古魯丁地監北側封印門已接入 KayKit `wall_gated.gltf.glb`，隱藏舊方柱與柵欄 placeholder，保留原門口碰撞資料；素材數量與來源登錄同步更新。
