@@ -14,6 +14,7 @@ signal defeated(monster: RealmMonster)
 @export var patrol_interval: float = 3.0
 @export var reward_experience: int = 24
 @export var reward_gold: int = 8
+@export var is_boss: bool = false
 
 @onready var visual: RealmCharacterVisual = $VisualRoot
 
@@ -25,16 +26,19 @@ var _attack_animation_timer := 0.0
 var _patrol_timer := 0.0
 var _patrol_target := Vector3.ZERO
 var _dead := false
+var _boss_locked := false
 
 func _ready() -> void:
 	health = max_health
 	add_to_group("monsters")
+	if is_boss:
+		add_to_group("bosses")
 	_patrol_target = global_position
 	_patrol_timer = 0.5
 	_find_player()
 
 func _physics_process(delta: float) -> void:
-	if _dead:
+	if _dead or _boss_locked:
 		return
 	if target == null or not is_instance_valid(target):
 		_find_player()
@@ -59,6 +63,18 @@ func _physics_process(delta: float) -> void:
 	_move(direction, delta)
 	if should_attack:
 		_attack_target()
+
+func set_boss_locked(locked: bool) -> void:
+	_boss_locked = locked
+	visible = not locked
+	set_physics_process(not locked)
+	_set_collision_enabled(self, not locked)
+
+func _set_collision_enabled(node: Node, enabled: bool) -> void:
+	if node is CollisionShape3D or node is CollisionPolygon3D:
+		node.set_deferred("disabled", not enabled)
+	for child in node.get_children():
+		_set_collision_enabled(child, enabled)
 
 func _find_player() -> void:
 	var players := get_tree().get_nodes_in_group("player")
@@ -122,8 +138,11 @@ func _die() -> void:
 		var players := get_tree().get_nodes_in_group("player")
 		if not players.is_empty():
 			reward_target = players[0] as Node3D
-	if reward_target != null and reward_target.has_method("grant_reward"):
-		reward_target.grant_reward(reward_experience, reward_gold)
+	if reward_target != null:
+		if reward_target.has_method("grant_reward"):
+			reward_target.grant_reward(reward_experience, reward_gold)
+		if reward_target.has_method("register_kill"):
+			reward_target.register_kill()
 	if visual and visual.play_state("dead"):
 		await get_tree().create_timer(1.4).timeout
 	queue_free()
