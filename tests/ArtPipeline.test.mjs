@@ -27,9 +27,11 @@ test("art manifest declares project style and valid asset entries", () => {
   assert.ok(Array.isArray(data.assets));
   assert.equal(data.schemaVersion, 2);
   assert.equal(data.sources[0].license, "CC0 1.0 Universal");
-  assert.equal(data.assets.length, 28);
+  assert.equal(data.assets.length, 33);
   assert.ok(data.assets.every(asset => asset.license === "CC0 1.0 Universal"));
-  assert.ok(data.assets.every(asset => asset.export.includes("assets/vendor/kaykit-medieval/")));
+  assert.ok(data.assets.filter(asset => asset.regionId === "capital-city").every(asset => asset.export.includes("assets/vendor/kaykit-medieval/")));
+  assert.equal(data.assets.filter(asset => asset.regionId === "gurudin-dungeon").length, 5);
+  assert.ok(data.sources.some(source => source.sourceId === "kaykit-dungeon-remastered" && source.license === "CC0 1.0 Universal"));
   for (const asset of data.assets) {
     assert.ok(asset.assetId);
     assert.ok(asset.source);
