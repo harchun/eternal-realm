@@ -18,7 +18,7 @@
 7. 每項外部素材記錄作者、來源 URL、授權名稱與版本、取得日期、原始檔案及用途。
 8. 完整流程見 docs/art-pipeline/ASSET-ONLY-POLICY.md；該文件優先於舊有 Blockbench／自製模型紀錄。
 
-## Godot 4 引擎規範\n\n- 新功能只在 Godot 4 專案開發；舊 Three.js 僅保留必要維護。\n- 專案入口：`project.godot`；主場景：`godot/scenes/main.tscn`。\n- 玩家控制器：`godot/scripts/player_controller.gd`；玩家場景：`godot/scenes/player.tscn`。\n- Godot 版完成角色、地圖、戰鬥、UI、存檔與實機驗收前，舊版部署不得移除。\n- 目前 Godot 專案已建立主場景、WASD 移動、CharacterBody3D 碰撞與跟隨鏡頭；尚未完成正式角色 GLB、地圖與其他遊戲系統。\n\n## 3D 資產規範
+## Godot 4 引擎規範\n\n- 新功能只在 Godot 4 專案開發；舊 Three.js 僅保留必要維護。\n- 專案入口：`project.godot`；主場景：`godot/scenes/main.tscn`。\n- 玩家控制器：`godot/scripts/player_controller.gd`；玩家場景：`godot/scenes/player.tscn`。\n- Godot 版完成角色、地圖、戰鬥、UI、存檔與實機驗收前，舊版部署不得移除。\n- 目前 Godot 專案以弓箭手作為唯一可操作職業，已接入 Archer CC0 GLB、動畫、遠程弓箭普攻；其他職業暫不開發。\n\n## 3D 資產規範
 
 - 正式開發引擎：Godot 4.x（repository root 的 `project.godot`）。Three.js r161 僅作為過渡期舊版。
 - 優先交付格式：GLB / glTF 2.0。
@@ -44,7 +44,7 @@
 - [x] M01 建立 Godot 主場景、角色物理場景、地面碰撞與跟隨鏡頭。
 - [x] M02 建立 WASD 移動與滑鼠／觸控點地移動控制器。
 - [x] M03 建立 Godot 4.8 headless CI 匯入與主場景啟動測試。
-- [x] M04 接入四職業現成 CC0 GLB 載入器、1.9m 比例校正與 AnimationPlayer 狀態播放；Godot CI 已下載授權素材並匯入，仍待遊戲畫面驗收。
+- [x] M04 接入唯一可玩職業「弓箭手」CC0 GLB、1.9m 比例校正、Idle／Walk／Attack／Hit／Death 動畫與遠程弓箭普攻；其他職業暫緩。
 - [ ] M05 已移植主城初版配置：KayKit CC0 城堡、商業／軍事建築、城牆、四座橋、樹木與街道道具，依 1.9m 玩家基準縮放；野外地圖與視覺驗收待完成。
 - [ ] M06 已導入灰狼、獸人、森林 Boss 三種 CC0 GLB 與動畫；共用 AI 支援巡邏、仇恨追擊、近戰攻擊、受擊與死亡；NPC 尚待移植。
 - [ ] M07 已建立點擊怪物／空白鍵選敵、追近、自動普攻、怪物反擊、生命值、經驗、金幣與升級；五隻野外魔物擊殺試煉會解鎖森林 Boss，仍缺職業技能、正式掉落表與 Boss 特殊機制。
@@ -52,7 +52,7 @@
 - [ ] M09 移植本機存檔並串接既有帳號 API。
 - [ ] M10 建立 Godot Web／Android／iOS 匯出與實機驗收。
 
-目前 Godot CI 會下載並匯入四職業與三種怪物 GLB、28 個 KayKit 主城環境模型；主場景 smoke test 會實際載入玩家與三種怪物，並斷言角色模型、AnimationPlayer 與 Idle 動畫存在。仍未完成野外地圖、NPC、職業技能、道具任務、完整存檔與正式平台匯出，Godot 版不是完整可玩版本。GitHub Pages 舊版在移植與驗收完成前保留，不可把舊版的功能勾選當成 Godot 進度。
+目前 Godot CI 會下載並匯入弓箭手與三種怪物 GLB、28 個 KayKit 主城環境模型；主場景 smoke test 會實際載入弓箭手與三種怪物，並斷言玩家職業為弓箭手、角色模型、AnimationPlayer 與 Idle 動畫存在。仍未完成野外地圖、NPC、職業技能、道具任務、完整存檔與正式平台匯出，Godot 版不是完整可玩版本。GitHub Pages 舊版在移植與驗收完成前保留，不可把舊版的功能勾選當成 Godot 進度。
 
 ## 開發清單與狀態
 
@@ -340,14 +340,14 @@
 - 探索獎勵及跨區域進入條件尚需實際遊戲測試；目前沒有探索進度圖鑑或區域事件戰鬥。
 
 
-## 2026-12-14 B01 四職業 CC0 角色模型建置接線（開發中）
+## 2026-12-14 B01 CC0 角色模型建置接線（舊版／Godot 主線改為弓箭手）
 
-- 依官方 Gobkit Free Character Pack Vol.3 manifest 選用四個 rigged CC0 1.0 GLB：KnightCaptain、Archer、Priestess、King，分別對應騎士、弓箭手、法師、王子。
+- 舊版曾選用 KnightCaptain、Archer、Priestess、King 四個 rigged CC0 1.0 GLB；目前 Godot 主線只下載並使用 Archer，其他職業暫緩。
 - 職業目錄改為專案同源資產路徑，不再讓遊戲執行時直接請求 Gobkit 跨站模型 URL。
-- GitHub Pages workflow 新增建置步驟：讀取官方 manifest、檢查 pack CC0 授權與 rigged/GLB 屬性，再抓取四個模型至部署 artifact。
+- Godot workflow 讀取官方 manifest、檢查 pack CC0 授權與 rigged/GLB 屬性，再抓取 Archer 與必要怪物模型。
 - 建置驗證包含 GLB v2 signature/version/length、JSON chunk、skins 與 animations；缺檔、授權或格式不符時中止部署，避免發布缺資產版本。
 - 本機執行環境無法連線下載二進位素材，因此採 GitHub Actions runner 下載並打包；GLB 二進位尚未提交到 Git repository。
-- 目前尚待 workflow 成功證明四個 GLB 可取得及驗證，並待瀏覽器檢查外觀、比例、朝向、材質與骨架；B01 維持開發中，不能宣稱完成。
+- 弓箭手 GLB 仍需由最新 Godot workflow 證明可取得、匯入，並待遊戲畫面檢查外觀、比例、朝向、材質與骨架。
 - 官方來源：Gobkit free manifest（https://gobkit.com/api/free）、素材庫與 CC0 說明（https://gobkit.com/freebies）、Pack Vol.3（https://gobkit.itch.io/gobkit-free-character-pack-vol-3）。
 
 ## 開發順序校正
