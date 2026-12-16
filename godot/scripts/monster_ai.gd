@@ -21,6 +21,7 @@ var health: float
 var target: Node3D
 var _gravity := 24.0
 var _cooldown := 0.0
+var _attack_animation_timer := 0.0
 var _patrol_timer := 0.0
 var _patrol_target := Vector3.ZERO
 var _dead := false
@@ -38,6 +39,7 @@ func _physics_process(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
 		_find_player()
 	_cooldown = maxf(0.0, _cooldown - delta)
+	_attack_animation_timer = maxf(0.0, _attack_animation_timer - delta)
 	var direction := Vector3.ZERO
 	var should_attack := false
 	var distance := INF
@@ -85,7 +87,7 @@ func _move(direction: Vector3, delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
-		if visual:
+		if visual and _attack_animation_timer <= 0.0:
 			visual.play_state("idle")
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
@@ -95,6 +97,7 @@ func _move(direction: Vector3, delta: float) -> void:
 
 func _attack_target() -> void:
 	_cooldown = attack_cooldown
+	_attack_animation_timer = 0.6
 	if visual:
 		visual.play_state("attack")
 	if target.has_method("take_damage"):
