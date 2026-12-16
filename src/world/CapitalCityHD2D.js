@@ -295,42 +295,41 @@ export function buildCapitalCity(THREE, scene, GLTFLoader=null) {
   // Additional trees soften the outside banks; the moat itself remains open.
   for(const [x,z,s] of [[-43,-42,.9],[0,-44,1.1],[43,-42,.9],[-44,0,1],[44,0,1],[-43,42,.9],[0,44,1.1],[43,42,.9]])addTree(x,z,s,true);
 
-  // Standalone generated Aden royal palace artwork; other buildings will be added one by one.
-  const palaceLoader=new THREE.TextureLoader();
-  palaceLoader.load("./assets/maps/capital-city/art/royal-palace.png",texture=>{
-    texture.colorSpace=THREE.SRGBColorSpace;
-    texture.magFilter=THREE.NearestFilter;
-    const palacePlane=new THREE.Mesh(
-      new THREE.PlaneGeometry(14.0,9.48),
-      new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.035,side:THREE.DoubleSide,depthWrite:false})
-    );
-    palacePlane.name="capital-art-royal-palace";
-    palacePlane.position.set(-19,4.74,-14.15);
-    palacePlane.renderOrder=4;
-    root.add(palacePlane);
-  },undefined,error=>console.warn("Capital royal palace art fallback:",error));
-
-  // Imported, editable Blockbench-authored modular GLB assets augment the city.
+  // Replace the previous procedural building and tree visuals with licensed, pre-existing KayKit models.
+  // Gameplay collision and safe-zone data remain owned by CapitalCity.js.
   const loadedAssets=[];
   if(GLTFLoader){
     const loader=createGLTFAssetLoader(GLTFLoader);
-    const placements=[
-      {file:"capital-watchtower.gltf",positions:[[-33,-33],[-33,33],[33,-33],[33,33]],scale:1.0},
-      {file:"capital-gatehouse.gltf",positions:[[0,-33],[0,33],[-33,0],[33,0]],scale:1.0},
-      {file:"capital-palace-ornament.gltf",positions:[[-19,-12.5]],y:5.7,scale:1.0},
-      {file:"capital-fountain-ornament.gltf",positions:[[-12,-12],[12,-12],[-12,12],[12,12]],y:.05,scale:.22}
-    ];
-    for(const item of placements){
-      loadGLTFAsset(loader,"./assets/maps/capital-city/models/"+item.file).then(gltf=>{
-        for(const [x,z] of item.positions){
-          const model=gltf.scene.clone(true);model.name="bbmodel-export-"+item.file;model.position.set(x,item.y??.05,z);model.scale.setScalar(item.scale);
-          model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-          if(item.file==="capital-watchtower.gltf")root.traverse(o=>{if(["fortress-tower-base","fortress-tower-upper","fortress-tower-roof","tower-finial","tower-crenel"].includes(o.name))o.visible=false});
-          if(item.file==="capital-gatehouse.gltf")root.traverse(o=>{if(["gate-pillar-left","gate-pillar-right","gate-lintel","gate-crown","gate-pillar-cap","gate-banner"].includes(o.name))o.visible=false});
-          root.add(model);loadedAssets.push(item.file);
+    const assetRoot="./assets/vendor/kaykit-medieval/Assets/gltf/";
+    const loadPack=(folder,file,placements,hideNames=[])=>{
+      loadGLTFAsset(loader,assetRoot+folder+"/"+file+".gltf").then(gltf=>{
+        for(const item of placements){
+          const model=gltf.scene.clone(true);
+          model.name="kaykit-"+file;
+          model.position.set(item.x,item.y??0,item.z);
+          model.rotation.y=item.rotation??0;
+          model.scale.setScalar(item.scale??1);
+          model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
+          root.add(model);
         }
-      }).catch(error=>console.warn("Capital model fallback:",item.file,error));
-    }
+        for(const name of hideNames){const fallback=root.getObjectByName(name);if(fallback)fallback.visible=false;}
+        loadedAssets.push(file);
+      }).catch(error=>console.warn("KayKit asset fallback:",file,error));
+    };
+    loadPack("buildings/green","building_castle_green",[{x:-19,z:-19,scale:12}],["royal-palace"]);
+    loadPack("buildings/green","building_blacksmith_green",[{x:20,z:-17,scale:8}],["east-guild-hall"]);
+    loadPack("buildings/green","building_market_green",[{x:20,z:17,scale:8}],["east-market-hall"]);
+    loadPack("buildings/green","building_tavern_green",[{x:0,z:23,scale:8}],["south-inn"]);
+    loadPack("buildings/green","building_church_green",[{x:-22,z:12,scale:8}],["west-chapel"]);
+    loadPack("buildings/green","building_home_A_green",[{x:-27,z:-5,scale:5.5},{x:27,z:24,scale:5.5}],["northwest-residence","southeast-residence"]);
+    loadPack("buildings/green","building_home_B_green",[{x:27,z:-5,scale:5.5},{x:-27,z:24,scale:5.5}],["northeast-residence","southwest-residence"]);
+    loadPack("buildings/green","building_tower_A_green",[{x:-33,z:-33,scale:5.5},{x:-33,z:33,scale:5.5},{x:33,z:-33,scale:5.5},{x:33,z:33,scale:5.5}]);
+    loadPack("decoration/nature","tree_single_A",[{x:-15,z:-15,scale:3.5},{x:15,z:-15,scale:3.5},{x:-15,z:15,scale:3.5},{x:15,z:15,scale:3.5},{x:-43,z:-42,scale:3.8},{x:43,z:-42,scale:3.8}]);
+    loadPack("decoration/nature","tree_single_B",[{x:-43,z:42,scale:3.8},{x:43,z:42,scale:3.8},{x:0,z:-44,scale:4},{x:0,z:44,scale:4}]);
+    root.traverse(object=>{
+      if(object.name==="capital-tree"||object.name==="capital-blossom-tree")object.visible=false;
+      if(["fortress-tower-base","fortress-tower-upper","fortress-tower-roof","tower-finial","tower-crenel"].includes(object.name))object.visible=false;
+    });
   }
   // The visual dressing also contributes to the walkability collision map.
   root.traverse(object=>{
