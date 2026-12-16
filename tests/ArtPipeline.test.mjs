@@ -42,6 +42,8 @@ test("Gurudin dungeon visual dressing uses official CC0 GLB assets", () => {
   const scene = readFileSync(new URL("../assets/maps/scenes/01-gurudin-dungeon.js", import.meta.url), "utf8");
   assert.match(scene, /buildGurudinDungeon\(THREE, scene, GLTFLoader = null\)/);
   assert.match(scene, /pillar_decorated\.gltf\.glb/);
+  assert.match(scene, /wall\.gltf\.glb/);
+  assert.match(scene, /wall_gated\.gltf\.glb/);
   assert.match(scene, /torch_mounted\.gltf\.glb/);
   assert.match(scene, /chest_gold\.glb/);
   assert.match(scene, /rubble_large\.gltf\.glb/);
