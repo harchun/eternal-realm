@@ -2,16 +2,30 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-test("art pipeline skill enforces HD-2D + 2.5D and Blockbench workflow", () => {
+test("art pipeline policy prohibits modeling and requires licensed existing assets", () => {
+  const policy = readFileSync(new URL("../docs/art-pipeline/ASSET-ONLY-POLICY.md", import.meta.url), "utf8");
+  assert.match(policy, /禁止自行建模/);
+  assert.match(policy, /CC0/);
+  assert.match(policy, /原始來源 URL/);
+  assert.match(policy, /不得擷取/);
+  assert.match(policy, /GLB/);
+});
+
+test("art pipeline skill enforces existing-asset-only workflow", () => {
   const skill = readFileSync(new URL("../docs/art-pipeline/SKILL.md", import.meta.url), "utf8");
-  assert.match(skill, /HD-2D \+ 2\.5D/);
-  assert.match(skill, /web\.blockbench\.net/);
-  assert.match(skill, /one flattened generated map image/);
+  assert.match(skill, /Do not create, sculpt, edit, assemble or author 3D meshes/);
+  assert.match(skill, /pre-existing assets/);
+  assert.doesNotMatch(skill, /web\\.blockbench\\.net/);
   assert.match(skill, /permanent safe zone/);
 });
 
-test("art manifest declares project style", () => {
+test("art manifest declares project style and valid asset entries", () => {
   const data = JSON.parse(readFileSync(new URL("../assets/art-pipeline/manifest.json", import.meta.url), "utf8"));
   assert.equal(data.artDirection, "HD-2D + 2.5D");
   assert.ok(Array.isArray(data.assets));
+  for (const asset of data.assets) {
+    assert.ok(asset.assetId);
+    assert.ok(asset.source);
+    assert.ok(asset.provenance);
+  }
 });
