@@ -4,12 +4,26 @@ class_name RealmPlayerController
 @export var move_speed: float = 5.0
 @export var acceleration: float = 18.0
 @export var rotation_speed: float = 12.0
+@export var max_health: float = 120.0
+
+signal health_changed(current: float, maximum: float)
+
+var health: float = 120.0
 
 @onready var character_visual: RealmCharacterVisual = $VisualRoot
 
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var _move_target: Vector3 = Vector3.ZERO
 var _has_move_target: bool = false
+
+func _ready() -> void:
+	health = max_health
+
+func take_damage(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	health = maxf(0.0, health - amount)
+	health_changed.emit(health, max_health)
 
 func set_move_target(world_position: Vector3) -> void:
 	_move_target = Vector3(world_position.x, global_position.y, world_position.z)
