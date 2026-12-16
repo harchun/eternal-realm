@@ -422,6 +422,18 @@
       "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
       "status": "integrated-by-pages-build",
       "notes": "Dungeon rubble dressing"
+    },
+    {
+      "assetId": "kaykit-gurudin-wall",
+      "name": "wall",
+      "regionId": "gurudin-dungeon",
+      "kind": "architecture",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/main/addons/kaykit_dungeon_remastered/Assets/gltf/wall.gltf.glb",
+      "export": "assets/vendor/kaykit-dungeon/Assets/gltf/wall.gltf.glb",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
+      "status": "integrated-by-pages-build",
+      "notes": "Modular wall replaces dungeon perimeter and chamber partition blockout meshes."
     }
   ]
 }
