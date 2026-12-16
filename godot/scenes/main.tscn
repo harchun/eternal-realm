@@ -58,3 +58,12 @@ position = Vector3(-42.0, 0.0, 8.0)
 
 [node name="ForestBoss" parent="Actors" instance=ExtResource("6_boss")]
 position = Vector3(0.0, 0.0, 48.0)
+
+[node name="Wolf2" parent="Actors" instance=ExtResource("3_wolf")]
+position = Vector3(48.0, 0.0, -14.0)
+
+[node name="Wolf3" parent="Actors" instance=ExtResource("3_wolf")]
+position = Vector3(50.0, 0.0, 4.0)
+
+[node name="Orc2" parent="Actors" instance=ExtResource("5_orc")]
+position = Vector3(-48.0, 0.0, 16.0)
