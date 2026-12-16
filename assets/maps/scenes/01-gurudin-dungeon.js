@@ -1,8 +1,9 @@
 /**
- * 古魯丁地監 Blockout 場景。
- * Three.js 2.5D；座標、出生點與傳送點由 assets/maps/regions JSON 定義。
+ * 古魯丁地監場景；保留房間布局、碰撞與傳送資料，裝飾改用官方 CC0 GLB。
  */
-export function buildGurudinDungeon(THREE, scene) {
+import { createGLTFAssetLoader, loadGLTFAsset } from "../../../src/engine/AssetLoader.js";
+
+export function buildGurudinDungeon(THREE, scene, GLTFLoader = null) {
   const root = new THREE.Group();
   root.name = "region-01-gurudin-dungeon";
   const mat = (color, roughness = .94, emissive = 0) => new THREE.MeshStandardMaterial({ color, roughness, emissive });
@@ -71,6 +72,49 @@ export function buildGurudinDungeon(THREE, scene) {
   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.18,10,32),new THREE.MeshStandardMaterial({color:0x6c9bb7,emissive:0x285b83,emissiveIntensity:1.1}));
   ring.position.y=2.1; portal.add(ring);
   const glow=new THREE.PointLight(0x5798c9,1.5,10); glow.position.y=2.1; portal.add(glow); root.add(portal);
+  const loadedAssets = [];
+  const failedAssets = [];
+  if (GLTFLoader) {
+    const loader = createGLTFAssetLoader(GLTFLoader);
+    const assetRoot = "./assets/vendor/kaykit-dungeon/Assets/gltf/";
+    const addAsset = (file, placements) => {
+      loadGLTFAsset(loader, assetRoot + file).then(gltf => {
+        const bounds = new THREE.Box3().setFromObject(gltf.scene);
+        const sourceHeight = Math.max(bounds.getSize(new THREE.Vector3()).y, 0.001);
+        for (const placement of placements) {
+          const model = gltf.scene.clone(true);
+          model.name = "kaykit-dungeon-" + file;
+          model.scale.setScalar((placement.height ?? 2) / sourceHeight);
+          model.position.set(placement.x, placement.y ?? 0, placement.z);
+          model.rotation.y = placement.rotation ?? 0;
+          model.updateMatrixWorld(true);
+          const modelBounds = new THREE.Box3().setFromObject(model);
+          model.position.y -= modelBounds.min.y;
+          model.traverse(object => { if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; } });
+          root.add(model);
+        }
+        loadedAssets.push(file);
+      }).catch(error => { failedAssets.push(file); console.error("Dungeon asset failed to load:", file, error); });
+    };
+    for (let i=0;i<pillarPositions.length;i++) {
+      for (const part of ["base","shaft","cap"]) {
+        const old = root.getObjectByName("crypt-pillar-" + part + "-" + i);
+        if (old) old.visible = false;
+      }
+    }
+    addAsset("pillar_decorated.gltf.glb", pillarPositions.map(([x,z]) => ({x,y:0,z,height:4.25})));
+    torches.forEach(([,y,,i]) => {});
+    torches.forEach(([x,y,z],i) => {
+      for (const name of ["torch-sconce-" + i,"torch-flame-" + i]) { const old=root.getObjectByName(name); if(old) old.visible=false; }
+    });
+    addAsset("torch_mounted.gltf.glb", torches.map(([x,y,z]) => ({x,y:0,z,height:2.8})));
+    for (let i=0;i<sarcophagi.length;i++) {
+      for (const name of ["stone-sarcophagus-"+i,"stone-sarcophagus-lid-"+i]) { const old=root.getObjectByName(name); if(old) old.visible=false; }
+    }
+    addAsset("chest.glb", [{x:-5,y:0,z:-29,height:1.25}]);
+    addAsset("chest_gold.glb", [{x:0,y:0,z:34,height:1.45}]);
+    addAsset("rubble_large.gltf.glb", [{x:-39,y:0,z:12,height:1.2},{x:39,y:0,z:12,height:1.2},{x:-39,y:0,z:-18,height:1.2},{x:39,y:0,z:-18,height:1.2}]);
+  }
   scene.add(root);
   const blockers = [
     {x:-24,z:8.4,w:18,d:1.4},{x:-24,z:-8.4,w:18,d:1.4},
@@ -86,5 +130,5 @@ export function buildGurudinDungeon(THREE, scene) {
     {x:-5,z:-29,w:3.45,d:5.25},{x:5,z:-29,w:3.45,d:5.25},
     {x:0,z:18,w:5.4,d:1}
   ];
-  return {group:root, lights, portal, blockers, spawn:{x:0,z:-34}, bounds:{minX:-45,maxX:45,minZ:-45,maxZ:45}};
+  return {group:root, lights, portal, blockers, spawn:{x:0,z:-34}, bounds:{minX:-45,maxX:45,minZ:-45,maxZ:45}, loadedAssets, failedAssets};
 }
