@@ -1,12 +1,19 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://godot/scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://godot/scenes/player.tscn" id="2_player"]
+
+[sub_resource type="PlaneShape3D" id="PlaneShape_ground"]
 
 [node name="EternalRealm" type="Node3D"]
 script = ExtResource("1_main")
 
 [node name="WorldRoot" type="Node3D" parent="."]
+
+[node name="GroundCollision" type="StaticBody3D" parent="WorldRoot"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldRoot/GroundCollision"]
+shape = SubResource("PlaneShape_ground")
 
 [node name="Actors" type="Node3D" parent="."]
 
