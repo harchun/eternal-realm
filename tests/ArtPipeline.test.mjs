@@ -27,7 +27,7 @@ test("art manifest declares project style and valid asset entries", () => {
   assert.ok(Array.isArray(data.assets));
   assert.equal(data.schemaVersion, 2);
   assert.equal(data.sources[0].license, "CC0 1.0 Universal");
-  assert.equal(data.assets.length, 10);
+  assert.equal(data.assets.length, 13);
   assert.ok(data.assets.every(asset => asset.license === "CC0 1.0 Universal"));
   assert.ok(data.assets.every(asset => asset.export.includes("assets/vendor/kaykit-medieval/")));
   for (const asset of data.assets) {
