@@ -1071,7 +1071,14 @@ jobs:
       - name: Import and validate Godot project
         run: godot --headless --editor --path . --import
       - name: Smoke test Godot game runtime
-        run: godot --headless --path . --quit-after 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-runtime.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script' /tmp/godot-runtime.log; then
+            echo "Godot runtime reported script errors."
+            exit 1
+          fi
       - name: Export playable Godot Web game
         run: |
           set -euo pipefail
