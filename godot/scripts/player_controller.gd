@@ -8,14 +8,20 @@ class_name RealmPlayerController
 @export var attack_damage: float = 16.0
 @export var attack_range: float = 12.0
 @export var attack_cooldown: float = 1.05
+@export var max_mp: float = 100.0
+@export var mp_regen: float = 5.0
 
 signal health_changed(current: float, maximum: float)
 signal progression_changed(level: int, experience: int, gold: int)
 signal kills_changed(total_kills: int)
+signal resources_changed(health: float, max_health: float, mp: float, max_mp: float)
 
 @onready var character_visual: RealmCharacterVisual = $VisualRoot
 
 var health: float = 120.0
+var mp: float = 100.0
+var rapid_shot_cooldown: float = 0.0
+var multishot_cooldown: float = 0.0
 var level: int = 1
 var experience: int = 0
 var gold: int = 0
@@ -29,6 +35,8 @@ var _attack_animation_timer: float = 0.0
 
 func _ready() -> void:
 	health = max_health
+	mp = max_mp
+	resources_changed.emit(health, max_health, mp, max_mp)
 
 func register_kill() -> void:
 	kill_count += 1
@@ -45,12 +53,14 @@ func grant_reward(experience_amount: int, gold_amount: int) -> void:
 		health = minf(max_health, health + 12.0)
 		required = level * 100
 	progression_changed.emit(level, experience, gold)
+	resources_changed.emit(health, max_health, mp, max_mp)
 
 func take_damage(amount: float) -> void:
 	if amount <= 0.0:
 		return
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, max_health)
+	resources_changed.emit(health, max_health, mp, max_mp)
 	if character_visual:
 		character_visual.play_state("hit")
 
@@ -84,9 +94,16 @@ func request_nearest_attack() -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_timer = maxf(0.0, _attack_timer - delta)
+	rapid_shot_cooldown = maxf(0.0, rapid_shot_cooldown - delta)
+	multishot_cooldown = maxf(0.0, multishot_cooldown - delta)
+	mp = minf(max_mp, mp + mp_regen * delta)
 	_attack_animation_timer = maxf(0.0, _attack_animation_timer - delta)
 	if Input.is_action_just_pressed("attack"):
 		request_nearest_attack()
+	if Input.is_action_just_pressed("skill_rapid"):
+		cast_rapid_shot()
+	if Input.is_action_just_pressed("skill_multi"):
+		cast_multishot()
 
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
@@ -132,6 +149,46 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+	resources_changed.emit(health, max_health, mp, max_mp)
+
+func cast_rapid_shot() -> bool:
+	if mp < 20.0 or rapid_shot_cooldown > 0.0:
+		return false
+	if _attack_target == null or not is_instance_valid(_attack_target):
+		request_nearest_attack()
+	if _attack_target == null or not is_instance_valid(_attack_target):
+		return false
+	mp -= 20.0
+	rapid_shot_cooldown = 5.0
+	_attack_animation_timer = 0.65
+	var aim := _attack_target.global_position - global_position
+	aim.y = 0.0
+	if aim.length_squared() > 0.001:
+		rotation.y = atan2(-aim.x, -aim.z)
+	if character_visual:
+		character_visual.play_state("special")
+	_fire_arrow(_attack_target, 2.0)
+	resources_changed.emit(health, max_health, mp, max_mp)
+	return true
+
+func cast_multishot() -> bool:
+	if mp < 35.0 or multishot_cooldown > 0.0:
+		return false
+	var targets: Array[RealmMonster] = []
+	for node in get_tree().get_nodes_in_group("monsters"):
+		if node is RealmMonster and node.health > 0.0 and global_position.distance_to(node.global_position) <= attack_range:
+			targets.append(node)
+	if targets.is_empty():
+		return false
+	mp -= 35.0
+	multishot_cooldown = 10.0
+	_attack_animation_timer = 0.7
+	if character_visual:
+		character_visual.play_state("special")
+	for target in targets:
+		_fire_arrow(target, 0.8)
+	resources_changed.emit(health, max_health, mp, max_mp)
+	return true
 
 func _perform_attack() -> void:
 	if _attack_target == null or not is_instance_valid(_attack_target):
@@ -147,9 +204,9 @@ func _perform_attack() -> void:
 	if character_visual and character_visual.character_job == "archer":
 		_fire_arrow(_attack_target)
 	else:
-		_attack_target.take_damage(attack_damage)
+		_attack_target.take_damage(attack_damage * damage_multiplier)
 
-func _fire_arrow(target: RealmMonster) -> void:
+func _fire_arrow(target: RealmMonster, damage_multiplier: float = 1.0) -> void:
 	if target == null or not is_instance_valid(target):
 		return
 	var start := global_position + Vector3.UP * 1.15
