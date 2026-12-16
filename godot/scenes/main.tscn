@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://godot/scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://godot/scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://godot/scenes/monster_wolf.tscn" id="3_wolf"]
 
 [sub_resource type="WorldBoundaryShape3D" id="PlaneShape_ground"]
 
@@ -36,9 +37,12 @@ shadow_enabled = true
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 760.0
-offset_bottom = 64.0
+offset_bottom = 70.0
 theme_override_font_sizes/font_size = 18
-text = "永恆領域：Godot 4 核心移植版"
+text = "永恆領域：Godot 4.8｜生命 120/120｜WASD／點地移動"
 
 [node name="Player" parent="Actors" instance=ExtResource("2_player")]
 position = Vector3(0, 0.95, 0)
+
+[node name="Wolf" parent="Actors" instance=ExtResource("3_wolf")]
+position = Vector3(4.0, 0.0, -3.5)
