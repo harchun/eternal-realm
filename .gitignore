@@ -1,4 +1,29 @@
-# Godot generated/imported state
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+
+# Local databases and runtime logs
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Godot 4 generated/imported state
 .godot/
 .export/
 *.translation
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
