@@ -14,6 +14,7 @@ var _buttons := {
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	set_process_input(true)
+	_update_button_rects()
 	queue_redraw()
 
 func _notification(what: int) -> void:
@@ -57,7 +58,7 @@ func _gui_input(event: InputEvent) -> void:
 		if event.pressed:
 			if _joystick_touch == -1 and pos.x < 220.0 and pos.y > size.y - 220.0:
 				_joystick_touch = event.index
-				_joystick_origin = pos
+				_joystick_origin = Vector2(112.0, size.y - 112.0)
 				_update_joystick(pos)
 				accept_event()
 				return
