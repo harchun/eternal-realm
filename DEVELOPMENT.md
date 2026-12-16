@@ -1064,6 +1064,14 @@
 - 這是 AI steering 子系統拆分，尚未將整個怪物生命週期、狀態轉移及戰鬥行為搬出 index.html；後續需再拆 AI 狀態管理與更新排程。
 
 
+## 2026-12-16 美術素材企劃與主城整合
+
+- 新增 `docs/art-pipeline/ASSET-ROADMAP.md`，定義主城、地監、野外、NPC、生物、裝備、UI、音效與效能驗收的完整素材路線。
+- 主城第一批 10 個 KayKit Medieval Hexagon Pack CC0 模型已登錄 manifest；Pages workflow 自動下載 GLTF、BIN、atlas texture 與原始授權文件。
+- `CapitalCityHD2D.js` 已接入 KayKit 建築及樹木 GLTF；保留 `CapitalCity.js` 的地圖碰撞及永久安全區資料。仍有程式幾何景觀待後續以現成素材替換，未標記為美術完成。
+- 官方來源已查核 Medieval Hexagon、Dungeon Pack、Forest Nature Pack、Adventurers、Character Animations、RPG Tools Bits、Resource Bits 的 CC0 說明；每個素材包實際下載時仍須核對具體版本與 LICENSE。
+- 本階段 CI 曾因舊 Blockbench 測試仍預期 4 個自製模型而失敗，已更新測試為 KayKit 來源與授權驗證；最新部署結果待 Actions 確認。
+
 ## 2026-12-16 現成素材政策變更
 
 - 使用者明確要求：禁止建模，遊戲美術全部使用現成素材。
