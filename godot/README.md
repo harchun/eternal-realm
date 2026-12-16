@@ -1,6 +1,6 @@
 # Godot 4 runtime
 
-The single Godot project lives at the repository root in `project.godot`. Open the repository root in Godot 4.8 stable.
+The single Godot project lives at the repository root in `project.godot`. Run `python3 tools/godot/fetch_character_assets.py` and `python3 tools/godot/fetch_environment_assets.py` once to fetch the verified CC0 GLB assets, then open the repository root in Godot 4.8 stable. The Godot CI performs these steps automatically.
 
 ## Runtime files
 - Main scene: `godot/scenes/main.tscn`
