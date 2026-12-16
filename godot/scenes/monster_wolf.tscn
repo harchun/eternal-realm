@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/monster_ai.gd" id="1_ai"]
+[ext_resource type="Script" path="res://godot/scripts/character_visual.gd" id="2_visual"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_wolf"]
+radius = 0.42
+height = 1.25
+
+[node name="Wolf" type="CharacterBody3D"]
+script = ExtResource("1_ai")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.62, 0)
+shape = SubResource("CapsuleShape_wolf")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+script = ExtResource("2_visual")
+character_job = "wolf"
+target_height = 1.15
