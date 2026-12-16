@@ -1,7 +1,7 @@
 extends Control
 class_name RealmMobileControls
 
-const UI_FONT: Font = preload("res://assets/fonts/NotoSansCJKtc-Regular.otf")
+const UI_FONT: Font = preload("res://assets/fonts/NotoSansTC.ttf")
 
 var _joystick_touch := -1
 var _button_touches: Dictionary = {}
