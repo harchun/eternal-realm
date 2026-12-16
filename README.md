@@ -14,12 +14,16 @@ Repository root 的 `project.godot` 是 Godot 專案入口；主要場景位於 
 
 先執行 `python3 tools/godot/fetch_character_assets.py` 與 `python3 tools/godot/fetch_environment_assets.py` 取得官方 CC0 GLB，再以 Godot 4.8 stable 開啟 repository 根目錄。已部署 Godot 4.8 Web 可玩測試版：弓箭手 CC0 角色與動畫、KayKit CC0 主城、灰狼／獸人／森林巨獸、巡邏追擊 AI、遠程普攻、強力箭、多重箭、MP／冷卻、擊殺試煉與 Boss 解鎖、經驗與升級。此為第一個瀏覽器可玩版本，尚未包含完整 NPC 任務鏈、背包裝備、存檔及多人連線。
 
-## 舊版遊戲（過渡期間保留）
+## 操作方式
 
-- 舊版網址：https://harchun.github.io/eternal-realm/
-- 舊版引擎：Three.js r161
-- 舊版系統包含角色建立、戰鬥、怪物 AI、任務、背包、裝備與單機副本。
-- 舊版資料與功能會逐步移植到 Godot；在 Godot 版完成驗收前，不會刪除舊版。
+- 桌機：WASD 移動、滑鼠點地移動、點擊怪物選敵並自動射擊、空白鍵選取最近敵人。
+- 技能：Q 強力箭（20 MP，5 秒冷卻）；E 多重箭（35 MP，10 秒冷卻）。
+- 手機：橫向遊玩，左下虛擬搖桿移動，右下按鈕使用普攻與技能。
+- 試煉：擊殺五隻野外魔物後解鎖森林巨獸。刷新頁面會重置目前進度，存檔尚未接入。
+
+## 舊版程式
+
+- 舊版引擎：Three.js r161，原始碼暫留於 `src/` 作為系統移植參考；GitHub Pages 現在部署 Godot Web 版。
 
 ## 遊戲服務與資料
 
