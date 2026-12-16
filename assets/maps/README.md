@@ -1,36 +1,27 @@
-# 天堂M／永恆領域 地圖資產
+# 地圖與環境素材
 
-本目錄以 Blockbench 可編輯模型 + Three.js 遊戲場景資料為目標。遊戲本身使用 Three.js 2.5D，單位採 1 world unit = 1 metre。
+本專案使用 Three.js r161、HD-2D + 2.5D 等角視角。**所有建築、地形、植被、岩石、裝飾與場景物件必須使用授權合格的現成素材；禁止自行建模及程式幾何製作正式美術。**完整規範見 docs/art-pipeline/ASSET-ONLY-POLICY.md。
 
-## 分區原則
-- 世界總覽圖只是導航總覽，不直接作為遊玩場景。
-- 每個編號區域都是獨立地圖場景，可單獨載入、設定出生點、碰撞、怪物與 NPC。
-- 地形位置以同一個亞丁大陸地圖座標規劃固定，區域出口必須對接鄰區入口。
-- Blockbench 用於製作低多邊形建築、地標、樹木、岩石、裝飾物；大型自然地形可在 Three.js 程式化組合，並以 glTF/GLB 交付。
-- 不把 AI 生成的地圖圖片冒充可編輯 3D 模型。
+## 地圖邏輯與視覺資產分離
+- 世界總覽圖只作導航，不作為可玩場景。
+- 每個區域仍是獨立場景，保留固定座標、出生點、怪物／NPC 配置、碰撞、導航、入口與出口。
+- JSON 保留遊戲邏輯；GLB／glTF／貼圖只負責視覺。
+- 使用現成素材包替換視覺 blockout，不得更動既有傳送與安全區契約。
+- 不得把單張圖片當成可互動 3D 場景。
 
-## 目前第一個可用場景
-- `regions/01-gurudin-dungeon.json`：古魯丁地監場景定義（網格、房間、入口、怪物出生區、採集物、出口）。
-- `scenes/01-gurudin-dungeon.js`：Three.js 場景生成器，無需外部貼圖即可載入。
-- `blockbench/README.md`：Blockbench 建模尺寸、命名與匯出規範。
+## 既有場景
+- regions/01-gurudin-dungeon.json：古魯丁地監的網格、房間、入口、出生區、採集物與出口。
+- scenes/01-gurudin-dungeon.js：現有場景接線；其中程式化幾何只視為暫時 blockout，禁止繼續擴充。
+- regions/capital-city.json：主城永久安全區資料契約。
+- src/world/CapitalCityHD2D.js：現有主城視覺整合入口；其中程式幾何與程序貼圖為待替換內容，不是正式美術交付。
 
-## 開發流程
-1. 使用 Blockbench Browser 建立獨立物件模型。
-2. 匯出 glTF/GLB 至對應區域的 `models/`。
-3. 場景 JSON 保留座標與遊戲邏輯；模型只負責視覺。
-4. Three.js 讀取 GLB 後套用 JSON 中的碰撞與出生點。
-5. 區域入口使用一致的 `portalId` 對接，切換場景時保留玩家資料。
+## 現成素材整合流程
+1. 搜尋同風格且授權允許商用、修改與再散布的現成環境素材包。
+2. 檢查 GLB／glTF、貼圖、材質、比例、依賴及授權。
+3. 將來源與授權記錄於 assets/art-pipeline/manifest.json。
+4. 透過現有 GLTF loader 載入素材，沿用地圖 JSON 的座標、碰撞、導航、門、NPC、傳送點與出生點。
+5. 確認主城永久安全區內不出現敵對出生點、仇恨或攻擊。
+6. 加入素材結構測試與部署檢查；最後仍須瀏覽器實機驗收。
 
-## 尚未完成
-古魯丁地監的目前版本是可玩的低多邊形 blockout，不是最終美術。之後依總覽圖逐區建立其餘獨立場景，並逐步替換 Blockbench 模型。
-
-## 亞丁主城（首個 HD-2D 場景）
-
-- 區域規格：`regions/capital-city.json`（永久安全區，`allowHostileSpawns=false`）。
-- 場景：`src/world/CapitalCityHD2D.js`，由 `index.html` 啟用。
-- 基礎佈局與碰撞：`src/world/CapitalCity.js`。
-- Blockbench 可編輯來源：`capital-city/blockbench/*.bbmodel`。
-- glTF 匯出：`capital-city/models/*.gltf`，由 Three.js GLTFLoader 非同步載入。
-- 表面材質：場景啟動時生成像素化石材、屋瓦、石板、草地、木材與水面 CanvasTexture。
-- 城市包含王宮、四座瞭望塔、四個城門、護城河橋、中央噴泉、四座花園、教堂、商業建築、市集、燈柱與雕像。
-- 城內不配置任何怪物出生點；玩家在主城範圍內不可鎖定敵對目標。
+## 主城替換優先序
+先替換城牆／城門／塔樓，再替換王宮、教堂、市場、旅店、倉庫、噴泉、街燈、樹木、花園與街道道具。選擇同一素材包或風格一致的作者作品，避免拼貼感。
