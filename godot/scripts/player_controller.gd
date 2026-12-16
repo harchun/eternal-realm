@@ -71,7 +71,7 @@ func clear_move_target() -> void:
 
 func request_nearest_attack() -> void:
 	var nearest: RealmMonster
-	var nearest_distance := 4.0
+	var nearest_distance := attack_range + 3.0
 	for node in get_tree().get_nodes_in_group("monsters"):
 		if not node is RealmMonster:
 			continue
