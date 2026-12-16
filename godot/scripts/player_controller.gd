@@ -23,6 +23,7 @@ var _move_target: Vector3 = Vector3.ZERO
 var _has_move_target: bool = false
 var _attack_target: RealmMonster
 var _attack_timer: float = 0.0
+var _attack_animation_timer: float = 0.0
 
 func _ready() -> void:
 	health = max_health
@@ -77,6 +78,7 @@ func request_nearest_attack() -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_timer = maxf(0.0, _attack_timer - delta)
+	_attack_animation_timer = maxf(0.0, _attack_animation_timer - delta)
 	if Input.is_action_just_pressed("attack"):
 		request_nearest_attack()
 
@@ -116,7 +118,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
-		if _attack_target == null and character_visual:
+		if (_attack_target == null or _attack_animation_timer <= 0.0) and character_visual:
 			character_visual.play_state("idle")
 
 	if not is_on_floor():
@@ -129,6 +131,7 @@ func _perform_attack() -> void:
 	if _attack_target == null or not is_instance_valid(_attack_target):
 		return
 	_attack_timer = attack_cooldown
+	_attack_animation_timer = 0.55
 	if character_visual:
 		character_visual.play_state("attack")
 	_attack_target.take_damage(attack_damage)
