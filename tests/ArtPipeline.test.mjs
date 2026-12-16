@@ -16,6 +16,8 @@ test("art pipeline skill enforces existing-asset-only workflow", () => {
   assert.match(skill, /Do not create, sculpt, edit, assemble or author 3D meshes/);
   assert.match(skill, /pre-existing assets/);
   assert.doesNotMatch(skill, /web\\.blockbench\\.net/);
+  const manifest = JSON.parse(readFileSync(new URL("../assets/art-pipeline/manifest.json", import.meta.url), "utf8"));
+  assert.doesNotMatch(JSON.stringify(manifest), /blockbench|\\.bbmodel/i);
   assert.match(skill, /permanent safe zone/);
 });
 
@@ -23,6 +25,11 @@ test("art manifest declares project style and valid asset entries", () => {
   const data = JSON.parse(readFileSync(new URL("../assets/art-pipeline/manifest.json", import.meta.url), "utf8"));
   assert.equal(data.artDirection, "HD-2D + 2.5D");
   assert.ok(Array.isArray(data.assets));
+  assert.equal(data.schemaVersion, 2);
+  assert.equal(data.sources[0].license, "CC0 1.0 Universal");
+  assert.equal(data.assets.length, 10);
+  assert.ok(data.assets.every(asset => asset.license === "CC0 1.0 Universal"));
+  assert.ok(data.assets.every(asset => asset.export.includes("assets/vendor/kaykit-medieval/")));
   for (const asset of data.assets) {
     assert.ok(asset.assetId);
     assert.ok(asset.source);
