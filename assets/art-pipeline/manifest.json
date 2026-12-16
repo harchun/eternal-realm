@@ -14,6 +14,16 @@
       "licenseFile": "assets/vendor/kaykit-medieval/LICENSE.txt",
       "acquisition": "GitHub Actions downloads the official public repository source at build time.",
       "notes": "The official source repository README and LICENSE.txt identify CC0. Original creator credit is retained although optional."
+    },
+    {
+      "sourceId": "kaykit-dungeon-remastered",
+      "publisher": "Kay Lousberg / KayKit",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+      "license": "CC0 1.0 Universal",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseFile": "assets/vendor/kaykit-dungeon/LICENSE.txt",
+      "acquisition": "GitHub Actions downloads selected GLB models from the official public repository.",
+      "notes": "Selected existing dungeon environment models; geometry and textures are shipped unmodified."
     }
   ],
   "assets": [
@@ -352,6 +362,66 @@
       "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
       "status": "integrated-by-pages-build",
       "notes": "Market utility bucket"
+    },
+    {
+      "assetId": "kaykit-gurudin-pillar-decorated",
+      "name": "pillar_decorated",
+      "regionId": "gurudin-dungeon",
+      "kind": "architecture",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/main/addons/kaykit_dungeon_remastered/Assets/gltf/pillar_decorated.gltf.glb",
+      "export": "assets/vendor/kaykit-dungeon/Assets/gltf/pillar_decorated.gltf.glb",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
+      "status": "integrated-by-pages-build",
+      "notes": "Dungeon pillar replacement"
+    },
+    {
+      "assetId": "kaykit-gurudin-torch-mounted",
+      "name": "torch_mounted",
+      "regionId": "gurudin-dungeon",
+      "kind": "lighting-prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/main/addons/kaykit_dungeon_remastered/Assets/gltf/torch_mounted.gltf.glb",
+      "export": "assets/vendor/kaykit-dungeon/Assets/gltf/torch_mounted.gltf.glb",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
+      "status": "integrated-by-pages-build",
+      "notes": "Mounted torch replacement; point light retained"
+    },
+    {
+      "assetId": "kaykit-gurudin-chest",
+      "name": "chest",
+      "regionId": "gurudin-dungeon",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/main/addons/kaykit_dungeon_remastered/Assets/gltf/chest.glb",
+      "export": "assets/vendor/kaykit-dungeon/Assets/gltf/chest.glb",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
+      "status": "integrated-by-pages-build",
+      "notes": "Relic chest replacement"
+    },
+    {
+      "assetId": "kaykit-gurudin-chest-gold",
+      "name": "chest_gold",
+      "regionId": "gurudin-dungeon",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/main/addons/kaykit_dungeon_remastered/Assets/gltf/chest_gold.glb",
+      "export": "assets/vendor/kaykit-dungeon/Assets/gltf/chest_gold.glb",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
+      "status": "integrated-by-pages-build",
+      "notes": "Ancient seal treasure chest"
+    },
+    {
+      "assetId": "kaykit-gurudin-rubble-large",
+      "name": "rubble_large",
+      "regionId": "gurudin-dungeon",
+      "kind": "decoration",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/main/addons/kaykit_dungeon_remastered/Assets/gltf/rubble_large.gltf.glb",
+      "export": "assets/vendor/kaykit-dungeon/Assets/gltf/rubble_large.gltf.glb",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
+      "status": "integrated-by-pages-build",
+      "notes": "Dungeon rubble dressing"
     }
   ]
 }
