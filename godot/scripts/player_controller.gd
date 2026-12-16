@@ -32,8 +32,11 @@ var _has_move_target: bool = false
 var _attack_target: RealmMonster
 var _attack_timer: float = 0.0
 var _attack_animation_timer: float = 0.0
+var _spawn_transform: Transform3D
+var _is_dead := false
 
 func _ready() -> void:
+	_spawn_transform = global_transform
 	health = max_health
 	mp = max_mp
 	resources_changed.emit(health, max_health, mp, max_mp)
@@ -56,13 +59,39 @@ func grant_reward(experience_amount: int, gold_amount: int) -> void:
 	resources_changed.emit(health, max_health, mp, max_mp)
 
 func take_damage(amount: float) -> void:
-	if amount <= 0.0:
+	if _is_dead or amount <= 0.0:
 		return
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, max_health)
 	resources_changed.emit(health, max_health, mp, max_mp)
-	if character_visual:
+	if health <= 0.0:
+		_begin_respawn()
+	elif character_visual:
 		character_visual.play_state("hit")
+
+func _begin_respawn() -> void:
+	if _is_dead:
+		return
+	_is_dead = true
+	velocity = Vector3.ZERO
+	_attack_target = null
+	_has_move_target = false
+	if character_visual:
+		character_visual.play_state("dead")
+	set_physics_process(false)
+	await get_tree().create_timer(3.0).timeout
+	if not is_inside_tree():
+		return
+	global_transform = _spawn_transform
+	velocity = Vector3.ZERO
+	health = max_health
+	mp = max_mp
+	_is_dead = false
+	if character_visual:
+		character_visual.play_state("idle")
+	set_physics_process(true)
+	health_changed.emit(health, max_health)
+	resources_changed.emit(health, max_health, mp, max_mp)
 
 func set_move_target(world_position: Vector3) -> void:
 	_attack_target = null
