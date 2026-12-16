@@ -58,20 +58,25 @@ func _load_character() -> void:
 func _fit_model_to_height() -> void:
 	var meshes: Array[MeshInstance3D] = []
 	_collect_meshes(model_instance, meshes)
-	var max_height := 0.0
-	var min_y := INF
+	var combined_bounds := AABB()
+	var has_bounds := false
+	var inverse_root := model_instance.global_transform.affine_inverse()
 	for mesh_instance in meshes:
 		if mesh_instance.mesh == null:
 			continue
-		var bounds := mesh_instance.get_aabb()
-		max_height = maxf(max_height, bounds.size.y)
-		min_y = minf(min_y, bounds.position.y)
-	if max_height <= 0.001:
+		var relative_transform := inverse_root * mesh_instance.global_transform
+		var transformed_bounds: AABB = mesh_instance.get_aabb() * relative_transform
+		if not has_bounds:
+			combined_bounds = transformed_bounds
+			has_bounds = true
+		else:
+			combined_bounds = combined_bounds.merge(transformed_bounds)
+	if not has_bounds or combined_bounds.size.y <= 0.001:
 		push_warning("Could not determine character mesh height; using source scale.")
 		return
-	var factor := target_height / max_height
+	var factor := target_height / combined_bounds.size.y
 	model_instance.scale = Vector3.ONE * factor
-	model_instance.position.y = -min_y * factor
+	model_instance.position.y = -combined_bounds.position.y * factor
 
 func _collect_meshes(node: Node, output: Array[MeshInstance3D]) -> void:
 	if node is MeshInstance3D:
