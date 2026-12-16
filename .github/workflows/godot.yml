@@ -52,11 +52,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets/fonts
-          curl -L --fail --retry 3 https://github.com/googlefonts/noto-cjk/raw/Sans2.004/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Regular.otf -o assets/fonts/NotoSansCJKtc-Regular.otf
-          test -s assets/fonts/NotoSansCJKtc-Regular.otf
-          file assets/fonts/NotoSansCJKtc-Regular.otf
-          test "$(od -An -tx1 -N4 assets/fonts/NotoSansCJKtc-Regular.otf | tr -d ' \n')" = "4f54544f"
-      
+          curl -L --fail --retry 3 'https://github.com/google/fonts/raw/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf' -o assets/fonts/NotoSansTC.ttf
+          test -s assets/fonts/NotoSansTC.ttf
+          test "$(od -An -tx1 -N4 assets/fonts/NotoSansTC.ttf | tr -d ' \\n')" = "00010000"
       - name: Import project and validate scripts
         shell: bash
         run: |
