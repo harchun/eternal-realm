@@ -6,12 +6,14 @@ on:
     paths:
       - "project.godot"
       - "godot/**"
+      - "tools/godot/**"
       - ".github/workflows/godot.yml"
   pull_request:
     paths:
       - "project.godot"
       - "godot/**"
       - ".github/workflows/godot.yml"
+      - "tools/godot/**"
   workflow_dispatch:
 
 permissions:
@@ -38,6 +40,9 @@ jobs:
           chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
           sudo ln -sf /tmp/godot/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
+
+      - name: Fetch and validate existing CC0 character and monster GLBs
+        run: python3 tools/godot/fetch_character_assets.py
 
       - name: Import project and validate scripts
         run: godot --headless --editor --path . --quit
