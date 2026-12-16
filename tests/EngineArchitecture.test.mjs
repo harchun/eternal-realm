@@ -97,8 +97,10 @@ test("capital collision blockers use transformed world-space bounds", () => {
   const detail = source("src/world/CapitalCityHD2D.js");
   assert.ok(base.includes("new THREE.Box3().setFromObject(mesh)"));
   assert.ok(base.includes("center.x,z:center.z"));
-  assert.match(detail, /object\\.geometry\\?\\.type === "PlaneGeometry"/, "detail layer must leave 3D production geometry to sourced assets");
-  assert.doesNotMatch(detail, /new THREE\\.(?:BoxGeometry|CylinderGeometry|IcosahedronGeometry|ConeGeometry)/);
+  assert.ok(detail.includes('object.geometry?.type === "PlaneGeometry"'), "detail layer must leave 3D production geometry to sourced assets");
+  for (const primitive of ["BoxGeometry", "CylinderGeometry", "IcosahedronGeometry", "ConeGeometry"]) {
+    assert.ok(!detail.includes("new THREE." + primitive), "procedural art primitive remains: " + primitive);
+  }
 });
 
 test("capital region remains monster-free and the runtime blocks hostile actions inside it", () => {
