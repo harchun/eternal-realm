@@ -6,12 +6,15 @@ class_name EternalRealmMain
 @onready var camera_rig: Node3D = $CameraRig
 @onready var camera: Camera3D = $CameraRig/Camera3D
 @onready var player: RealmPlayerController = $Actors/Player
+@onready var status_label: Label = $UI/Status
 
 func _ready() -> void:
 	assert(actors_root != null)
 	assert(camera_rig != null)
 	assert(camera != null)
 	assert(player != null)
+	player.health_changed.connect(_on_player_health_changed)
+	_update_status(player.health, player.max_health)
 	print("Eternal Realm — Godot 4 runtime initialized.")
 
 func _process(delta: float) -> void:
@@ -44,3 +47,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		player.set_move_target(hit.position)
+
+func _on_player_health_changed(current: float, maximum: float) -> void:
+	_update_status(current, maximum)
+
+func _update_status(current: float, maximum: float) -> void:
+	status_label.text = "永恆領域：Godot 4.8｜生命 %.0f/%.0f｜WASD／點地移動" % [current, maximum]
