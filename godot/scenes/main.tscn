@@ -36,8 +36,20 @@ far = 700.0
 fov = 60.0
 current = true
 
+[sub_resource type="Environment" id="Environment_world"]
+background_mode = 1
+background_color = Color(0.12, 0.16, 0.19, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.72, 0.76, 0.82, 1)
+ambient_light_energy = 0.85
+reflected_light_source = 1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_world")
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.9, -0.55, 0)
+light_energy = 1.4
 shadow_enabled = false
 
 [node name="UI" type="CanvasLayer" parent="."]
