@@ -42,6 +42,11 @@ func _ready() -> void:
 	print("Eternal Realm — Godot 4 runtime initialized.")
 
 func _process(delta: float) -> void:
+	var viewport_size := get_viewport_rect().size
+	var portrait := viewport_size.y > viewport_size.x
+	$UI/OrientationOverlay.visible = portrait
+	if mobile_controls:
+		mobile_controls.visible = not portrait
 	var target_position := player.global_position + Vector3(0.0, 7.5, 11.0)
 	camera_rig.global_position = camera_rig.global_position.lerp(
 		target_position,
@@ -92,4 +97,4 @@ func _on_progression_changed(_level: int, _experience: int, _gold: int) -> void:
 	_update_status(player.health, player.max_health)
 
 func _update_status(current: float, maximum: float) -> void:
-	status_label.text = "永恆領域｜弓箭手 Lv.%d｜EXP %d/%d｜金幣 %d｜擊殺 %d/5｜HP %.0f/%.0f｜MP %.0f/%.0f｜強力箭 Q(20MP) %.1fs｜多重箭 E(35MP) %.1fs｜WASD／虛擬搖桿移動" % [player.level, player.experience, player.level * 100, player.gold, player.kill_count, current, maximum, player.mp, player.max_mp, player.rapid_shot_cooldown, player.multishot_cooldown]
+	status_label.text = "永恆領域｜弓箭手 Lv.%d｜EXP %d/%d｜金幣 %d｜擊殺 %d/5｜HP %.0f/%.0f｜MP %.0f/%.0f\\n強力箭 Q(20MP) %.1fs｜多重箭 E(35MP) %.1fs｜WASD／虛擬搖桿移動" % [player.level, player.experience, player.level * 100, player.gold, player.kill_count, current, maximum, player.mp, player.max_mp, player.rapid_shot_cooldown, player.multishot_cooldown]
