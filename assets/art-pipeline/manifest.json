@@ -172,6 +172,66 @@
       "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
       "status": "integrated-by-pages-build",
       "notes": "Sourced central plaza well"
+    },
+    {
+      "assetId": "kaykit-capital-barrel",
+      "name": "barrel",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/barrel",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/barrel.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Market and supply storage"
+    },
+    {
+      "assetId": "kaykit-capital-crate-A-big",
+      "name": "crate_A_big",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/crate_A_big",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/crate_A_big.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Market cargo"
+    },
+    {
+      "assetId": "kaykit-capital-sack",
+      "name": "sack",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/sack",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/sack.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Market goods"
+    },
+    {
+      "assetId": "kaykit-capital-wheelbarrow",
+      "name": "wheelbarrow",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/wheelbarrow",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/wheelbarrow.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Market transport"
+    },
+    {
+      "assetId": "kaykit-capital-flag-green",
+      "name": "flag_green",
+      "regionId": "capital-city",
+      "kind": "decoration",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/flag_green",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/flag_green.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Civic district banners"
     }
   ]
 }
