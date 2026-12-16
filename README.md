@@ -1,6 +1,6 @@
 # 永恆領域：黎明之境
 
-**正式開發引擎：Godot 4。**
+**正式開發引擎：Godot 4.8 stable。**
 
 Repository root 的 `project.godot` 是 Godot 專案入口；主要場景位於 `godot/scenes/main.tscn`，遊戲邏輯使用 GDScript。Three.js 網頁版暫時保留作為舊版參考與過渡期間的既有可玩版本，不再作為新功能的主要開發目標。
 
@@ -12,7 +12,7 @@ Repository root 的 `project.godot` 是 Godot 專案入口；主要場景位於 
 - 玩家控制器：`godot/scripts/player_controller.gd`
 - 移植進度：`DEVELOPMENT.md`
 
-使用 Godot 4.x 開啟 repository 根目錄即可載入專案。現階段已建立主場景、角色物理控制器、WASD 輸入與跟隨鏡頭；正式角色 GLB、世界地圖、戰鬥與 UI 尚在移植，不能視為完整可玩版本。
+使用 Godot 4.8 stable 開啟 repository 根目錄即可載入專案。現階段已建立主場景、角色物理控制器、WASD、滑鼠／觸控點地移動、地面碰撞與跟隨鏡頭；正式角色 GLB、世界地圖、戰鬥與 UI 尚在移植，不能視為完整可玩版本。
 
 ## 舊版遊戲（過渡期間保留）
 
