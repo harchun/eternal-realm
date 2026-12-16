@@ -44,6 +44,9 @@ jobs:
       - name: Fetch and validate existing CC0 character and monster GLBs
         run: python3 tools/godot/fetch_character_assets.py
 
+      - name: Fetch licensed KayKit environment models
+        run: python3 tools/godot/fetch_environment_assets.py
+
       - name: Import project and validate scripts
         run: godot --headless --editor --path . --quit
 
