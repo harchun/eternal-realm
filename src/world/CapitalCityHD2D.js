@@ -123,6 +123,36 @@ export function buildCapitalCity(THREE, scene, GLTFLoader = null) {
       { x: 0, z: 0, height: 2.5 }
     ]);
 
+    // Sourced street props add scale cues and lived-in detail without blocking avenues.
+    loadPack("decoration/props", "barrel", [
+      { x: 16.2, z: 12.2, height: 0.9 },
+      { x: 23.8, z: 12.2, height: 0.9 },
+      { x: 16.2, z: 21.8, height: 0.9 },
+      { x: 24.0, z: 21.8, height: 0.9 },
+      { x: -24.8, z: 17.8, height: 0.9 },
+      { x: -19.2, z: 17.8, height: 0.9 }
+    ]);
+    loadPack("decoration/props", "crate_A_big", [
+      { x: 17.2, z: 13.4, height: 0.85 },
+      { x: 22.8, z: 13.4, height: 0.85 },
+      { x: 17.2, z: 23.0, height: 0.85 },
+      { x: 24.8, z: 23.0, height: 0.85 }
+    ]);
+    loadPack("decoration/props", "sack", [
+      { x: 18.2, z: 12.4, height: 0.65 },
+      { x: 22.0, z: 12.4, height: 0.65 },
+      { x: 19.0, z: 22.0, height: 0.65 }
+    ]);
+    loadPack("decoration/props", "wheelbarrow", [
+      { x: 25.8, z: 17.5, height: 1.05, rotation: -Math.PI / 2 }
+    ]);
+    loadPack("decoration/props", "flag_green", [
+      { x: -12.5, z: -24.5, height: 2.8 },
+      { x: 12.5, z: -24.5, height: 2.8 },
+      { x: -12.5, z: 24.5, height: 2.8 },
+      { x: 12.5, z: 24.5, height: 2.8 }
+    ]);
+
     // Trees stay deliberately smaller than landmark architecture.
     loadPack("decoration/nature", "tree_single_A", [
       { x: -15, z: -15, height: 4.2 },
