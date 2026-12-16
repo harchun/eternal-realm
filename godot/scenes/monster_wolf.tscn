@@ -9,6 +9,8 @@ height = 1.25
 
 [node name="Wolf" type="CharacterBody3D"]
 script = ExtResource("1_ai")
+reward_experience = 18
+reward_gold = 5
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.62, 0)
