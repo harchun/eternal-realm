@@ -2,15 +2,12 @@ extends Node3D
 class_name RealmCharacterVisual
 
 ## Loads the existing CC0 rigged GLB assets. No generated or placeholder meshes.
-@export_enum("knight", "archer", "mage", "prince", "wolf", "orc", "boss") var character_job: String = "knight"
+@export_enum("archer", "wolf", "orc", "boss") var character_job: String = "archer"
 @export var target_height: float = 1.9
 @export var animation_fade: float = 0.16
 
 const MODEL_PATHS := {
-	"knight": "res://assets/characters/knight/knight.glb",
 	"archer": "res://assets/characters/archer/archer.glb",
-	"mage": "res://assets/characters/mage/mage.glb",
-	"prince": "res://assets/characters/prince/prince.glb",
 	"wolf": "res://assets/monsters/wolf.glb",
 	"orc": "res://assets/monsters/orc.glb",
 	"boss": "res://assets/monsters/boss.glb"
@@ -34,7 +31,7 @@ func _ready() -> void:
 	_load_character()
 
 func _load_character() -> void:
-	var model_path: String = MODEL_PATHS.get(character_job, MODEL_PATHS["knight"])
+	var model_path: String = MODEL_PATHS.get(character_job, MODEL_PATHS["archer"])
 	if not ResourceLoader.exists(model_path):
 		push_error("Character GLB is missing: %s. Run the Godot asset preparation step." % model_path)
 		return
