@@ -1,7 +1,7 @@
 /**
  * Asset-first capital city presentation.
- * All visible 3D architecture and vegetation comes from the licensed KayKit GLTF pack.
- * CapitalCity.js remains the source of gameplay bounds, safe-zone and collision data.
+ * Sourced KayKit GLTF assets provide every visible 3D structure and prop.
+ * CapitalCity.js retains gameplay bounds, ground/path planes and collision data.
  */
 import { buildCapitalCity as buildCapitalCityBase } from "./CapitalCity.js";
 import { createGLTFAssetLoader, loadGLTFAsset } from "../engine/AssetLoader.js";
@@ -14,9 +14,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader = null) {
   root.userData.safeZone = true;
   root.userData.allowHostileSpawns = false;
 
-  // Keep only the authored ground/path/water surfaces from the old blockout.
-  // Hide every primitive building, wall, lamp, tree, fountain and decoration:
-  // these were the source of the doubled-up, visibly procedural city.
+  // Keep authored ground, roads and moat planes; hide the old primitive city art.
   root.traverse(object => {
     if (!object.isMesh) return;
     object.visible = object.geometry?.type === "PlaneGeometry";
@@ -31,24 +29,33 @@ export function buildCapitalCity(THREE, scene, GLTFLoader = null) {
   if (GLTFLoader) {
     const loader = createGLTFAssetLoader(GLTFLoader);
     const assetRoot = "./assets/vendor/kaykit-medieval/Assets/gltf/";
+
+    // Every placement is specified by a real-world target height, not an
+    // arbitrary multiplier. The 1.9 m player remains the scale reference.
     const loadPack = (folder, file, placements) => {
       loadGLTFAsset(loader, assetRoot + folder + "/" + file + ".gltf")
         .then(gltf => {
+          const sourceBounds = new THREE.Box3().setFromObject(gltf.scene);
+          const sourceSize = sourceBounds.getSize(new THREE.Vector3());
+          const sourceHeight = Math.max(sourceSize.y, 0.001);
           for (const placement of placements) {
             const model = gltf.scene.clone(true);
             model.name = "kaykit-" + file;
-            model.position.set(placement.x, placement.y ?? 0, placement.z);
+            const scale = placement.height / sourceHeight;
+            model.scale.setScalar(scale);
+            model.position.set(placement.x, 0, placement.z);
             model.rotation.y = placement.rotation ?? 0;
-            model.scale.setScalar(placement.scale ?? 1);
+            model.updateMatrixWorld(true);
+            const bounds = new THREE.Box3().setFromObject(model);
+            // Some KayKit assets have their geometry origin above/below ground.
+            model.position.y -= bounds.min.y;
             model.traverse(object => {
               if (!object.isMesh) return;
               object.castShadow = true;
               object.receiveShadow = true;
               if (object.material) {
                 const materials = Array.isArray(object.material) ? object.material : [object.material];
-                for (const material of materials) {
-                  material.needsUpdate = true;
-                }
+                for (const material of materials) material.needsUpdate = true;
               }
             });
             root.add(model);
@@ -61,50 +68,75 @@ export function buildCapitalCity(THREE, scene, GLTFLoader = null) {
         });
     };
 
-    // The civic centre is deliberately legible: one landmark palace,
-    // four distinct civic buildings and a compact residential ring.
+    // Landmark and civic buildings: 5.5–12 m tall around a 1.9 m avatar.
     loadPack("buildings/green", "building_castle_green", [
-      { x: -19, z: -19, scale: 12 }
+      { x: -19, z: -19, height: 12 }
     ]);
     loadPack("buildings/green", "building_blacksmith_green", [
-      { x: 20, z: -17, scale: 8 }
+      { x: 20, z: -17, height: 6 }
     ]);
     loadPack("buildings/green", "building_market_green", [
-      { x: 20, z: 17, scale: 8 }
+      { x: 20, z: 17, height: 6 }
     ]);
     loadPack("buildings/green", "building_tavern_green", [
-      { x: 0, z: 23, scale: 8 }
+      { x: 0, z: 23, height: 7 }
     ]);
     loadPack("buildings/green", "building_church_green", [
-      { x: -22, z: 12, scale: 8 }
+      { x: -22, z: 12, height: 8 }
     ]);
     loadPack("buildings/green", "building_home_A_green", [
-      { x: -27, z: -5, scale: 5.5 },
-      { x: 27, z: 24, scale: 5.5 }
+      { x: -27, z: -5, height: 5.5 },
+      { x: 27, z: 24, height: 5.5 }
     ]);
     loadPack("buildings/green", "building_home_B_green", [
-      { x: 27, z: -5, scale: 5.5 },
-      { x: -27, z: 24, scale: 5.5 }
+      { x: 27, z: -5, height: 6 },
+      { x: -27, z: 24, height: 6 }
     ]);
     loadPack("buildings/green", "building_tower_A_green", [
-      { x: -33, z: -33, scale: 5.5 },
-      { x: -33, z: 33, scale: 5.5 },
-      { x: 33, z: -33, scale: 5.5 },
-      { x: 33, z: 33, scale: 5.5 }
+      { x: -33, z: -33, height: 8.5 },
+      { x: -33, z: 33, height: 8.5 },
+      { x: 33, z: -33, height: 8.5 },
+      { x: 33, z: 33, height: 8.5 }
     ]);
+
+    // Continuous fortified perimeter with four broad player/merchant entrances.
+    const wallSegments = [];
+    const alongWall = [-27, -21, -15, -9, 9, 15, 21, 27];
+    for (const x of alongWall) {
+      wallSegments.push({ x, z: -33, height: 3.2 });
+      wallSegments.push({ x, z: 33, height: 3.2 });
+    }
+    for (const z of alongWall) {
+      wallSegments.push({ x: -33, z, height: 3.2, rotation: Math.PI / 2 });
+      wallSegments.push({ x: 33, z, height: 3.2, rotation: Math.PI / 2 });
+    }
+    loadPack("buildings/neutral", "wall_straight", wallSegments);
+
+    // Four stone bridges cross the moat and line up with the open gate axes.
+    loadPack("buildings/neutral", "building_bridge_A", [
+      { x: 0, z: -38.5, height: 4 },
+      { x: 0, z: 38.5, height: 4 },
+      { x: -38.5, z: 0, height: 4, rotation: Math.PI / 2 },
+      { x: 38.5, z: 0, height: 4, rotation: Math.PI / 2 }
+    ]);
+    loadPack("buildings/green", "building_well_green", [
+      { x: 0, z: 0, height: 2.5 }
+    ]);
+
+    // Trees stay deliberately smaller than landmark architecture.
     loadPack("decoration/nature", "tree_single_A", [
-      { x: -15, z: -15, scale: 3.5 },
-      { x: 15, z: -15, scale: 3.5 },
-      { x: -15, z: 15, scale: 3.5 },
-      { x: 15, z: 15, scale: 3.5 },
-      { x: -43, z: -42, scale: 3.8 },
-      { x: 43, z: -42, scale: 3.8 }
+      { x: -15, z: -15, height: 4.2 },
+      { x: 15, z: -15, height: 4.2 },
+      { x: -15, z: 15, height: 4.2 },
+      { x: 15, z: 15, height: 4.2 },
+      { x: -43, z: -42, height: 4.8 },
+      { x: 43, z: -42, height: 4.8 }
     ]);
     loadPack("decoration/nature", "tree_single_B", [
-      { x: -43, z: 42, scale: 3.8 },
-      { x: 43, z: 42, scale: 3.8 },
-      { x: 0, z: -44, scale: 4 },
-      { x: 0, z: 44, scale: 4 }
+      { x: -43, z: 42, height: 4.8 },
+      { x: 43, z: 42, height: 4.8 },
+      { x: 0, z: -44, height: 4.8 },
+      { x: 0, z: 44, height: 4.8 }
     ]);
   }
 
