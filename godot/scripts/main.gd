@@ -14,6 +14,7 @@ func _ready() -> void:
 	assert(camera != null)
 	assert(player != null)
 	player.health_changed.connect(_on_player_health_changed)
+	player.progression_changed.connect(_on_progression_changed)
 	_update_status(player.health, player.max_health)
 	print("Eternal Realm — Godot 4 runtime initialized.")
 
@@ -54,5 +55,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_player_health_changed(current: float, maximum: float) -> void:
 	_update_status(current, maximum)
 
+func _on_progression_changed(_level: int, _experience: int, _gold: int) -> void:
+	_update_status(player.health, player.max_health)
+
 func _update_status(current: float, maximum: float) -> void:
-	status_label.text = "永恆領域：Godot 4.8｜生命 %.0f/%.0f｜WASD／點地移動｜點擊怪物攻擊／空白鍵" % [current, maximum]
+	status_label.text = "永恆領域｜Lv.%d｜EXP %d/%d｜金幣 %d｜HP %.0f/%.0f｜WASD／點地移動｜點擊怪物攻擊／空白鍵" % [player.level, player.experience, player.level * 100, player.gold, current, maximum]
