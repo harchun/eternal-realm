@@ -29,7 +29,7 @@ func _ready() -> void:
 	])
 	_spawn("buildings/green", "building_barracks_green", [{"x": 20.0, "z": -27.0, "height": 7.2}])
 	_spawn("buildings/green", "building_archeryrange_green", [{"x": -20.0, "z": 27.0, "height": 7.2}])
-	_spawn("buildings/green", "building_well_green", [{"x": 0.0, "z": 0.0, "height": 2.5}])
+	_spawn("buildings/green", "building_well_green", [{"x": 0.0, "z": 14.0, "height": 2.5}])
 	_spawn_walls()
 	_spawn("buildings/neutral", "building_bridge_A", [
 		{"x": 0.0, "z": -38.5, "height": 4.0},
