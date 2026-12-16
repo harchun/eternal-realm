@@ -122,6 +122,22 @@ export function buildCapitalCity(THREE, scene, GLTFLoader = null) {
     loadPack("buildings/green", "building_well_green", [
       { x: 0, z: 0, height: 2.5 }
     ]);
+    // Military quarter: two distinct, sourced civic buildings balance the
+    // palace and commercial blocks while keeping the central avenues open.
+    loadPack("buildings/green", "building_barracks_green", [
+      { x: 20, z: -27, height: 7.2 }
+    ]);
+    loadPack("buildings/green", "building_archeryrange_green", [
+      { x: -20, z: 27, height: 7.2 }
+    ]);
+    // Authored gate sections close the visual wall while preserving four
+    // passable entrances; their center openings align with the stone bridges.
+    loadPack("buildings/neutral", "wall_straight_gate", [
+      { x: 0, z: -33, height: 3.2 },
+      { x: 0, z: 33, height: 3.2 },
+      { x: -33, z: 0, height: 3.2, rotation: Math.PI / 2 },
+      { x: 33, z: 0, height: 3.2, rotation: Math.PI / 2 }
+    ]);
 
     // Sourced street props add scale cues and lived-in detail without blocking avenues.
     loadPack("decoration/props", "barrel", [
@@ -145,6 +161,34 @@ export function buildCapitalCity(THREE, scene, GLTFLoader = null) {
     ]);
     loadPack("decoration/props", "wheelbarrow", [
       { x: 25.8, z: 17.5, height: 1.05, rotation: -Math.PI / 2 }
+    ]);
+    loadPack("decoration/props", "resource_lumber", [
+      { x: 25.4, z: -22.0, height: 1.0 },
+      { x: 26.5, z: -22.0, height: 1.0 }
+    ]);
+    loadPack("decoration/props", "resource_stone", [
+      { x: 14.0, z: -22.0, height: 0.9 },
+      { x: 15.0, z: -22.0, height: 0.9 }
+    ]);
+    loadPack("decoration/props", "weaponrack", [
+      { x: 25.0, z: -27.0, height: 1.5 },
+      { x: -24.0, z: 29.0, height: 1.5 }
+    ]);
+    loadPack("decoration/props", "target", [
+      { x: -13.5, z: 26.0, height: 1.6 },
+      { x: -13.5, z: 29.0, height: 1.6 }
+    ]);
+    loadPack("decoration/props", "crate_B_big", [
+      { x: 25.5, z: 12.5, height: 0.85 },
+      { x: 26.5, z: 13.5, height: 0.85 }
+    ]);
+    loadPack("decoration/props", "crate_long_A", [
+      { x: 14.0, z: 14.0, height: 0.7 },
+      { x: 24.0, z: 20.0, height: 0.7 }
+    ]);
+    loadPack("decoration/props", "bucket_empty", [
+      { x: 15.0, z: 12.5, height: 0.65 },
+      { x: 23.0, z: 21.0, height: 0.65 }
     ]);
     loadPack("decoration/props", "flag_green", [
       { x: -12.5, z: -24.5, height: 2.8 },
