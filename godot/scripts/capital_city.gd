@@ -139,8 +139,9 @@ func _spawn(folder: String, asset_name: String, placements: Array[Dictionary]) -
 		instance.name = "KayKit_" + asset_name
 		add_child(instance)
 		var bounds := _get_model_bounds(instance)
+		var scale_factor: float = 1.0
 		if bounds.size.y > 0.001:
-			var scale_factor: float = float(placement.get("height", 1.9)) / bounds.size.y
+			scale_factor = float(placement.get("height", 1.9)) / bounds.size.y
 			instance.scale = Vector3.ONE * scale_factor
 			instance.position = Vector3(
 				float(placement.get("x", 0.0)),
