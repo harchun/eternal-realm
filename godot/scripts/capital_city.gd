@@ -194,7 +194,7 @@ func _collect_meshes(node: Node, output: Array[MeshInstance3D]) -> void:
 
 func _set_model_shadows(node: Node) -> void:
 	if node is GeometryInstance3D:
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	for child in node.get_children():
 		_set_model_shadows(child)
