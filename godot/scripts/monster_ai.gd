@@ -37,6 +37,7 @@ func _physics_process(delta: float) -> void:
 		_find_player()
 	_cooldown = maxf(0.0, _cooldown - delta)
 	var direction := Vector3.ZERO
+	var should_attack := false
 	var distance := INF
 	if target != null:
 		var offset := target.global_position - global_position
@@ -46,12 +47,14 @@ func _physics_process(delta: float) -> void:
 			if distance > attack_range:
 				direction = offset.normalized()
 			elif _cooldown <= 0.0:
-				_attack_target()
+				should_attack = true
 		else:
 			target = null
 	if target == null:
 		direction = _get_patrol_direction(delta)
 	_move(direction, delta)
+	if should_attack:
+		_attack_target()
 
 func _find_player() -> void:
 	var players := get_tree().get_nodes_in_group("player")
