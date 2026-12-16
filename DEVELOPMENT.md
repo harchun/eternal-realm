@@ -18,9 +18,9 @@
 7. 每項外部素材記錄作者、來源 URL、授權名稱與版本、取得日期、原始檔案及用途。
 8. 完整流程見 docs/art-pipeline/ASSET-ONLY-POLICY.md；該文件優先於舊有 Blockbench／自製模型紀錄。
 
-## 3D 資產規範
+## Godot 4 引擎規範\n\n- 新功能只在 Godot 4 專案開發；舊 Three.js 僅保留必要維護。\n- 專案入口：`project.godot`；主場景：`godot/scenes/main.tscn`。\n- 玩家控制器：`godot/scripts/player_controller.gd`；玩家場景：`godot/scenes/player.tscn`。\n- Godot 版完成角色、地圖、戰鬥、UI、存檔與實機驗收前，舊版部署不得移除。\n- 目前 Godot 專案已建立主場景、WASD 移動、CharacterBody3D 碰撞與跟隨鏡頭；尚未完成正式角色 GLB、地圖與其他遊戲系統。\n\n## 3D 資產規範
 
-- 引擎：Three.js r161。
+- 正式開發引擎：Godot 4.x（repository root 的 `project.godot`）。Three.js r161 僅作為過渡期舊版。
 - 優先交付格式：GLB / glTF 2.0。
 - 角色模型規格：見 assets/characters/README.md。
 - 模型載入失敗時保留 placeholder，避免阻斷遊戲。
