@@ -12,6 +12,8 @@ signal defeated(monster: RealmMonster)
 @export var attack_cooldown: float = 1.8
 @export var patrol_radius: float = 4.0
 @export var patrol_interval: float = 3.0
+@export var reward_experience: int = 24
+@export var reward_gold: int = 8
 
 @onready var visual: RealmCharacterVisual = $VisualRoot
 
@@ -112,6 +114,13 @@ func _die() -> void:
 	_dead = true
 	velocity = Vector3.ZERO
 	defeated.emit(self)
+	var reward_target := target
+	if reward_target == null or not is_instance_valid(reward_target):
+		var players := get_tree().get_nodes_in_group("player")
+		if not players.is_empty():
+			reward_target = players[0] as Node3D
+	if reward_target != null and reward_target.has_method("grant_reward"):
+		reward_target.grant_reward(reward_experience, reward_gold)
 	if visual and visual.play_state("dead"):
 		await get_tree().create_timer(1.4).timeout
 	queue_free()
