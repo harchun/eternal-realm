@@ -232,6 +232,126 @@
       "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
       "status": "integrated-by-pages-build",
       "notes": "Civic district banners"
+    },
+    {
+      "assetId": "kaykit-capital-building-barracks-green",
+      "name": "building_barracks_green",
+      "regionId": "capital-city",
+      "kind": "building",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/buildings/green/building_barracks_green",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/buildings/green/building_barracks_green.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Military barracks"
+    },
+    {
+      "assetId": "kaykit-capital-building-archeryrange-green",
+      "name": "building_archeryrange_green",
+      "regionId": "capital-city",
+      "kind": "building",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/buildings/green/building_archeryrange_green",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/buildings/green/building_archeryrange_green.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Archery training hall"
+    },
+    {
+      "assetId": "kaykit-capital-wall-straight-gate",
+      "name": "wall_straight_gate",
+      "regionId": "capital-city",
+      "kind": "fortification",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/buildings/neutral/wall_straight_gate",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/buildings/neutral/wall_straight_gate.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Sourced gate section"
+    },
+    {
+      "assetId": "kaykit-capital-resource-lumber",
+      "name": "resource_lumber",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/resource_lumber",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/resource_lumber.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Lumber supply stack"
+    },
+    {
+      "assetId": "kaykit-capital-resource-stone",
+      "name": "resource_stone",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/resource_stone",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/resource_stone.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Stone supply stack"
+    },
+    {
+      "assetId": "kaykit-capital-weaponrack",
+      "name": "weaponrack",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/weaponrack",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/weaponrack.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Weapon display rack"
+    },
+    {
+      "assetId": "kaykit-capital-target",
+      "name": "target",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/target",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/target.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Archery target"
+    },
+    {
+      "assetId": "kaykit-capital-crate-B-big",
+      "name": "crate_B_big",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/crate_B_big",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/crate_B_big.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Market cargo crate"
+    },
+    {
+      "assetId": "kaykit-capital-crate-long-A",
+      "name": "crate_long_A",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/crate_long_A",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/crate_long_A.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Long market cargo crate"
+    },
+    {
+      "assetId": "kaykit-capital-bucket-empty",
+      "name": "bucket_empty",
+      "regionId": "capital-city",
+      "kind": "prop",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props/bucket_empty",
+      "export": "assets/vendor/kaykit-medieval/Assets/gltf/decoration/props/bucket_empty.gltf",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; acquired unmodified with original GLTF, BIN and texture dependencies.",
+      "status": "integrated-by-pages-build",
+      "notes": "Market utility bucket"
     }
   ]
 }
