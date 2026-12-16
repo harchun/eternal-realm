@@ -1123,3 +1123,5 @@
 - 柱體、火把、石棺、祭壇及舊寶箱的程序幾何視覺已由素材替換；原有地板、牆體 blockout、碰撞 blocker、出生點、傳送門與副本流程保留，避免破壞既有可玩性。
 - Pages workflow 會從 KayKit 官方 repository 取得模型與 LICENSE，檢查檔案存在與大小後打包；素材來源及授權已登錄 manifest。
 - 場景回傳 loadedAssets／failedAssets，便於透過瀏覽器診斷載入狀態。仍需 WebGL 實際畫面驗收，尚未宣稱地監整體美術完成。
+
+- 追加以 KayKit `wall.gltf.glb` 模組替換地監外牆與主要隔間的舊 BoxGeometry 視覺；依來源模型實際包圍盒計算段長，維持原碰撞 blocker 不變。新增模型已納入 CC0 manifest 與建置下載清單。
