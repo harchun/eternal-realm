@@ -44,7 +44,7 @@ offset_left = 24.0
 offset_top = 24.0
 offset_right = 1120.0
 offset_bottom = 70.0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 14
 text = "永恆領域：Godot 4.8｜生命 120/120｜WASD／點地移動"
 
 [node name="Player" parent="Actors" instance=ExtResource("2_player")]
