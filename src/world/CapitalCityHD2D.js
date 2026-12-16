@@ -101,7 +101,7 @@ export function buildCapitalCity(THREE, scene, GLTFLoader = null) {
 
     // Continuous fortified perimeter with four broad player/merchant entrances.
     const wallSegments = [];
-    const alongWall = [-27, -21, -15, -9, 9, 15, 21, 27];
+    const alongWall = [-29, -23, -17, -11, -5, 5, 11, 17, 23, 29];
     for (const x of alongWall) {
       wallSegments.push({ x, z: -33, height: 3.2 });
       wallSegments.push({ x, z: 33, height: 3.2 });
