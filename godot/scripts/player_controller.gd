@@ -156,7 +156,7 @@ func cast_rapid_shot() -> bool:
 		return false
 	if _attack_target == null or not is_instance_valid(_attack_target):
 		request_nearest_attack()
-	if _attack_target == null or not is_instance_valid(_attack_target):
+	if _attack_target == null or not is_instance_valid(_attack_target) or global_position.distance_to(_attack_target.global_position) > attack_range:
 		return false
 	mp -= 20.0
 	rapid_shot_cooldown = 5.0
