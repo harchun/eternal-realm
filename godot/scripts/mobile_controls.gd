@@ -62,7 +62,8 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 				return
 			for action in _buttons:
-				if (_buttons[action] as Rect2).has_point(pos):
+				var button_rect: Rect2 = _buttons[action]
+				if button_rect.has_point(pos):
 					_button_touches[event.index] = action
 					Input.action_press(action)
 					accept_event()
