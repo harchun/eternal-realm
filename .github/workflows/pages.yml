@@ -1035,7 +1035,7 @@ jobs:
           import os
           source = Path(os.environ["RUNNER_TEMP"]) / "kaykit-dungeon/addons/kaykit_dungeon_remastered/Assets/gltf"
           target = Path("assets/vendor/kaykit-dungeon/Assets/gltf")
-          selected = ["pillar_decorated.gltf.glb", "torch_mounted.gltf.glb", "wall.gltf.glb", "chest.glb", "chest_gold.glb", "rubble_large.gltf.glb"]
+          selected = ["pillar_decorated.gltf.glb", "torch_mounted.gltf.glb", "wall.gltf.glb", "wall_gated.gltf.glb", "chest.glb", "chest_gold.glb", "rubble_large.gltf.glb"]
           target.mkdir(parents=True, exist_ok=True)
           for name in selected:
               src = source / name
