@@ -2,7 +2,7 @@
 
 **正式開發引擎：Godot 4.8 stable。**
 
-Repository root 的 `project.godot` 是 Godot 專案入口；主要場景位於 `godot/scenes/main.tscn`，遊戲邏輯使用 GDScript。Three.js 網頁版暫時保留作為舊版參考與過渡期間的既有可玩版本，不再作為新功能的主要開發目標。
+Repository root 的 `project.godot` 是 Godot 專案入口；主要場景位於 `godot/scenes/main.tscn`，遊戲邏輯使用 GDScript。舊版 Three.js 程式暫留於 `src/` 作為移植參考，不再作為新功能的主要開發目標。
 
 ## Godot 4 開發
 
