@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 	$UI/OrientationOverlay.visible = portrait
 	if mobile_controls:
 		mobile_controls.visible = not portrait
-	var target_position := player.global_position + Vector3(0.0, 12.0, 18.0)
+	var target_position := player.global_position + Vector3(0.0, 15.0, 26.0)
 	camera_rig.global_position = camera_rig.global_position.lerp(
 		target_position,
 		1.0 - exp(-camera_follow_speed * delta)
