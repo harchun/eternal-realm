@@ -15,9 +15,9 @@ test("art pipeline skill enforces existing-asset-only workflow", () => {
   const skill = readFileSync(new URL("../docs/art-pipeline/SKILL.md", import.meta.url), "utf8");
   assert.match(skill, /Do not create, sculpt, edit, assemble or author 3D meshes/);
   assert.match(skill, /pre-existing assets/);
-  assert.doesNotMatch(skill, /web\\.blockbench\\.net/);
+  assert.doesNotMatch(skill, /web\.blockbench\.net/);
   const manifest = JSON.parse(readFileSync(new URL("../assets/art-pipeline/manifest.json", import.meta.url), "utf8"));
-  assert.doesNotMatch(JSON.stringify(manifest), /blockbench|\\.bbmodel/i);
+  assert.doesNotMatch(JSON.stringify(manifest), /blockbench|\.bbmodel/i);
   assert.match(skill, /permanent safe zone/);
 });
 
