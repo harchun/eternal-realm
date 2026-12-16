@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/monster_ai.gd" id="1_ai"]
+[ext_resource type="Script" path="res://godot/scripts/character_visual.gd" id="2_visual"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_orc"]
+radius = 0.48
+height = 1.9
+
+[node name="Orc" type="CharacterBody3D"]
+script = ExtResource("1_ai")
+max_health = 110.0
+move_speed = 1.9
+aggro_range = 11.0
+attack_range = 1.85
+attack_damage = 11.0
+attack_cooldown = 1.65
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("CapsuleShape_orc")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+script = ExtResource("2_visual")
+character_job = "orc"
+target_height = 1.85
