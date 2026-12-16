@@ -991,6 +991,7 @@ jobs:
               "buildings/green": ["building_castle_green", "building_church_green", "building_blacksmith_green", "building_market_green", "building_tavern_green", "building_home_A_green", "building_home_B_green", "building_tower_A_green", "building_well_green"],
               "buildings/neutral": ["wall_straight", "building_bridge_A"],
               "decoration/nature": ["tree_single_A", "tree_single_B"],
+              "decoration/props": ["barrel", "crate_A_big", "sack", "wheelbarrow", "flag_green"],
           }
           copied = []
           for folder, names in selected.items():
@@ -1019,8 +1020,8 @@ jobs:
           vendor.mkdir(parents=True, exist_ok=True)
           copy2(Path(os.environ["RUNNER_TEMP"]) / "kaykit-medieval/README.md", vendor / "README.md")
           copy2(Path(os.environ["RUNNER_TEMP"]) / "kaykit-medieval/LICENSE.txt", vendor / "LICENSE.txt")
-          if len(copied) != 13:
-              raise SystemExit(f"Expected 13 KayKit models, got {len(copied)}")
+          if len(copied) != 18:
+              raise SystemExit(f"Expected 18 KayKit models, got {len(copied)}")
           print("Validated KayKit models:", ", ".join(copied))
           PY
       - name: Run client regression tests
