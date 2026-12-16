@@ -114,6 +114,12 @@ export function buildGurudinDungeon(THREE, scene, GLTFLoader = null) {
       const old = root.getObjectByName(name);
       if (old) old.visible = false;
     }
+    for (const name of ["sealed-gate-frame-left","sealed-gate-frame-right","sealed-gate-top"]) {
+      const old=root.getObjectByName(name);
+      if(old) old.visible=false;
+    }
+    for(let i=0;i<7;i++){const old=root.getObjectByName("gate-bar-"+i);if(old)old.visible=false;}
+    addAsset("wall_gated.gltf.glb", [{x:0,y:0,z:18,height:4.8}]);
     addAsset("chest.glb", [{x:-5,y:0,z:-29,height:1.25}]);
     addAsset("chest_gold.glb", [{x:0,y:0,z:34,height:1.45}]);
     addAsset("rubble_large.gltf.glb", [{x:-39,y:0,z:12,height:1.2},{x:39,y:0,z:12,height:1.2},{x:-39,y:0,z:-18,height:1.2},{x:39,y:0,z:-18,height:1.2}]);
