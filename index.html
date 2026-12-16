@@ -630,7 +630,7 @@ scene.add(worldEventGate);worldEventGate.visible=false;
 const worldEnvironment=new THREE.Group();worldEnvironment.name='overworld-environment';
 for(const object of [...scene.children])if(!object.isLight)worldEnvironment.add(object);
 scene.add(worldEnvironment);
-const gurudinDungeon=buildGurudinDungeon(THREE,scene);
+const gurudinDungeon=buildGurudinDungeon(THREE,scene,GLTFLoader);
 gurudinDungeon.group.visible=false;
 gurudinDungeon.portal.userData.portal={kind:'dungeon_exit',name:'返回說話之島'};
 function activateWorldPortal(gate){const data=gate.userData.portal;if(!data)return;if(player.position.distanceTo(gate.getWorldPosition(new THREE.Vector3()))>5){say('靠近傳送門才能使用。');return}if(data.kind==='dungeon_exit'){if(dungeonRun.active)exitCurrentDungeon();return}if(lv<data.level){say(data.name+'需要 Lv.'+data.level+'，目前等級不足。');return}if(data.kind==='world_event_boss'){const event=getWorldBossEventStatus(new Date(),worldEventDefeatedIds);if(!event.active||event.defeated){say('目前沒有可挑戰的世界首領活動。');return}player.position.set(data.destX,0,data.destZ);destination=null;target=null;activeRegionId='';updateWorldLocation();updateHud();say('進入世界首領戰場！活動剩餘 '+Math.ceil(event.remainingSeconds/60)+' 分鐘。');return}if(data.kind==='dungeon'){enterDungeon(data);return}player.position.set(data.destX,0,data.destZ);destination=null;attackCd=0;if(target)selectTarget(null);activeRegionId='';updateWorldLocation();say('已傳送至 '+data.name+'。');updateHud();}
