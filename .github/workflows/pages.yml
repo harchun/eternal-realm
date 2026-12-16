@@ -1024,6 +1024,29 @@ jobs:
               raise SystemExit(f"Expected 28 KayKit models, got {len(copied)}")
           print("Validated KayKit models:", ", ".join(copied))
           PY
+      - name: Download licensed KayKit dungeon assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0.git "$RUNNER_TEMP/kaykit-dungeon"
+          python3 - <<'PY'
+          from pathlib import Path
+          from shutil import copy2
+          import os
+          source = Path(os.environ["RUNNER_TEMP"]) / "kaykit-dungeon/addons/kaykit_dungeon_remastered/Assets/gltf"
+          target = Path("assets/vendor/kaykit-dungeon/Assets/gltf")
+          selected = ["pillar_decorated.gltf.glb", "torch_mounted.gltf.glb", "chest.glb", "chest_gold.glb", "rubble_large.gltf.glb"]
+          target.mkdir(parents=True, exist_ok=True)
+          for name in selected:
+              src = source / name
+              if not src.is_file() or src.stat().st_size < 1024: raise SystemExit(f"Missing or invalid KayKit dungeon model: {src}")
+              copy2(src, target / name)
+          vendor = Path("assets/vendor/kaykit-dungeon")
+          vendor.mkdir(parents=True, exist_ok=True)
+          copy2(Path(os.environ["RUNNER_TEMP"]) / "kaykit-dungeon/LICENSE.txt", vendor / "LICENSE.txt")
+          copy2(Path(os.environ["RUNNER_TEMP"]) / "kaykit-dungeon/README.md", vendor / "README.md")
+          print("Validated KayKit dungeon GLB models:", ", ".join(selected))
+          PY
       - name: Run client regression tests
         run: npm run test:client
       - name: Setup Pages
