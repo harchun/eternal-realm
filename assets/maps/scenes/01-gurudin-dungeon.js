@@ -117,6 +117,56 @@ export function buildGurudinDungeon(THREE, scene, GLTFLoader = null) {
     addAsset("chest.glb", [{x:-5,y:0,z:-29,height:1.25}]);
     addAsset("chest_gold.glb", [{x:0,y:0,z:34,height:1.45}]);
     addAsset("rubble_large.gltf.glb", [{x:-39,y:0,z:12,height:1.2},{x:39,y:0,z:12,height:1.2},{x:-39,y:0,z:-18,height:1.2},{x:39,y:0,z:-18,height:1.2}]);
+    // Replace the blockout perimeter and chamber partitions with a modular sourced wall.
+    const oldWallNames = [
+      "north-outer-wall","south-outer-wall","west-outer-wall","east-outer-wall",
+      "west-gallery-north-wall","west-gallery-south-wall","east-gallery-north-wall","east-gallery-south-wall",
+      "north-chamber-west-wall","north-chamber-east-wall","north-chamber-back-wall",
+      "south-crypt-west-wall","south-crypt-east-wall","south-crypt-back-wall-left","south-crypt-back-wall-right"
+    ];
+    for (const name of oldWallNames) { const old=root.getObjectByName(name); if(old) old.visible=false; }
+    loadGLTFAsset(loader, assetRoot + "wall.gltf.glb").then(gltf => {
+      const sourceBounds = new THREE.Box3().setFromObject(gltf.scene);
+      const sourceSize = sourceBounds.getSize(new THREE.Vector3());
+      const scale = 5 / Math.max(sourceSize.y, 0.001);
+      const segmentLength = Math.max(1.5, sourceSize.x * scale);
+      const placeRun = (axis, fixed, center, length, rotation=0) => {
+        const count = Math.max(1, Math.ceil(length / segmentLength));
+        const spacing = length / count;
+        for (let i=0;i<count;i++) {
+          const along = center - length/2 + spacing*(i+.5);
+          const model = gltf.scene.clone(true);
+          model.name = "kaykit-dungeon-wall";
+          model.scale.setScalar(scale);
+          model.rotation.y = rotation;
+          model.position.set(axis==="x" ? along : fixed, 0, axis==="x" ? fixed : along);
+          model.updateMatrixWorld(true);
+          const bounds = new THREE.Box3().setFromObject(model);
+          const midpoint = bounds.getCenter(new THREE.Vector3());
+          model.position.x += model.position.x - midpoint.x;
+          model.position.z += model.position.z - midpoint.z;
+          model.position.y -= bounds.min.y;
+          model.traverse(object => { if(object.isMesh){object.castShadow=true;object.receiveShadow=true;} });
+          root.add(model);
+        }
+      };
+      placeRun("x",-47,0,92,0);
+      placeRun("x",47,0,92,0);
+      placeRun("z",-47,0,92,Math.PI/2);
+      placeRun("z",47,0,92,Math.PI/2);
+      placeRun("x",8.4,-24,18,0);
+      placeRun("x",-8.4,-24,18,0);
+      placeRun("x",8.4,24,18,0);
+      placeRun("x",-8.4,24,18,0);
+      placeRun("z",-11,28,20,Math.PI/2);
+      placeRun("z",11,28,20,Math.PI/2);
+      placeRun("x",38,0,22,0);
+      placeRun("z",-12,-29,18,Math.PI/2);
+      placeRun("z",12,-29,18,Math.PI/2);
+      placeRun("x",-38,-7.5,9,0);
+      placeRun("x",-38,7.5,9,0);
+      loadedAssets.push("wall.gltf.glb");
+    }).catch(error => { failedAssets.push("wall.gltf.glb"); console.error("Dungeon wall asset failed to load:", error); });
   }
   scene.add(root);
   const blockers = [
