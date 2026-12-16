@@ -10,10 +10,14 @@ class_name RealmPlayerController
 @export var attack_cooldown: float = 0.85
 
 signal health_changed(current: float, maximum: float)
+signal progression_changed(level: int, experience: int, gold: int)
 
 @onready var character_visual: RealmCharacterVisual = $VisualRoot
 
 var health: float = 120.0
+var level: int = 1
+var experience: int = 0
+var gold: int = 0
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var _move_target: Vector3 = Vector3.ZERO
 var _has_move_target: bool = false
@@ -22,6 +26,18 @@ var _attack_timer: float = 0.0
 
 func _ready() -> void:
 	health = max_health
+
+func grant_reward(experience_amount: int, gold_amount: int) -> void:
+	experience += maxi(0, experience_amount)
+	gold += maxi(0, gold_amount)
+	var required := level * 100
+	while experience >= required:
+		experience -= required
+		level += 1
+		max_health += 12.0
+		health = minf(max_health, health + 12.0)
+		required = level * 100
+	progression_changed.emit(level, experience, gold)
 
 func take_damage(amount: float) -> void:
 	if amount <= 0.0:
