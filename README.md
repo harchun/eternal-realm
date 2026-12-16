@@ -12,7 +12,7 @@ Repository root 的 `project.godot` 是 Godot 專案入口；主要場景位於 
 - 玩家控制器：`godot/scripts/player_controller.gd`
 - 移植進度：`DEVELOPMENT.md`
 
-先執行 `python3 tools/godot/fetch_character_assets.py` 與 `python3 tools/godot/fetch_environment_assets.py` 取得官方 CC0 GLB，再以 Godot 4.8 stable 開啟 repository 根目錄。現階段已接入弓箭手唯一職業角色模型與動畫載入器、KayKit 主城建築配置、灰狼／獸人／森林 Boss 三種怪物模型與巡邏追擊 AI、點擊怪物／空白鍵近戰攻擊、玩家生命值／經驗／金幣／升級、KayKit CC0 主城建築與跟隨鏡頭。完整職業技能、NPC 任務鏈、背包、Boss 特殊機制與存檔仍待移植，尚非完整正式版本。
+先執行 `python3 tools/godot/fetch_character_assets.py` 與 `python3 tools/godot/fetch_environment_assets.py` 取得官方 CC0 GLB，再以 Godot 4.8 stable 開啟 repository 根目錄。已部署 Godot 4.8 Web 可玩測試版：弓箭手 CC0 角色與動畫、KayKit CC0 主城、灰狼／獸人／森林巨獸、巡邏追擊 AI、遠程普攻、強力箭、多重箭、MP／冷卻、擊殺試煉與 Boss 解鎖、經驗與升級。此為第一個瀏覽器可玩版本，尚未包含完整 NPC 任務鏈、背包裝備、存檔及多人連線。
 
 ## 舊版遊戲（過渡期間保留）
 
