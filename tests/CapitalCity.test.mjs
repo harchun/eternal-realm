@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
@@ -13,27 +13,25 @@ test("capital is explicitly configured as a monster-free safe zone", () => {
   assert.deepEqual(region.playerSpawn, {x:0,y:0,z:10});
 });
 
-test("HD-2D capital scene layers generated materials and loads modular glTF assets", () => {
+test("capital keeps gameplay layout and loads licensed KayKit GLTF assets", () => {
   const scene = read("src/world/CapitalCityHD2D.js");
-  assert.match(scene, /CanvasTexture/);
   assert.match(scene, /GLTFLoader/);
-  assert.match(scene, /capital-arched-gate-detail/);
-  assert.match(scene, /capital-flower-bed/);
-  assert.match(scene, /capital-bridge-deck/);
+  assert.match(scene, /loadPack\("buildings\/green","building_castle_green"/);
+  assert.match(scene, /loadPack\("decoration\/nature","tree_single_A"/);
+  assert.match(scene, /assets\/vendor\/kaykit-medieval/);
   assert.match(scene, /allowHostileSpawns=false/);
+  assert.doesNotMatch(scene, /bbmodel-export|Blockbench-authored/);
 });
 
-test("Blockbench sources and glTF exports exist for every registered capital asset", () => {
+test("capital art manifest registers only sourced CC0 KayKit models", () => {
   const manifest = JSON.parse(read("assets/art-pipeline/manifest.json"));
   const assets = manifest.assets.filter(item => item.regionId === "capital-city");
-  assert.equal(assets.length, 4);
+  assert.equal(assets.length, 10);
+  assert.ok(manifest.sources.some(source => source.sourceId === "kaykit-medieval-hexagon" && source.license === "CC0 1.0 Universal"));
   for (const item of assets) {
-    assert.ok(existsSync(new URL("../" + item.source, import.meta.url)), item.source);
-    assert.ok(existsSync(new URL("../" + item.export, import.meta.url)), item.export);
-    const bb = JSON.parse(read(item.source));
-    const gltf = JSON.parse(read(item.export));
-    assert.ok(bb.elements.length > 0);
-    assert.ok(gltf.meshes.length > 0);
-    assert.ok(gltf.buffers[0].uri.startsWith("data:application/octet-stream;base64,"));
+    assert.match(item.source, /github.com\/KayKit-Game-Assets\/KayKit-Medieval-Hexagon-Pack-1.0/);
+    assert.match(item.export, /^assets\/vendor\/kaykit-medieval\//);
+    assert.equal(item.license, "CC0 1.0 Universal");
+    assert.equal(item.status, "integrated-by-pages-build");
   }
 });
