@@ -8,6 +8,8 @@ class_name EternalRealmMain
 @onready var player: RealmPlayerController = $Actors/Player
 @onready var status_label: Label = $UI/Status
 
+var _boss_unlocked := false
+
 func _ready() -> void:
 	assert(actors_root != null)
 	assert(camera_rig != null)
@@ -24,6 +26,9 @@ func _ready() -> void:
 		assert(monster.visual.play_state("idle"), "A monster idle animation is missing.")
 	player.health_changed.connect(_on_player_health_changed)
 	player.progression_changed.connect(_on_progression_changed)
+	player.kills_changed.connect(_on_kills_changed)
+	for boss in get_tree().get_nodes_in_group("bosses"):
+		boss.set_boss_locked(true)
 	_update_status(player.health, player.max_health)
 	print("Eternal Realm — Godot 4 runtime initialized.")
 
@@ -64,8 +69,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_player_health_changed(current: float, maximum: float) -> void:
 	_update_status(current, maximum)
 
+func _on_kills_changed(total_kills: int) -> void:
+	if total_kills >= 5 and not _boss_unlocked:
+		_boss_unlocked = true
+		for boss in get_tree().get_nodes_in_group("bosses"):
+			boss.set_boss_locked(false)
+	_update_status(player.health, player.max_health)
+
 func _on_progression_changed(_level: int, _experience: int, _gold: int) -> void:
 	_update_status(player.health, player.max_health)
 
 func _update_status(current: float, maximum: float) -> void:
-	status_label.text = "永恆領域｜Lv.%d｜EXP %d/%d｜金幣 %d｜HP %.0f/%.0f｜WASD／點地移動｜點擊怪物攻擊／空白鍵" % [player.level, player.experience, player.level * 100, player.gold, current, maximum]
+	status_label.text = "永恆領域｜Lv.%d｜EXP %d/%d｜金幣 %d｜擊殺 %d/5｜HP %.0f/%.0f｜WASD／點地移動｜點擊怪物攻擊／空白鍵｜%s" % [player.level, player.experience, player.level * 100, player.gold, player.kill_count, current, maximum, "巨獸已解封" if _boss_unlocked else "擊殺五隻魔物解封巨獸"]
