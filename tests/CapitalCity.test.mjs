@@ -13,14 +13,16 @@ test("capital is explicitly configured as a monster-free safe zone", () => {
   assert.deepEqual(region.playerSpawn, {x:0,y:0,z:10});
 });
 
-test("capital keeps gameplay layout and loads licensed KayKit GLTF assets", () => {
+test("capital hides procedural blockout art and loads sourced KayKit GLTF assets", () => {
   const scene = read("src/world/CapitalCityHD2D.js");
-  assert.match(scene, /GLTFLoader/);
-  assert.match(scene, /loadPack\("buildings\/green","building_castle_green"/);
-  assert.match(scene, /loadPack\("decoration\/nature","tree_single_A"/);
+  assert.match(scene, /object\.geometry\?\.type === "PlaneGeometry"/);
+  assert.match(scene, /loadPack\("buildings\/green", "building_castle_green"/);
+  assert.match(scene, /loadPack\("decoration\/nature", "tree_single_A"/);
   assert.match(scene, /assets\/vendor\/kaykit-medieval/);
-  assert.match(scene, /allowHostileSpawns=false/);
-  assert.doesNotMatch(scene, /bbmodel-export|Blockbench-authored/);
+  assert.match(scene, /allowHostileSpawns = false/);
+  assert.match(scene, /failedAssets/);
+  assert.doesNotMatch(scene, /new THREE\.(?:BoxGeometry|CylinderGeometry|IcosahedronGeometry|ConeGeometry)/);
+  assert.doesNotMatch(scene, /makePixelTexture|addFlowerBed|addLamp|addRoof/);
 });
 
 test("capital art manifest registers only sourced CC0 KayKit models", () => {
