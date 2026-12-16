@@ -434,6 +434,18 @@
       "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
       "status": "integrated-by-pages-build",
       "notes": "Modular wall replaces dungeon perimeter and chamber partition blockout meshes."
+    },
+    {
+      "assetId": "kaykit-gurudin-gated-wall",
+      "name": "wall_gated",
+      "regionId": "gurudin-dungeon",
+      "kind": "architecture",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/main/addons/kaykit_dungeon_remastered/Assets/gltf/wall_gated.gltf.glb",
+      "export": "assets/vendor/kaykit-dungeon/Assets/gltf/wall_gated.gltf.glb",
+      "license": "CC0 1.0 Universal",
+      "provenance": "KayKit official public asset repository; original GLB copied without mesh modification.",
+      "status": "integrated-by-pages-build",
+      "notes": "Sourced gate replaces primitive gate frame and bars at the northern crypt entrance."
     }
   ]
 }
