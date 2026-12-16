@@ -150,7 +150,22 @@ func _spawn(folder: String, asset_name: String, placements: Array[Dictionary]) -
 		else:
 			instance.position = Vector3(float(placement.get("x", 0.0)), 0.0, float(placement.get("z", 0.0)))
 		instance.rotation.y = float(placement.get("rotation", 0.0))
+		if folder.begins_with("buildings/") and asset_name != "wall_straight_gate":
+			_add_building_collision(instance, bounds, scale_factor)
 		_set_model_shadows(instance)
+
+func _add_building_collision(model: Node3D, bounds: AABB, scale_factor: float) -> void:
+	var body := StaticBody3D.new()
+	body.name = model.name + "_Collision"
+	body.position = model.position
+	body.rotation = model.rotation
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = bounds.size * scale_factor
+	collision.shape = box
+	collision.position = (bounds.position + bounds.size * 0.5) * scale_factor
+	body.add_child(collision)
+	add_child(body)
 
 func _get_model_bounds(root: Node3D) -> AABB:
 	var result := AABB()
