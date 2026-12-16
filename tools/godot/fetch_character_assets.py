@@ -7,10 +7,7 @@ import struct
 
 HEADERS = {"User-Agent": "eternal-realm-godot-build"}
 WANTED = {
-    "KnightCaptain": ("gobkit-human003-pack", "assets/characters/knight/knight.glb", ["Idle", "Walk", "Run", "Attack", "Hit", "Death", "Special"]),
     "Archer": ("gobkit-human003-pack", "assets/characters/archer/archer.glb", ["Idle", "Walk", "Run", "Attack", "Hit", "Death", "Special"]),
-    "Priestess": ("gobkit-human003-pack", "assets/characters/mage/mage.glb", ["Idle", "Walk", "Run", "Attack", "Hit", "Death", "Special"]),
-    "King": ("gobkit-human003-pack", "assets/characters/prince/prince.glb", ["Idle", "Walk", "Run", "Attack", "Hit", "Death", "Special"]),
     "Dingo": ("gobkit-animal007-pack", "assets/monsters/wolf.glb", ["idle", "walk", "attack", "dead"]),
     "OrcWarbandChampion": ("gobkit-human006-pack", "assets/monsters/orc.glb", ["Idle", "Walk", "Run", "Attack", "Hit", "Death", "Special"]),
     "WerewolfCaptain": ("gobkit-human011-pack", "assets/monsters/boss.glb", ["Idle", "Walk", "Run", "Attack", "Hit", "Death", "Special"]),
