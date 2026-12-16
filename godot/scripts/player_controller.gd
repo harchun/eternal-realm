@@ -204,7 +204,7 @@ func _perform_attack() -> void:
 	if character_visual and character_visual.character_job == "archer":
 		_fire_arrow(_attack_target)
 	else:
-		_attack_target.take_damage(attack_damage * damage_multiplier)
+		_attack_target.take_damage(attack_damage)
 
 func _fire_arrow(target: RealmMonster, damage_multiplier: float = 1.0) -> void:
 	if target == null or not is_instance_valid(target):
@@ -229,4 +229,4 @@ func _fire_arrow(target: RealmMonster, damage_multiplier: float = 1.0) -> void:
 	get_tree().current_scene.add_child(tracer)
 	get_tree().create_timer(0.12).timeout.connect(tracer.queue_free)
 	if is_instance_valid(target) and global_position.distance_to(target.global_position) <= attack_range + 0.5:
-		target.take_damage(attack_damage)
+		target.take_damage(attack_damage * damage_multiplier)
