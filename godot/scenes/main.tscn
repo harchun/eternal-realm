@@ -47,6 +47,27 @@ offset_bottom = 70.0
 theme_override_font_sizes/font_size = 14
 text = "永恆領域：Godot 4.8｜生命 120/120｜WASD／點地移動"
 
+[node name="OrientationOverlay" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015, 0.025, 0.035, 0.96)
+mouse_filter = 0
+visible = false
+
+[node name="OrientationNotice" type="Label" parent="UI/OrientationOverlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+theme_override_font_sizes/font_size = 28
+text = "請將裝置旋轉為橫向\n橫向畫面才能開始冒險"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Player" parent="Actors" instance=ExtResource("2_player")]
 position = Vector3(0, 0.95, 0)
 
