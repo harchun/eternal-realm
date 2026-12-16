@@ -54,7 +54,7 @@ func _draw_button(action: String, label: String, fill: Color) -> void:
 func _gui_input(event: InputEvent) -> void:
 	_update_button_rects()
 	if event is InputEventScreenTouch:
-		var pos := event.position
+		var pos: Vector2 = event.position
 		if event.pressed:
 			if _joystick_touch == -1 and pos.x < 220.0 and pos.y > size.y - 220.0:
 				_joystick_touch = event.index
