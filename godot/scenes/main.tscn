@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://godot/scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://godot/scenes/player.tscn" id="2_player"]
 
-[sub_resource type="PlaneShape3D" id="PlaneShape_ground"]
+[sub_resource type="WorldBoundaryShape3D" id="PlaneShape_ground"]
 
 [node name="EternalRealm" type="Node3D"]
 script = ExtResource("1_main")
