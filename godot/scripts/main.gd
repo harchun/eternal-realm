@@ -46,10 +46,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	query.exclude = [player.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
-		player.set_move_target(hit.position)
+		if hit.collider is RealmMonster:
+			player.set_attack_target(hit.collider)
+		else:
+			player.set_move_target(hit.position)
 
 func _on_player_health_changed(current: float, maximum: float) -> void:
 	_update_status(current, maximum)
 
 func _update_status(current: float, maximum: float) -> void:
-	status_label.text = "永恆領域：Godot 4.8｜生命 %.0f/%.0f｜WASD／點地移動" % [current, maximum]
+	status_label.text = "永恆領域：Godot 4.8｜生命 %.0f/%.0f｜WASD／點地移動｜點擊怪物攻擊／空白鍵" % [current, maximum]
